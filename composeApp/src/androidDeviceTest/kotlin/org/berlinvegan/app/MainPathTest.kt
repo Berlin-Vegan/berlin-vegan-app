@@ -41,7 +41,10 @@ class MainPathTest {
     }
 
     @After
-    fun closeApp() = activity.finish()
+    fun closeApp() {
+        // Otherwise an error here would hide why the app did not start.
+        if (::activity.isInitialized) activity.finish()
+    }
 
     @Test
     fun opensAPlaceFromTheMapAndComesBackToTheSameSection() {
