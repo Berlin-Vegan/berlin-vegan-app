@@ -16,11 +16,21 @@ import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.load_failed
 import org.berlinvegan.app.resources.retry
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-fun LoadFailedCard(onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    MessageCard(stringResource(Res.string.load_failed), stringResource(Res.string.retry), onRetry, modifier)
+fun LoadFailedCard(
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+    message: StringResource = Res.string.load_failed,
+) {
+    MessageCard(stringResource(message), stringResource(Res.string.retry), onRetry, modifier)
+}
+
+@Composable
+internal fun Hint(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier, MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
 }
 
 @Composable

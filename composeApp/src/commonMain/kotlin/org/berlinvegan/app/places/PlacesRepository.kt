@@ -17,7 +17,7 @@ import org.berlinvegan.app.ignoringErrors
 private const val DATA_URL = "https://www.berlin-vegan.de/app/data"
 
 /** Loads the places and keeps a copy in [files], so the app also works without a connection. */
-class PlacesRepository(private val files: FileStore, private val client: HttpClient = HttpClient()) {
+class PlacesRepository(private val files: FileStore, private val client: HttpClient) {
 
     private class Copy(val lastModified: String, val places: List<Place>)
 

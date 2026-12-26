@@ -1,0 +1,64 @@
+package org.berlinvegan.app.events
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.daysUntil
+import kotlinx.datetime.isoDayNumber
+import kotlinx.datetime.plus
+import org.berlinvegan.app.raised
+import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.today_short
+import org.berlinvegan.app.resources.weekdays
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+/** The days from [today] to [lastDay] in a row. It follows the [currentDay], the one at the top of the list. */
+@Composable
+internal fun DayStrip(
+    currentDay: LocalDate,
+    today: LocalDate,
+    lastDay: LocalDate,
+    eventCount: (LocalDate) -> Int,
+    onSelectDay: (LocalDate) -> Unit,
+) {
+    val texts = rememberDateTexts()
+    val weekdays = stringArrayResource(Res.array.weekdays)
+    // One day before the current one stays visible, so the user can also go back.
+    val position = maxOf(today.daysUntil(currentDay) - 1, 0)
+    val state = rememberLazyListState(position)
+    LaunchedEffect(position) { state.animateScrollToItem(position) }
+    LazyRow(
+        state = state,
+        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        items(today.daysUntil(lastDay) + 1) { index ->
+            val day = today.plus(DatePeriod(days = index))
+            val count = eventCount(day)
+            DayCell(
+                day = day,
+                today = today,
+                isSelected = day == currentDay,
+                enabled = count > 0,
+                eventCount = count,
+                texts = texts,
+                onSelect = { onSelectDay(day) },
+                modifier = Modifier.width(52.dp).height(68.dp),
+                label = if (day == today) stringResource(Res.string.today_short)
+                else weekdays.getOrElse(day.dayOfWeek.isoDayNumber - 1) { "" },
+                emptyColor = MaterialTheme.colorScheme.raised,
+            )
+        }
+    }
+}

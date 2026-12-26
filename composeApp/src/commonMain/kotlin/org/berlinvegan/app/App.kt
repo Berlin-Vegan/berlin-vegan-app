@@ -5,12 +5,19 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -27,12 +34,15 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.Serializable
+import org.berlinvegan.app.events.EventScreen
+import org.berlinvegan.app.events.EventsRepository
+import org.berlinvegan.app.events.EventsScreen
+import org.berlinvegan.app.events.EventsViewModel
 import org.berlinvegan.app.map.MapScreen
 import org.berlinvegan.app.places.FavoritesRepository
 import org.berlinvegan.app.places.PlaceScreen
 import org.berlinvegan.app.places.PlacesRepository
 import org.berlinvegan.app.places.PlacesViewModel
-import org.berlinvegan.app.places.berlinTime
 
 @Serializable
 private object MapRoute
@@ -40,8 +50,18 @@ private object MapRoute
 @Serializable
 private data class PlaceRoute(val placeId: String)
 
+@Serializable
+private object EventsRoute
+
+@Serializable
+private data class EventRoute(val eventId: String)
+
 @Composable
-fun App(placesRepository: PlacesRepository, favoritesRepository: FavoritesRepository) {
+fun App(
+    placesRepository: PlacesRepository,
+    favoritesRepository: FavoritesRepository,
+    eventsRepository: EventsRepository,
+) {
     // All screens use the same places and filters.
     val viewModel = viewModel { PlacesViewModel(placesRepository, favoritesRepository) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -52,18 +72,33 @@ fun App(placesRepository: PlacesRepository, favoritesRepository: FavoritesReposi
     val currentEntry by navController.currentBackStackEntryAsState()
     val isMapCovered = currentEntry?.destination?.hasRoute<MapRoute>() == false
     val openPlace: (String) -> Unit = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } }
+    val eventsViewModel = viewModel { EventsViewModel(eventsRepository) }
+    val openEvents = {
+        navController.navigate(EventsRoute) {
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+    val openMap: () -> Unit = { navController.popBackStack<MapRoute>(inclusive = false, saveState = true) }
 
     BerlinVeganTheme {
         Box(Modifier.fillMaxSize()) {
-            // The map stays below the detail page. Inside the NavHost it would be removed and
-            // drawn again on the way back, which flickers.
-            MapScreen(
-                viewModel = viewModel,
-                state = state,
-                now = now,
-                isCovered = isMapCovered,
-                onOpenPlace = openPlace,
-            )
+            // The map stays below all other screens. Inside the NavHost it would be removed and
+            // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
+            Column(if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier) {
+                MapScreen(
+                    viewModel = viewModel,
+                    state = state,
+                    now = now,
+                    isCovered = isMapCovered,
+                    onOpenPlace = openPlace,
+                    // The bar below already keeps the distance to the buttons of the system.
+                    modifier = Modifier.weight(1f).consumeWindowInsets(
+                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+                    ),
+                )
+                BottomBar(showsEvents = false, onOpenMap = {}, onOpenEvents = openEvents)
+            }
             NavHost(
                 navController = navController,
                 startDestination = MapRoute,
@@ -94,6 +129,27 @@ fun App(placesRepository: PlacesRepository, favoritesRepository: FavoritesReposi
                         loadFailed = state.loadFailed,
                         onRetry = viewModel::load,
                         onBack = { closePlace() },
+                    )
+                }
+                composable<EventsRoute> {
+                    EventsScreen(
+                        viewModel = eventsViewModel,
+                        now = now,
+                        onOpenEvent = { navController.navigate(EventRoute(it)) { launchSingleTop = true } },
+                        bottomBar = { showToday ->
+                            BottomBar(showsEvents = true, onOpenMap = openMap, onOpenEvents = showToday)
+                        },
+                    )
+                }
+                composable<EventRoute>(
+                    enterTransition = { slideInHorizontally { it } },
+                    popExitTransition = { slideOutHorizontally { it } },
+                ) { entry ->
+                    EventScreen(
+                        viewModel = eventsViewModel,
+                        eventId = entry.toRoute<EventRoute>().eventId,
+                        now = now,
+                        onBack = { navController.popBackStack<EventRoute>(inclusive = true) },
                     )
                 }
             }

@@ -1,14 +1,11 @@
 package org.berlinvegan.app.places
 
-import kotlin.time.Clock
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
-import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.minus
-import kotlinx.datetime.toLocalDateTime
 
 sealed interface OpeningStatus {
     /** [until] is null if the place never closes. */
@@ -17,10 +14,6 @@ sealed interface OpeningStatus {
     /** [opensAt] is null if the place does not open again today. */
     data class Closed(val opensAt: LocalTime?) : OpeningStatus
 }
-
-/** The opening times are local times in Berlin, also if the phone uses another time zone. */
-internal fun berlinTime(): LocalDateTime =
-    Clock.System.now().toLocalDateTime(TimeZoneContext.System.get("Europe/Berlin"))
 
 /**
  * Null if the source gives no times. It has no times for public holidays, so the times of Sunday count

@@ -59,6 +59,8 @@ kotlin {
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.ktor.client.okhttp)
+            // Calculates recurring events. It is a Java library, so iOS will need another one.
+            implementation(libs.lib.recur)
             // The map engine. OpenGL also runs on older phones without usable Vulkan drivers.
             runtimeOnly(libs.maplibre.compose.runtime.opengl.android)
         }

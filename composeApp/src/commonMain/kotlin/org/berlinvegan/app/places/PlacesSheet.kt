@@ -37,6 +37,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.Hint
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.all_places
@@ -232,11 +233,6 @@ private fun PlaceSummary(
 
 @Composable
 internal fun HolidayHint() = Hint(stringResource(Res.string.holiday_hint))
-
-@Composable
-private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.tertiary)
-}
 
 @Composable
 internal fun OpeningStatusText(status: OpeningStatus) {
