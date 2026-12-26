@@ -22,9 +22,9 @@ kotlinx-serialization = "1.13.0"
 ksoup = "0.2.6"
 ktor = "3.6.3"
 lib-recur = "0.17.1"
-coil = "3.6.3"
+coil = "3.7.0"
 zoomable = "2.17.0"
-maplibre-compose = "0.20.0"
+maplibre-compose = "0.21.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
