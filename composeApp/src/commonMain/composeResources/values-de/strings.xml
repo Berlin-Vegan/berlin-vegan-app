@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="switch_restaurants">Gastro</string>
+    <string name="switch_shops">Shopping</string>
+    <string name="kind_restaurant">Gastronomie</string>
+    <string name="kind_shop">Shopping</string>
+    <string name="vegan_full">100 % vegan</string>
+    <string name="vegan_vegetarian">Vegetarisch, veganes Angebot</string>
+    <string name="vegan_omnivore">Veganes Angebot</string>
+    <string name="load_failed">Die Orte konnten nicht geladen werden.</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="show_details">Details ansehen</string>
+    <string name="back">Zurück</string>
+    <string name="action_route">Route</string>
+    <string name="action_call">Anrufen</string>
+    <string name="action_website">Website</string>
+    <string name="action_email">E-Mail</string>
+    <string name="action_review">Unsere Kritik lesen</string>
+    <string name="no_app_found">Dafür ist keine passende App installiert.</string>
+    <string name="photo_description">Foto %1$d von %2$d</string>
+    <string name="opening_hours">Öffnungszeiten</string>
+    <string name="opening_hours_unknown">Keine Öffnungszeiten bekannt.</string>
+    <string name="open_time">%1$s–%2$s Uhr</string>
+    <string name="open_all_day">Rund um die Uhr</string>
+    <string name="closed">Geschlossen</string>
+    <string name="address">Adresse</string>
+    <string name="public_transport">Anfahrt</string>
+    <string name="features">Gut zu wissen</string>
+    <string name="feature_wheelchair">Rollstuhlgerecht</string>
+    <string name="feature_accessible_toilet">Barrierefreies WC</string>
+    <string name="feature_outdoor_seats">Plätze draußen</string>
+    <string name="feature_organic">Bio</string>
+    <string name="feature_gluten_free">Glutenfreies Angebot</string>
+    <string name="feature_breakfast">Frühstück</string>
+    <string name="feature_brunch">Brunch</string>
+    <string name="feature_delivery">Lieferung</string>
+    <string name="feature_catering">Catering</string>
+    <string name="feature_wifi">WLAN</string>
+    <string name="feature_dogs">Hunde erlaubt</string>
+    <string name="feature_high_chair">Kinderstuhl</string>
+    <string name="center_on_location">Meinen Standort anzeigen</string>
+    <string name="location_denied">Die App darf deinen Standort nicht verwenden.</string>
+    <string name="location_off">Der Standort ist auf diesem Gerät ausgeschaltet.</string>
+    <string name="open_settings">Einstellungen</string>
+    <string name="search_hint">Name, Küche oder Straße</string>
+    <string name="clear_search">Suche leeren</string>
+    <string name="filter">Filter</string>
+    <string name="filter_favorites">Favoriten</string>
+    <string name="filter_open_now">Jetzt geöffnet</string>
+    <string name="filter_offer">Veganes Angebot</string>
+    <string name="reset">Zurücksetzen</string>
+    <string name="no_results">Keine Orte gefunden.</string>
+    <string name="no_favorites">Noch keine Favoriten. Tippe bei einem Ort auf das Herz.</string>
+    <string name="nearby">In deiner Nähe</string>
+    <string name="all_places">Alle Orte</string>
+    <string name="sorted_by_distance">nach Entfernung sortiert</string>
+    <string name="sorted_by_name">nach Namen sortiert</string>
+    <string name="sort_by_distance">In meiner Nähe</string>
+    <string name="stored_data">Keine Verbindung, du siehst den zuletzt geladenen Stand.</string>
+    <string name="add_favorite">Zu Favoriten hinzufügen</string>
+    <string name="remove_favorite">Aus Favoriten entfernen</string>
+    <string name="distance_meters">%1$d m</string>
+    <string name="distance_kilometers">%1$d,%2$d km</string>
+    <string name="holiday_hint">Heute ist Feiertag. Es gelten die Sonntagszeiten, Abweichungen sind möglich.</string>
+    <string name="status_open">Geöffnet</string>
+    <string name="status_open_until">Geöffnet bis %1$s</string>
+    <string name="status_closed">Jetzt geschlossen</string>
+    <string name="status_opens_at">Öffnet um %1$s</string>
+    <string name="category_restaurant">Restaurant</string>
+    <string name="category_cafe">Café</string>
+    <string name="category_snack_bar">Imbiss</string>
+    <string name="category_bar">Bar</string>
+    <string name="category_ice_cream">Eiscafé</string>
+    <string name="category_groceries">Lebensmittel</string>
+    <string name="category_supermarket">Supermarkt</string>
+    <string name="category_toiletries">Drogerie</string>
+    <string name="category_clothing">Kleidung</string>
+    <string name="category_hairdresser">Friseur</string>
+    <string name="category_sports">Sport</string>
+    <string name="category_tattoo_studio">Tattoostudio</string>
+    <string name="category_accommodation">Unterkunft</string>
+    <plurals name="place_count">
+        <item quantity="one">%1$d Ort</item>
+        <item quantity="other">%1$d Orte</item>
+    </plurals>
+    <plurals name="show_places">
+        <item quantity="one">%1$d Ort anzeigen</item>
+        <item quantity="other">%1$d Orte anzeigen</item>
+    </plurals>
+    <string-array name="weekdays">
+        <item>Mo</item>
+        <item>Di</item>
+        <item>Mi</item>
+        <item>Do</item>
+        <item>Fr</item>
+        <item>Sa</item>
+        <item>So</item>
+    </string-array>
+</resources>

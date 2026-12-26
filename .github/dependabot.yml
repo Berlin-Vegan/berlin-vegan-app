@@ -1,0 +1,26 @@
+version: 2
+
+# One pull request a month for all Gradle updates and one for all actions.
+updates:
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      gradle:
+        patterns: ["*"]
+    # These versions need Android SDK platform 37.2. Remove the entries together with
+    # the comments in gradle/libs.versions.toml when compileSdk is raised.
+    ignore:
+      - dependency-name: "io.coil-kt.coil3:*"
+        versions: [">=3.7.0"]
+      - dependency-name: "org.maplibre.compose:*"
+        versions: [">=0.21.0"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
