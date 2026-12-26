@@ -168,17 +168,11 @@ internal fun SelectedPlacePanel(
                     },
                 ) { _, amount -> dragged += amount }
             }
-            .clickable(onClick = onOpen)
+            .clickable(onClickLabel = stringResource(Res.string.show_details), onClick = onOpen)
             .then(modifier)
-            .padding(top = 8.dp),
+            .padding(vertical = 8.dp),
     ) {
         PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
-        Text(
-            text = stringResource(Res.string.show_details),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(start = 16.dp, bottom = 16.dp),
-        )
     }
 }
 

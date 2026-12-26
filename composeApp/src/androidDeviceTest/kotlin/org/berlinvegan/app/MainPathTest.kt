@@ -12,9 +12,9 @@ import kotlinx.coroutines.runBlocking
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.add_favorite
 import org.berlinvegan.app.resources.address
+import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.filter_favorites
 import org.berlinvegan.app.resources.remove_favorite
-import org.berlinvegan.app.resources.show_details
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.junit.After
@@ -45,20 +45,22 @@ class MainPathTest {
 
     @Test
     fun opensAPlaceFromTheMapAndComesBackToTheSameSection() {
-        val showDetails = By.text(text(Res.string.show_details))
+        // The heading of the list makes room for the selected place.
+        val listHeading = By.text(text(Res.string.all_places))
         val address = By.text(text(Res.string.address))
 
         // The pin appears as soon as the map is ready.
         val end = System.currentTimeMillis() + MAP_TIMEOUT
         do {
             tapCenterPin()
-        } while (!device.wait(Until.hasObject(showDetails), 2_000) && System.currentTimeMillis() < end)
-        find(By.text("Café Mitte"))
-        find(showDetails).click()
+        } while (!device.wait(Until.gone(listHeading), 2_000) && System.currentTimeMillis() < end)
+        find(By.text("Café Mitte")).click()
         find(address)
 
         device.pressBack()
-        find(showDetails)
+        find(By.text("Café Mitte"))
+        assertGone(address)
+        assertGone(listHeading)
 
         // The pin is still at the same position, and another tap on it opens the place.
         tapCenterPin()
