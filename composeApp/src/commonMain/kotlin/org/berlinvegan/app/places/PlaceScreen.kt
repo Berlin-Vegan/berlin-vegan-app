@@ -1,7 +1,6 @@
 package org.berlinvegan.app.places
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -12,32 +11,26 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadingCircle
@@ -65,9 +58,6 @@ import org.berlinvegan.app.resources.photo_description
 import org.berlinvegan.app.resources.public_transport
 import org.berlinvegan.app.resources.rate_review
 import org.berlinvegan.app.resources.weekdays
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -155,60 +145,25 @@ private fun Photos(photos: List<Photo>) {
     }
 }
 
-/** One row with a round button for everything the [place] has. The most important one stands out. */
+/** One row with a round button for everything the [place] has. */
 @Composable
 private fun Actions(place: Place, openUri: (String) -> Unit) {
     Row {
-        val modifier = Modifier.weight(1f, fill = false).width(80.dp)
-        ActionButton(Res.drawable.directions, Res.string.action_route, modifier, isMain = true) {
+        ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
             openUri(place.mapsUri)
         }
         place.phone?.let {
-            ActionButton(Res.drawable.call, Res.string.action_call, modifier) { openUri(phoneUri(it)) }
+            ActionButton(Res.drawable.call, Res.string.action_call) { openUri(phoneUri(it)) }
         }
         place.website?.let {
-            ActionButton(Res.drawable.language, Res.string.action_website, modifier) { openUri(it) }
+            ActionButton(Res.drawable.language, Res.string.action_website) { openUri(it) }
         }
         place.email?.let {
-            ActionButton(Res.drawable.mail, Res.string.action_email, modifier) { openUri("mailto:$it") }
+            ActionButton(Res.drawable.mail, Res.string.action_email) { openUri("mailto:$it") }
         }
         place.reviewUrl?.let {
-            ActionButton(Res.drawable.rate_review, Res.string.action_review, modifier) { openUri(it) }
+            ActionButton(Res.drawable.rate_review, Res.string.action_review) { openUri(it) }
         }
-    }
-}
-
-@Composable
-private fun ActionButton(
-    icon: DrawableResource,
-    label: StringResource,
-    modifier: Modifier,
-    isMain: Boolean = false,
-    onClick: () -> Unit,
-) {
-    val colors = MaterialTheme.colorScheme
-    Column(
-        modifier
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(vertical = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        Surface(
-            shape = CircleShape,
-            color = if (isMain) colors.primary else colors.secondaryContainer,
-            contentColor = if (isMain) colors.onPrimary else colors.onSecondaryContainer,
-        ) {
-            Icon(painterResource(icon), contentDescription = null, Modifier.padding(14.dp))
-        }
-        // Five buttons next to each other leave little room for a large font.
-        Text(
-            text = stringResource(label),
-            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = 12.sp, stepSize = 0.5.sp),
-            maxLines = 1,
-            style = MaterialTheme.typography.labelMedium,
-        )
     }
 }
 
