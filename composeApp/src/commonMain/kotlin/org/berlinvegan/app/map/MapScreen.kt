@@ -42,7 +42,6 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
@@ -69,9 +68,10 @@ private val FadeDistance = 64.dp
 /** The list is sorted again only after this distance, so it does not move while the user reads it. */
 private const val SORT_AGAIN_METERS = 50.0
 
-/** Without the keyboard, so the map does not move when it opens. */
+/** Without the keyboard, so the map does not move when it opens. The bar of the app is at the bottom. */
 internal val mapInsets: WindowInsets
     @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+        .only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top)
 
 /**
  * The map with the search on top. The list of the same places is a sheet that can be pulled over the map.
@@ -85,6 +85,7 @@ fun MapScreen(
     now: LocalDateTime,
     isCovered: Boolean,
     onOpenPlace: (String) -> Unit,
+    modifier: Modifier = Modifier,
 ) {
     val visiblePlaces = remember(state, viewModel.query, now) { state.visiblePlaces(viewModel.query, now) }
     val locationState = rememberLocationState(
@@ -95,7 +96,6 @@ fun MapScreen(
     )
     val position = sortPosition(locationState)
     val insets = mapInsets
-    val bottomInset = insets.asPaddingValues().calculateBottomPadding()
     val density = LocalDensity.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
@@ -120,7 +120,7 @@ fun MapScreen(
     var sheetAreaBottom by remember { mutableFloatStateOf(0f) }
     var listTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
     val peekHeight by animateDpAsState(
-        if (selectedPlace == null) listHeaderHeight + bottomInset else panelHeight,
+        if (selectedPlace == null) listHeaderHeight else panelHeight,
     )
 
     // The sheet shows either the list or the selected place.
@@ -135,8 +135,7 @@ fun MapScreen(
         },
     )
 
-    // Hides the covered map from screen readers.
-    Box(Modifier.fillMaxSize().then(if (isCovered) Modifier.clearAndSetSemantics {} else Modifier)) {
+    Box(modifier.fillMaxSize()) {
         PlacesMap(
             places = visiblePlaces,
             selectedPlace = selectedPlace,
@@ -151,7 +150,7 @@ fun MapScreen(
             onCenteredOnUser = { isLocating = false },
             contentPadding = insets.asPaddingValues(),
             headerHeight = headerHeight,
-            sheetHeight = (peekHeight - bottomInset).coerceAtLeast(0.dp),
+            sheetHeight = peekHeight,
             panelHeight = panelHeight,
             modifier = Modifier.fillMaxSize(),
         )
@@ -167,7 +166,7 @@ fun MapScreen(
                 .then(if (isListOpen) Modifier.pointerInput(Unit) {} else Modifier),
         )
         if (state.isLoading && state.places.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.Center))
-        Column(Modifier.windowInsetsPadding(insets.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Top))) {
+        Column(Modifier.windowInsetsPadding(insets)) {
             Column(
                 Modifier.onSizeChanged { headerHeight = with(density) { it.height.toDp() } }.padding(top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -225,17 +224,13 @@ fun MapScreen(
                             visiblePlaces = visiblePlaces,
                             position = position,
                             now = now,
-                            contentPadding = PaddingValues(
-                                start = 16.dp,
-                                end = 16.dp,
-                                bottom = bottomInset + 16.dp,
-                            ),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                             onOpenPlace = onOpenPlace,
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
                             modifier = Modifier
                                 .onGloballyPositioned { listTop = it.positionInWindow().y }
                                 .graphicsLayer {
-                                    val pulled = sheetAreaBottom - bottomInset.toPx() - listTop
+                                    val pulled = sheetAreaBottom - listTop
                                     alpha = (pulled / FadeDistance.toPx()).coerceIn(0f, 1f)
                                 },
                         )
@@ -249,8 +244,7 @@ fun MapScreen(
                             onOpen = { onOpenPlace(selectedPlace.id) },
                             onClose = { viewModel.onPlaceSelected(null) },
                             modifier = Modifier
-                                .onSizeChanged { panelHeight = with(density) { it.height.toDp() } }
-                                .padding(bottom = bottomInset),
+                                .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },
                         )
                         Spacer(Modifier.fillMaxSize())
                     }

@@ -40,13 +40,12 @@ Everything below is a proposal until it is listed here.
   connection, see open questions
 - German and English, following the system language. Light and dark theme
 
-The map is the start screen until events and articles exist.
+The map is the start screen until articles exist.
 
 ### Milestone 2: events
 
 - List and month view, detail page
 - Add a single event to the device calendar
-- Links to subscribe to the feeds
 
 ### Milestone 3: magazine and home
 
@@ -106,15 +105,21 @@ The JSON fields are specified in
 
 ### Events
 
-- The app loads both feeds at most once a day and on manual refresh, parses them
-  in the background and stores only current and future events.
+- The app loads both feeds at most once a day and on manual refresh, and only when the
+  user opens the events. It reads them line by line in the background and stores only
+  the current events and those of the next 12 months.
 - Google sends no `ETag` or `Last-Modified`, so every refresh is a full download.
 - Archiving events older than two years would cut the main feed to about
   0.35 MB compressed.
 - 41 recurring events started in the past and have no end date. They must stay
   in the main calendar as long as they still take place.
-- The two feeds appear to overlap. Events with the same date and a similar title
-  are shown once.
+- The two feeds overlap. An event with the same start and a title that contains the
+  other one is shown once, with the data of the main feed. If both have an address and the
+  postal codes differ, the app shows both, so no address is hidden.
+- 219 of the 226 current entries have only a link as description. The detail page then
+  shows a button instead of the text.
+- Some entries have mistakes, for example a cooking class in the year 2042. The limit of
+  12 months hides it.
 - The feeds have no categories, prices or registration fields. The colored
   category dots are left out until the source provides categories.
 
@@ -127,7 +132,7 @@ The JSON fields are specified in
   the active item. Items appear with their milestone.
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: moves from the top bar to the settings
-- List and month switch: Material segmented buttons
+- List and month switch: Material segmented buttons next to the title, which saves a row
 - Map: teardrop pins in the colors of the website map. The user's location is a blue
   dot instead of a green one, as in most map apps and easy to tell from the pins.
 - List: a sheet that slides over the full-screen map instead of a page with a small map
@@ -136,6 +141,8 @@ The JSON fields are specified in
 - Fonts: the system font of the phone instead of Plus Jakarta Sans and Inter.
 - App icon: the logo from the icon of the old app, redrawn as a vector on the dark green
   of the new app. Android 13 and newer can color it to match the wallpaper.
+- Detail page of a place: route, call, website, email and review are round buttons in one
+  row, only those that the place has. The design has no detail page.
 - New: dark theme, shopping screens, detail pages, and states for loading,
   errors, no results and missing location permission
 
@@ -149,7 +156,7 @@ The JSON fields are specified in
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
 | Network and JSON | Ktor client, kotlinx.serialization |
 | Local storage | SQLite through Room or SQLDelight |
-| iCal | An existing parser library that handles recurring events |
+| iCal | A small reader of our own for the file, lib-recur for recurring events |
 | Tests | Unit tests for parsing, opening hours, recurring events and duplicates |
 
 Library versions are pinned in a Gradle version catalog.
@@ -204,7 +211,38 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - A tap on a pin selects it right away. The click callbacks of MapLibre Compose wait
   about 300 ms for a double tap, so the app detects taps on pins itself. A double tap
   still zooms in.
-- The iCal library is still untested.
+
+### State of milestone 2, 2026-12-26
+
+List, month view, detail page and calendar entry are built. A bar at the bottom switches
+between the map and the events.
+
+- lib-recur calculates the dates of recurring events. It is a Java library, so iOS needs
+  another one behind the function `recurrences`. A library for both platforms,
+  rrule-kmp, exists, but its first version is only a few months old.
+- The reader of the calendar file supports what Google Calendar writes, including
+  exceptions and moved dates. For the main feed of 2026-12-26 it found the same 1,272
+  events as a separate calculation with python-dateutil.
+- An event with a mistake is skipped. If a download breaks off, the app keeps the old
+  events.
+- "Add to calendar" opens the calendar app with a filled entry, so the app needs no
+  permission. For a recurring event it adds only the chosen date.
+- The user swipes from month to month. Another month selects its first day.
+- The list has a row with the days on top. A tap scrolls the list to that day, and the row
+  follows the list. The arrows for the month from the design are only in the month view.
+- A swipe to the left or right on the events below the month shows the next day or the one
+  before. The list does not have this, there it would only scroll.
+- A tap on "Events" in the bottom bar goes back to today if the events are already open.
+- An icon marks the events with a description, because the page of the others shows little
+  more than the list.
+- One to four dots and a color show how much happens on a day: 1, 3, 5 and 7 events are the
+  limits. The colors differ in lightness by the same step, so they also work with a color
+  vision deficiency. A frame marks today.
+- There are no links to subscribe to the feeds, because the app shows all events itself.
+- Search and filters for events are not planned yet. The feeds have no categories.
+- All-day events are passed on at noon in UTC. Android documents midnight in UTC, but
+  Google Calendar then added a day.
+- The entry was tested with Google Calendar on Android 10.
 
 ## Testing and CI
 
@@ -218,7 +256,8 @@ every pull request and every push to `main`, unless only documentation has chang
 The UI tests cover the main path: the map loads, a tap on a pin shows the place, the
 detail page opens, and going back shows the same map section. They use fixed test
 data instead of the live data, so a change on the website cannot break them. A second
-test searches a place in the list and keeps it as a favorite.
+test searches a place in the list and keeps it as a favorite. A third one opens an event
+from the list and finds it in the month view. A fourth one jumps to a day in the list.
 
 The UI tests use UI Automator, which reads and taps the screen from the outside. The test
 environment of Compose does not work with MapLibre Compose 0.20.0, because it runs map

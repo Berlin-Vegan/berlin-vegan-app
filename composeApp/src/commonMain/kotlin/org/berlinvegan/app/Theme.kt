@@ -92,6 +92,15 @@ val ColorScheme.isDark: Boolean get() = surface.luminance() < 0.5f
 /** For cards and controls above the map or the list: white, or a lighter gray in the dark theme. */
 val ColorScheme.raised: Color get() = if (isDark) surfaceContainerHigh else surfaceContainerLowest
 
+/**
+ * From few events on a day to many. The steps differ clearly in lightness (L* 94, 81, 68, 55 and in the dark theme 22,
+ * 32, 42, 60), so people with a color vision deficiency can tell them apart.
+ */
+val ColorScheme.eventLevels: List<Color> get() = if (isDark) DarkEventLevels else LightEventLevels
+
+private val LightEventLevels = listOf(Color(0xFFE9F1D7), Color(0xFFBBD192), Color(0xFF8FB156), Color(0xFF68902A))
+private val DarkEventLevels = listOf(Color(0xFF303723), Color(0xFF42502A), Color(0xFF556A32), Color(0xFF7A9C42))
+
 @Composable
 fun BerlinVeganTheme(content: @Composable () -> Unit) {
     MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)

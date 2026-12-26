@@ -4,11 +4,13 @@ The next official version of the Berlin-Vegan app: vegan restaurants, shops,
 events and articles from [berlin-vegan.de](https://www.berlin-vegan.de).
 Android comes first. An iOS version may follow.
 
-Status: the first milestone is built. The app shows restaurants and shops from the live
-data on a map and in a list, with search, filters, favorites and a detail page. It also
-works without a connection, with the last loaded data. Events and articles follow.
+Status: the first two milestones are built. The app shows restaurants and shops from the
+live data on a map and in a list, with search, filters, favorites and a detail page. It
+shows the events of the next 12 months as a list and by month, and can add them to the
+calendar of the phone. It also works without a connection, with the last loaded data.
+Articles follow.
 
-<img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="270"> <img src="docs/images/list.png" alt="List of places sorted by distance" width="270">
+<img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="270"> <img src="docs/images/list.png" alt="List of places sorted by distance" width="270"> <img src="docs/images/events.png" alt="List of events by day" width="270">
 
 - [Concept](docs/concept.md): scope, data sources, technology, open questions
 - [Design](docs/design/README.md): screens exported from Google Stitch
@@ -121,7 +123,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 `make -C ~/dev/berlin-vegan-app install`.
 
 The debug app has its own ID, `org.berlin_vegan.bvapp.debug`, and can be installed
-next to the Play Store app. The UI tests are a separate app with fixed places and do not
+next to the Play Store app. The UI tests are a separate app with fixed data and do not
 touch the installed one. Unlock the phone before you start them.
 
 [CI](.github/workflows/ci.yml) runs `make check` and the UI tests on Android 10 and

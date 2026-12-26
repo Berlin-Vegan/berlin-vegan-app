@@ -5,6 +5,8 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
@@ -13,6 +15,10 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import java.io.File
 import java.util.UUID
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.plus
+import org.berlinvegan.app.events.EventsRepository
 import org.berlinvegan.app.map.BerlinCenter
 import org.berlinvegan.app.map.mapInsets
 import org.berlinvegan.app.places.FavoritesRepository
@@ -25,7 +31,45 @@ private val restaurants = """[
      "latCoord":52.535,"longCoord":13.2,"vegan":5,"tags":["Imbiss"]}]"""
 private const val SHOPS = "[]"
 
-/** The whole app with fixed places and empty storage, so a change on the website cannot break a test. */
+/**
+ * Starts tomorrow, because the app hides events that are over: one event only then, one on the first day of the next
+ * month, and one every day, so that the list is long.
+ */
+private val calendar = berlinTime().date.plus(DatePeriod(days = 1)).let { tomorrow ->
+    val day = tomorrow.toString().replace("-", "")
+    val firstOfNextMonth = LocalDate(tomorrow.year, tomorrow.month, 1).plus(DatePeriod(months = 1))
+        .toString().replace("-", "")
+    """
+    BEGIN:VCALENDAR
+    BEGIN:VEVENT
+    UID:1
+    SUMMARY:Test brunch
+    DESCRIPTION:Bring something
+    LOCATION:Teststr. 3
+    DTSTART;TZID=Europe/Berlin:${day}T110000
+    DTEND;TZID=Europe/Berlin:${day}T140000
+    END:VEVENT
+    BEGIN:VEVENT
+    UID:3
+    SUMMARY:Test run
+    DTSTART;TZID=Europe/Berlin:${day}T200000
+    DTEND;TZID=Europe/Berlin:${day}T210000
+    RRULE:FREQ=DAILY;COUNT=40
+    END:VEVENT
+    BEGIN:VEVENT
+    UID:2
+    SUMMARY:Test workshop
+    DTSTART;TZID=Europe/Berlin:${firstOfNextMonth}T180000
+    DTEND;TZID=Europe/Berlin:${firstOfNextMonth}T200000
+    END:VEVENT
+    END:VCALENDAR
+    """.trimIndent()
+}
+
+/** The height that Material gives the bar at the bottom. */
+private val BottomBarHeight = 80.dp
+
+/** The whole app with fixed places, fixed events and empty storage, so a change on the website cannot break a test. */
 class TestActivity : ComponentActivity() {
 
     /** The pin of "Café Mitte" on the screen. The map starts with this place in its center. */
@@ -39,18 +83,21 @@ class TestActivity : ComponentActivity() {
         val directory = File(cacheDir, UUID.randomUUID().toString()).apply { mkdirs() }
         val files = FileStore(directory.path)
         val client = HttpClient(
-            MockEngine { request -> respond(if ("Gastro" in request.url.encodedPath) restaurants else SHOPS) },
+            MockEngine { request ->
+                val path = request.url.encodedPath
+                respond(if (path.endsWith(".ics")) calendar else if ("Gastro" in path) restaurants else SHOPS)
+            },
         )
         setContent {
             val insets = mapInsets
             val density = LocalDensity.current
             val window = LocalWindowInfo.current.containerSize
             val top = insets.getTop(density)
-            val bottom = insets.getBottom(density)
+            val bottom = WindowInsets.systemBars.getBottom(density) + with(density) { BottomBarHeight.roundToPx() }
             // The coordinate is at the tip of the pin, a tap should hit its body.
             val aboveTip = with(density) { 20.dp.roundToPx() }
             centerPin = Point(window.width / 2, top + (window.height - top - bottom) / 2 - aboveTip)
-            App(PlacesRepository(files, client), FavoritesRepository(files))
+            App(PlacesRepository(files, client), FavoritesRepository(files), EventsRepository(files, client))
         }
     }
 }

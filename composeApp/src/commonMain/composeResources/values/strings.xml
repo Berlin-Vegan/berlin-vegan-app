@@ -15,7 +15,7 @@
     <string name="action_call">Call</string>
     <string name="action_website">Website</string>
     <string name="action_email">Email</string>
-    <string name="action_review">Read our review</string>
+    <string name="action_review">Review</string>
     <string name="no_app_found">No suitable app is installed.</string>
     <string name="photo_description">Photo %1$d of %2$d</string>
     <string name="opening_hours">Opening hours</string>
@@ -95,5 +95,52 @@
         <item>Fri</item>
         <item>Sat</item>
         <item>Sun</item>
+    </string-array>
+    <string name="tab_map">Map</string>
+    <string name="tab_events">Events</string>
+    <string name="events_load_failed">The events could not be loaded.</string>
+    <string name="no_events">No events found.</string>
+    <string name="no_events_on_day">No events on this day.</string>
+    <string name="view_list">List</string>
+    <string name="view_month">Month</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+    <string name="today_short">Today</string>
+    <string name="today">Today, %1$s</string>
+    <string name="date_with_weekday">%1$s, %2$s</string>
+    <string name="date">%2$s %1$d</string>
+    <string name="date_with_year">%1$s, %2$d</string>
+    <string name="month_and_year">%1$s %2$d</string>
+    <string name="event_all_day">All day</string>
+    <string name="event_all_day_until">All day until %1$s</string>
+    <string name="event_start">%1$s</string>
+    <string name="event_from_until">%1$s, %2$s, until %3$s, %4$s</string>
+    <string name="event_time">Date and time</string>
+    <string name="event_location">Location</string>
+    <string name="event_has_description">Has a description</string>
+    <string name="action_add_to_calendar">Add to calendar</string>
+    <string name="day_with_events">%1$s, events: %2$d</string>
+    <string-array name="weekdays_long">
+        <item>Monday</item>
+        <item>Tuesday</item>
+        <item>Wednesday</item>
+        <item>Thursday</item>
+        <item>Friday</item>
+        <item>Saturday</item>
+        <item>Sunday</item>
+    </string-array>
+    <string-array name="months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
     </string-array>
 </resources>
