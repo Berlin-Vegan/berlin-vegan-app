@@ -40,8 +40,6 @@ Everything below is a proposal until it is listed here.
   connection, see open questions
 - German and English, following the system language. Light and dark theme
 
-The map is the start screen until articles exist.
-
 ### Milestone 2: events
 
 - List and month view, detail page
@@ -49,8 +47,20 @@ The map is the start screen until articles exist.
 
 ### Milestone 3: magazine and home
 
-- Articles and reviews from the website
-- Home screen that combines places, events and articles
+The magazine comes first, because the home screen shows its latest articles.
+
+- Magazine: a list of all articles and reviews with its own item in the bottom bar.
+  Articles open in the app, with a button to share the link to the website. The review button
+  of a restaurant opens the review in the app too.
+- Home screen, which becomes the start screen. From top to bottom:
+  1. Search, which opens the list of places
+  2. Three to five places nearby that are open now. Without the location this part is
+     missing. The design does not have it.
+  3. The next three events
+  4. The latest articles, one large and three small
+  5. Links to the city map, the list for Google Maps and the form for a new place
+  6. A small card about donations. Its button opens the donation page of the website in
+     the browser.
 
 ### Later: web version
 
@@ -105,9 +115,9 @@ The JSON fields are specified in
 
 ### Events
 
-- The app loads both feeds at most once a day and on manual refresh, and only when the
-  user opens the events. It reads them line by line in the background and stores only
-  the current events and those of the next 12 months.
+- The app loads both feeds at most once a day and on manual refresh. This happens at the
+  start of the app, because the start screen shows the next events. It reads them line by
+  line in the background and stores only the current events and those of the next 12 months.
 - Google sends no `ETag` or `Last-Modified`, so every refresh is a full download.
 - Archiving events older than two years would cut the main feed to about
   0.35 MB compressed.
@@ -122,6 +132,34 @@ The JSON fields are specified in
   12 months hides it.
 - The feeds have no categories, prices or registration fields. The colored
   category dots are left out until the source provides categories.
+
+### Articles and reviews
+
+- The 179 posts from 2011 to 2026 have the categories Blog (153) and Rezension (26). The
+  app does not show the category, because it is almost always the same. The RSS feed is not
+  used, because the WordPress interface returns all posts and their images.
+- The page of an article shows the public name of its author next to the date. For 159 posts
+  this name consists only of initials. It can be changed in WordPress.
+- Most posts consist of paragraphs, headings, lists, links and images, about 70 have a
+  gallery. The app draws them itself instead of using a web view.
+- 5 posts contain a YouTube video. The app shows a link instead, so it loads nothing from
+  Google.
+- 28 posts have no main image and get a card without one. All others show it at the top of the
+  article. 94 of them repeat it in the text, where the app leaves it out. The picture behind the
+  title on the website is another one. Only some posts have it, and the interface lacks it.
+- The app loads the list of all posts at most once a day and on manual refresh, about 48 KB.
+  It asks for the addresses of the images only once, because that answer is larger, 209 KB
+  for 100 images. It loads the text of a post, about 6 KB, when the user opens it.
+- 15 restaurants have a review, and all 15 are among the posts.
+
+### Donations
+
+- Berlin-Vegan is a network of volunteers and not an association, so donations are not tax
+  deductible. The design says "Gemeinnützig" and "Transparenzbericht", which the app must
+  not claim.
+- Google Play restricts links to other ways to pay. Voluntary contributions without
+  anything in return can be an exception, but the rules do not name this case. If the
+  review rejects the card, it has to go.
 
 ## Design changes for Android
 
@@ -141,6 +179,8 @@ The JSON fields are specified in
 - Fonts: the system font of the phone instead of Plus Jakarta Sans and Inter.
 - App icon: the logo from the icon of the old app, redrawn as a vector on the dark green
   of the new app. Android 13 and newer can color it to match the wallpaper.
+- Home: the tiles for map, calendar and Stammtisch are left out, because the bottom bar and
+  the events already lead there. The filters next to the search are left out too.
 - Detail page of a place: route, call, website, email and review are round buttons in one
   row, only those that the place has. The page of an event has the same buttons for route,
   website and calendar entry. The design has no detail page.
@@ -244,6 +284,27 @@ between the map and the events.
   Google Calendar then added a day.
 - The entry was tested with Google Calendar on Android 10.
 
+### State of milestone 3, 2026-12-26
+
+The magazine and the start screen are built. The bar at the bottom has four sections: home,
+map, events and magazine.
+
+- Ksoup reads the HTML of the articles. It works on Android, iOS and in the browser. The app
+  turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
+  video links. This was tested once with the text of all 179 posts.
+- The text of every article that was open before stays on the device and also works without a
+  connection. The app loads it again only after somebody has edited the article.
+- Links to articles of the website open in the app, also from an event or the review button.
+  All other links open in the browser.
+- A tap on a photo of an article or a place shows it on the full screen, where the user can
+  zoom in, swipe to the other photos and pull the photo down to close it. The app loads the larger version only then.
+- The link for a new place opens the form itself, not the page about it.
+- The search on the start screen opens the list above the map with the keyboard.
+- The part "Open now near you" shows restaurants within 5 km, but not shops.
+- The map starts when the user opens it for the first time, so the start screen appears
+  without waiting for it. The app then keeps it in the background.
+- Going back from the map, the events or the magazine leads to the start screen.
+
 ## Testing and CI
 
 The CI pipeline is a GitHub Actions workflow, `.github/workflows/ci.yml`. It runs for
@@ -257,7 +318,8 @@ The UI tests cover the main path: the map loads, a tap on a pin shows the place,
 detail page opens, and going back shows the same map section. They use fixed test
 data instead of the live data, so a change on the website cannot break them. A second
 test searches a place in the list and keeps it as a favorite. A third one opens an event
-from the list and finds it in the month view. A fourth one jumps to a day in the list.
+from the list and finds it in the month view. A fourth one jumps to a day in the list. A fifth
+one opens an article and follows a link in it to another one.
 
 The UI tests use UI Automator, which reads and taps the screen from the outside. The test
 environment of Compose does not work with MapLibre Compose 0.20.0, because it runs map
@@ -286,6 +348,16 @@ app still builds and passes the tests.
   cannot be updated and a new store entry is needed.
 - Development does not depend on the handover. Test builds use a debug key.
 - Signing keys and passwords never go into this repository.
+
+There is no release pipeline yet. It needs these parts:
+
+1. R8 shrinks the release build, which has 74 MB without it. This is a setting in
+   `androidApp/build.gradle.kts`, so a release built on a computer is the same as one from
+   the pipeline.
+2. A GitHub Actions workflow builds the signed app bundle for the Play Store. The key and its
+   passwords are GitHub secrets.
+3. The shrunk app passes the tests before the upload. R8 can remove code that is only found at
+   run time, and the debug build of the CI does not show that.
 
 ## Licenses
 

@@ -12,32 +12,27 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ktor.http.encodeURLParameter
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
-import org.berlinvegan.app.LoadFailedCard
-import org.berlinvegan.app.LoadingCircle
+import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
-import org.berlinvegan.app.rememberUriOpener
+import org.berlinvegan.app.dateWithWeekday
+import org.berlinvegan.app.linkStyles
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_add_to_calendar
 import org.berlinvegan.app.resources.action_route
@@ -54,23 +49,19 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun EventScreen(viewModel: EventsViewModel, eventId: String, now: LocalDateTime, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // Needed if Android has closed the app in the background and opens it again on this page.
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.load() }
     val event = state.events.find { it.id == eventId }
-    if (event == null && !state.isLoading && !state.loadFailed) {
-        // The event was moved or deleted.
-        LaunchedEffect(Unit) { onBack() }
-    }
     // The title is in the page itself, because many are too long for the bar.
     DetailScaffold(title = "", onBack = onBack) { padding, showNoAppFound ->
-        when {
-            event != null -> EventDetails(event, now.date, showNoAppFound, padding)
-            state.loadFailed -> LoadFailedCard(
-                onRetry = viewModel::load,
-                modifier = Modifier.padding(padding).padding(ScreenPadding),
+        if (event != null) {
+            EventDetails(event, now.date, showNoAppFound, padding)
+        } else {
+            MissingContent(
+                loadState = state.loadState,
                 message = Res.string.events_load_failed,
+                onRetry = viewModel::load,
+                onBack = onBack,
+                modifier = Modifier.padding(padding),
             )
-            else -> LoadingCircle(Modifier.padding(padding))
         }
     }
 }
@@ -82,7 +73,7 @@ private fun EventDetails(
     showNoAppFound: () -> Unit,
     contentPadding: PaddingValues,
 ) {
-    val openUri = rememberUriOpener(showNoAppFound)
+    val links = LocalUriHandler.current
     val addToCalendar = rememberAddToCalendar()
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(ScreenPadding),
@@ -97,30 +88,28 @@ private fun EventDetails(
         Row {
             event.location?.let {
                 ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
-                    openUri("geo:0,0?q=${it.encodeURLParameter()}")
+                    links.openUri("geo:0,0?q=${it.encodeURLParameter()}")
                 }
             }
             event.website?.let {
-                ActionButton(Res.drawable.language, Res.string.action_website) { openUri(it) }
+                ActionButton(Res.drawable.language, Res.string.action_website) { links.openUri(it) }
             }
             ActionButton(Res.drawable.calendar_add_on, Res.string.action_add_to_calendar) {
                 if (!addToCalendar(event)) showNoAppFound()
             }
         }
-        event.description?.let { SelectionContainer { Text(withLinks(it, openUri)) } }
+        event.description?.let { SelectionContainer { Text(withLinks(it)) } }
     }
 }
 
 @Composable
-private fun withLinks(text: String, openUri: (String) -> Unit): AnnotatedString {
-    val style = SpanStyle(MaterialTheme.colorScheme.primary, textDecoration = TextDecoration.Underline)
+private fun withLinks(text: String): AnnotatedString {
+    val styles = linkStyles()
     return buildAnnotatedString {
         var end = 0
         WebAddress.findAll(text).forEach { match ->
             append(text.substring(end, match.range.first))
-            withLink(LinkAnnotation.Clickable(match.value, TextLinkStyles(style)) { openUri(match.value) }) {
-                append(match.value)
-            }
+            withLink(LinkAnnotation.Url(match.value, styles)) { append(match.value) }
             end = match.range.last + 1
         }
         append(text.substring(end))

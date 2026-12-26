@@ -6,9 +6,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.time.Duration.Companion.seconds
 import org.berlinvegan.app.MessageCard
+import org.berlinvegan.app.places.Coordinates
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.center_on_location
@@ -18,11 +26,15 @@ import org.berlinvegan.app.resources.my_location
 import org.berlinvegan.app.resources.open_settings
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.maplibre.compose.location.LocationAccuracy
 import org.maplibre.compose.location.LocationPermission
+import org.maplibre.compose.location.LocationRequest
 import org.maplibre.compose.location.LocationState
 import org.maplibre.compose.location.LocationTrackingStatus
 import org.maplibre.compose.location.LocationUnavailableReason
+import org.maplibre.compose.location.rememberLocationState
 import org.maplibre.compose.location.rememberSystemSettingsLauncher
+import org.maplibre.spatialk.units.extensions.meters
 
 internal val LocationState.isWaitingForPosition: Boolean
     get() = permission is LocationPermission.Granted && !isTurnedOff && lastLocation == null
@@ -75,3 +87,37 @@ internal fun LocationProblemCard(state: LocationState) {
             )
     }
 }
+
+/** The list is sorted again only after this distance, so it does not move while the user reads it. */
+private const val SORT_AGAIN_METERS = 50.0
+
+private val CoordinatesSaver = listSaver<Coordinates?, Double>(
+    save = { if (it == null) emptyList() else listOf(it.latitude, it.longitude) },
+    restore = { (latitude, longitude) -> Coordinates(latitude, longitude) },
+)
+
+/**
+ * The position for lists, or null while it is unknown. It is saved, because a list that is sorted later than its
+ * scroll position is restored would show another part.
+ */
+@Composable
+internal fun sortPosition(locationState: LocationState): Coordinates? {
+    val current = locationState.lastLocation?.position?.let { Coordinates(it.latitude, it.longitude) }
+    var used by rememberSaveable(stateSaver = CoordinatesSaver) { mutableStateOf(current) }
+    LaunchedEffect(current) {
+        val previous = used
+        if (current != null && (previous == null || previous.distanceTo(current) > SORT_AGAIN_METERS)) used = current
+    }
+    return used
+}
+
+/** Saves power compared to the blue dot on the map. */
+private val RoughPosition = LocationRequest {
+    accuracy = LocationAccuracy.Balanced
+    minimumInterval = 10.seconds
+    minimumDistance = SORT_AGAIN_METERS.meters
+}
+
+/** The same without a map. It never asks for the permission. */
+@Composable
+internal fun rememberUserPosition(): Coordinates? = sortPosition(rememberLocationState(request = RoughPosition))

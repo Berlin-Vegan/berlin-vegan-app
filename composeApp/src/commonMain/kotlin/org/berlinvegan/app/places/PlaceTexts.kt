@@ -31,11 +31,11 @@ import org.berlinvegan.app.resources.feature_outdoor_seats
 import org.berlinvegan.app.resources.feature_wheelchair
 import org.berlinvegan.app.resources.feature_wifi
 import org.berlinvegan.app.resources.kind_restaurant
-import org.berlinvegan.app.resources.kind_shop
 import org.berlinvegan.app.resources.status_closed
 import org.berlinvegan.app.resources.status_open
 import org.berlinvegan.app.resources.status_open_until
 import org.berlinvegan.app.resources.status_opens_at
+import org.berlinvegan.app.resources.switch_shops
 import org.berlinvegan.app.resources.vegan_full
 import org.berlinvegan.app.resources.vegan_omnivore
 import org.berlinvegan.app.resources.vegan_vegetarian
@@ -71,7 +71,7 @@ internal fun OpeningStatus.text(): String = when (this) {
 private val PlaceKind.label
     get() = when (this) {
         PlaceKind.Restaurant -> Res.string.kind_restaurant
-        PlaceKind.Shop -> Res.string.kind_shop
+        PlaceKind.Shop -> Res.string.switch_shops
     }
 
 internal val VeganStatus.label

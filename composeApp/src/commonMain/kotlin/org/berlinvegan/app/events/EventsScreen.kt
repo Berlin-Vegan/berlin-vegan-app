@@ -1,7 +1,6 @@
 package org.berlinvegan.app.events
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -16,14 +15,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -36,7 +31,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -51,10 +45,14 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.plus
+import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.RaisedCard
-import org.berlinvegan.app.raised
+import org.berlinvegan.app.Section
+import org.berlinvegan.app.SegmentedSwitch
+import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.events_load_failed
@@ -64,22 +62,20 @@ import org.berlinvegan.app.resources.notes
 import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.tab_events
 import org.berlinvegan.app.resources.today
+import org.berlinvegan.app.resources.today_short
 import org.berlinvegan.app.resources.view_list
 import org.berlinvegan.app.resources.view_month
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/**
- * The events of the next year, as a list or as a month with the events of one day. The [bottomBar] gets a function that
- * goes back to today, for a tap on the section that is already open.
- */
+/** The events of the next year, as a list or as a month with the events of one day. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun EventsScreen(
+internal fun EventsScreen(
     viewModel: EventsViewModel,
     now: LocalDateTime,
     onOpenEvent: (String) -> Unit,
-    bottomBar: @Composable (showToday: () -> Unit) -> Unit,
+    onOpenSection: (Section) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.load() }
@@ -95,40 +91,34 @@ fun EventsScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(Res.string.tab_events)) },
-                actions = { ViewSwitch(state.showsMonth, viewModel::onViewSelected) },
+                actions = {
+                    SegmentedSwitch(
+                        options = listOf(false, true),
+                        selected = state.showsMonth,
+                        label = { showsMonth -> if (showsMonth) Res.string.view_month else Res.string.view_list },
+                        onSelect = viewModel::onViewSelected,
+                        modifier = Modifier.padding(end = 12.dp),
+                    )
+                },
             )
         },
-        bottomBar = { bottomBar(showToday) },
+        bottomBar = { BottomBar(Section.Events, onOpenSection, onSelectAgain = showToday) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             // Not part of the list, where it would appear above the visible part.
-            if (state.loadFailed && state.events.isNotEmpty()) {
+            if (state.loadState == LoadState.Failed && state.events.isNotEmpty()) {
                 Hint(stringResource(Res.string.stored_data), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
             }
-            PullToRefreshBox(isRefreshing = state.isLoading, onRefresh = { viewModel.load(force = true) }) {
+            PullToRefreshBox(
+                isRefreshing = state.loadState == LoadState.Loading,
+                onRefresh = { viewModel.load(force = true) },
+            ) {
                 if (state.showsMonth) {
                     MonthView(state, now, viewModel, listState, onOpenEvent)
                 } else {
                     ListView(state, now, viewModel, listState, onOpenEvent)
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun ViewSwitch(showsMonth: Boolean, onSelect: (Boolean) -> Unit) {
-    SingleChoiceSegmentedButtonRow(Modifier.padding(end = 12.dp)) {
-        listOf(false to Res.string.view_list, true to Res.string.view_month).forEachIndexed { index, (month, label) ->
-            SegmentedButton(
-                selected = month == showsMonth,
-                onClick = { onSelect(month) },
-                shape = SegmentedButtonDefaults.itemShape(index, 2),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    inactiveContainerColor = MaterialTheme.colorScheme.raised,
-                ),
-            ) { Text(stringResource(label)) }
         }
     }
 }
@@ -172,7 +162,7 @@ private fun ListView(
                 }
                 items(events, key = { it.id }) { EventCard(it, now.date, onOpenEvent) }
             }
-            if (eventsByDay.isEmpty() && !state.isLoading && !state.loadFailed) {
+            if (eventsByDay.isEmpty() && state.loadState == LoadState.Ready) {
                 item { Text(stringResource(Res.string.no_events), Modifier.padding(top = 16.dp)) }
             }
         }
@@ -211,7 +201,9 @@ private fun MonthView(
         item(key = "day") { DayHeading(selectedDay, now.date) }
         val events = upcoming.filter { it.isOn(selectedDay) }
         items(events, key = { it.id }) { EventCard(it, now.date, onOpenEvent) }
-        if (events.isEmpty() && !state.isLoading) item { Text(stringResource(Res.string.no_events_on_day)) }
+        if (events.isEmpty() && (state.loadState == LoadState.Ready || state.events.isNotEmpty())) {
+            item { Text(stringResource(Res.string.no_events_on_day)) }
+        }
     }
 }
 
@@ -247,9 +239,9 @@ private fun Modifier.onHorizontalSwipe(onSwipe: (step: Int) -> Unit): Modifier {
 }
 
 private fun LazyListScope.loadFailedCard(state: EventsUiState, viewModel: EventsViewModel) {
-    if (state.loadFailed && !state.isLoading && state.events.isEmpty()) {
+    if (state.loadState == LoadState.Failed && state.events.isEmpty()) {
         item(key = "problem") {
-            LoadFailedCard(viewModel::load, Modifier.padding(top = 16.dp), Res.string.events_load_failed)
+            LoadFailedCard(Res.string.events_load_failed, viewModel::load, Modifier.padding(top = 16.dp))
         }
     }
 }
@@ -264,14 +256,18 @@ private fun DayHeading(day: LocalDate, today: LocalDate, modifier: Modifier = Mo
     )
 }
 
+/** Shows only the time, or also the [day] if no heading above the card names it. */
 @Composable
-private fun EventCard(event: Event, today: LocalDate, onOpen: (String) -> Unit) {
-    RaisedCard(Modifier.clip(CardDefaults.shape).clickable { onOpen(event.id) }) {
+internal fun EventCard(event: Event, today: LocalDate, onOpen: (String) -> Unit, day: LocalDate? = null) {
+    RaisedCard(onClick = { onOpen(event.id) }) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(event.title, style = MaterialTheme.typography.titleMedium)
+                val dayText = day?.let {
+                    if (it == today) stringResource(Res.string.today_short) else dateWithWeekday(it, today)
+                }
                 Text(
-                    text = event.timeText(today),
+                    text = listOfNotNull(dayText, event.timeText(today)).joinToString(" · "),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.primary,
                 )

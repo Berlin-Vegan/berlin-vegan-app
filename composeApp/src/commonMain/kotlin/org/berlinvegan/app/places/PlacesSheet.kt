@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -28,17 +27,16 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.Hint
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.RaisedCard
+import org.berlinvegan.app.WebImage
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.holiday_hint
@@ -81,7 +79,7 @@ internal fun PlacesList(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         if (now.date.isPublicHolidayInBerlin()) item(key = "holiday") { HolidayHint() }
-        if (state.loadFailed && state.places.isNotEmpty()) {
+        if (state.loadState == LoadState.Failed && state.places.isNotEmpty()) {
             item(key = "stored-data") { Hint(stringResource(Res.string.stored_data)) }
         }
         items(places, key = { it.id }) { place ->
@@ -178,25 +176,18 @@ internal fun SelectedPlacePanel(
 }
 
 @Composable
-private fun PlaceListItem(
+internal fun PlaceListItem(
     place: Place,
     distance: Double?,
     now: LocalDateTime,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
+    showsPhoto: Boolean = true,
 ) {
-    RaisedCard(Modifier.clip(CardDefaults.shape).clickable(onClick = onClick)) {
-        place.photos.firstOrNull()?.let { photo ->
-            AsyncImage(
-                model = photo.url,
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(160.dp)
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            )
+    RaisedCard(onClick = onClick) {
+        place.photos.firstOrNull()?.takeIf { showsPhoto }?.let { photo ->
+            WebImage(photo.url, contentDescription = null, Modifier.fillMaxWidth().height(160.dp))
         }
         PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
     }

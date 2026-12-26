@@ -1,8 +1,8 @@
 package org.berlinvegan.app.places
 
-import kotlinx.serialization.json.Json
 import org.berlinvegan.app.FileStore
-import org.berlinvegan.app.ignoringErrors
+import org.berlinvegan.app.readJson
+import org.berlinvegan.app.writeJson
 
 private const val FILE_NAME = "favorites.json"
 
@@ -13,9 +13,7 @@ private const val FILE_NAME = "favorites.json"
  */
 class FavoritesRepository(private val files: FileStore, private val previousFavorites: Set<String> = emptySet()) {
 
-    suspend fun load(): Set<String> = ignoringErrors("Reading favorites") {
-        files.read(FILE_NAME)?.let { Json.decodeFromString<Set<String>>(it) }
-    } ?: previousFavorites
+    suspend fun load(): Set<String> = files.readJson(FILE_NAME) ?: previousFavorites
 
-    suspend fun save(placeIds: Set<String>) = files.write(FILE_NAME, Json.encodeToString(placeIds))
+    suspend fun save(placeIds: Set<String>) = files.writeJson(FILE_NAME, placeIds)
 }

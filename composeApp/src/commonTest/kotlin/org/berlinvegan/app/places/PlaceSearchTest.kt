@@ -18,8 +18,7 @@ class PlaceSearchTest {
             street = "Weserstraße 1",
             postalCode = "12045",
             city = "Berlin",
-            latitude = latitude,
-            longitude = 13.4,
+            coordinates = Coordinates(latitude, 13.4),
             veganStatus = VeganStatus.FullyVegan,
         ).change()
 
@@ -68,6 +67,20 @@ class PlaceSearchTest {
 
         assertEquals(listOf("far", "middle", "near"), places.sortedFor(null).map { it.id })
         assertEquals(listOf("near", "middle", "far"), places.sortedFor(Coordinates(52.5, 13.4)).map { it.id })
+    }
+
+    @Test
+    fun findsOpenRestaurantsNearby() {
+        fun open(id: String, latitude: Double, kind: PlaceKind = PlaceKind.Restaurant) = place(id, latitude = latitude) {
+            copy(kind = kind, openingHours = OpeningHours(List(7) { "10:00 - 20:00".toOpeningTime() }))
+        }
+        val places = listOf(
+            open("far", 52.55), open("second", 52.52), open("first", 52.51),
+            open("shop", 52.5, PlaceKind.Shop), place("unknown hours"),
+        )
+
+        assertEquals(listOf("first", "second"), places.openNearby(Coordinates(52.5, 13.4), now).map { it.id })
+        assertEquals(emptyList(), places.openNearby(Coordinates(52.5, 13.4), LocalDateTime(2026, 12, 21, 21, 0)))
     }
 
     @Test

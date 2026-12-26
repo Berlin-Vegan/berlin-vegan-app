@@ -11,9 +11,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
@@ -23,6 +21,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.temporaryFileStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -45,7 +44,7 @@ class PlacesViewModelTest {
 
     private fun newViewModel() = PlacesViewModel(PlacesRepository(files, client), FavoritesRepository(files))
 
-    private suspend fun PlacesViewModel.awaitLoaded() = uiState.first { !it.isLoading }
+    private suspend fun PlacesViewModel.awaitLoaded() = uiState.first { it.loadState != LoadState.Loading }
 
     private fun PlacesViewModel.visibleIds() =
         uiState.value.visiblePlaces(query, LocalDateTime(2026, 12, 21, 12, 0)).map { it.id }
@@ -83,13 +82,13 @@ class PlacesViewModelTest {
     fun loadsPlacesOnRetry() = runTest {
         isOnline = false
         val viewModel = newViewModel()
-        assertTrue(viewModel.awaitLoaded().loadFailed)
+        assertEquals(LoadState.Failed, viewModel.awaitLoaded().loadState)
 
         isOnline = true
         viewModel.load()
 
         val state = viewModel.awaitLoaded()
-        assertFalse(state.loadFailed)
+        assertEquals(LoadState.Ready, state.loadState)
         assertEquals(2, state.places.size)
     }
 
@@ -100,7 +99,7 @@ class PlacesViewModelTest {
         isOnline = false
         val state = newViewModel().awaitLoaded()
 
-        assertTrue(state.loadFailed)
+        assertEquals(LoadState.Failed, state.loadState)
         assertEquals(2, state.places.size)
     }
 

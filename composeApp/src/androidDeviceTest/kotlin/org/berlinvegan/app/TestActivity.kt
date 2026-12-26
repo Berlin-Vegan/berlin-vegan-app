@@ -18,6 +18,7 @@ import java.util.UUID
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
+import org.berlinvegan.app.articles.ArticlesRepository
 import org.berlinvegan.app.events.EventsRepository
 import org.berlinvegan.app.map.BerlinCenter
 import org.berlinvegan.app.map.mapInsets
@@ -26,10 +27,20 @@ import org.berlinvegan.app.places.PlacesRepository
 
 private val restaurants = """[
     {"id":"a","name":"Café Mitte","street":"Teststr. 1","cityCode":"10117","city":"Berlin",
-     "latCoord":${BerlinCenter.latitude},"longCoord":${BerlinCenter.longitude},"vegan":5,"tags":["Cafe"]},
+     "latCoord":${BerlinCenter.latitude},"longCoord":${BerlinCenter.longitude},"vegan":5,"tags":["Cafe"],
+     "reviewURL":"0"},
     {"id":"b","name":"Bistro Spandau","street":"Teststr. 2","cityCode":"13597","city":"Berlin",
      "latCoord":52.535,"longCoord":13.2,"vegan":5,"tags":["Imbiss"]}]"""
 private const val SHOPS = "[]"
+
+private val articles = listOf("Test review", "Test walk").mapIndexed { index, title ->
+    """{"id":$index,"date":"2026-01-01T10:00:00","modified":"2026-01-01T10:00:00","title":{"rendered":"$title"},
+        "link":"https://www.berlin-vegan.de/rezension/$index/","author":1,"featured_media":0}"""
+}.toString()
+private const val AUTHORS = """[{"id":1,"name":"Kim"}]"""
+private const val ARTICLE_TEXT = """{"content":{"rendered":"<p>What we ate</p>""" +
+    "<p><img src='https://example.invalid/photo.jpg' width='400' height='100'></p>" +
+    """<p><a href='https://www.berlin-vegan.de/rezension/1/'>Read about the walk</a></p>"}}"""
 
 /**
  * Starts tomorrow, because the app hides events that are over: one event only then, one on the first day of the next
@@ -69,7 +80,7 @@ private val calendar = berlinTime().date.plus(DatePeriod(days = 1)).let { tomorr
 /** The height that Material gives the bar at the bottom. */
 private val BottomBarHeight = 80.dp
 
-/** The whole app with fixed places, fixed events and empty storage, so a change on the website cannot break a test. */
+/** The whole app with fixed data and empty storage, so a change on the website cannot break a test. */
 class TestActivity : ComponentActivity() {
 
     /** The pin of "Café Mitte" on the screen. The map starts with this place in its center. */
@@ -85,7 +96,16 @@ class TestActivity : ComponentActivity() {
         val client = HttpClient(
             MockEngine { request ->
                 val path = request.url.encodedPath
-                respond(if (path.endsWith(".ics")) calendar else if ("Gastro" in path) restaurants else SHOPS)
+                respond(
+                    when {
+                        path.endsWith(".ics") -> calendar
+                        path.endsWith("/posts") -> articles
+                        path.endsWith("/users") -> AUTHORS
+                        "/posts/" in path -> ARTICLE_TEXT
+                        "Gastro" in path -> restaurants
+                        else -> SHOPS
+                    },
+                )
             },
         )
         setContent {
@@ -97,7 +117,12 @@ class TestActivity : ComponentActivity() {
             // The coordinate is at the tip of the pin, a tap should hit its body.
             val aboveTip = with(density) { 20.dp.roundToPx() }
             centerPin = Point(window.width / 2, top + (window.height - top - bottom) / 2 - aboveTip)
-            App(PlacesRepository(files, client), FavoritesRepository(files), EventsRepository(files, client))
+            App(
+                placesRepository = PlacesRepository(files, client),
+                favoritesRepository = FavoritesRepository(files),
+                eventsRepository = EventsRepository(files, client),
+                articlesRepository = ArticlesRepository(files, client),
+            )
         }
     }
 }

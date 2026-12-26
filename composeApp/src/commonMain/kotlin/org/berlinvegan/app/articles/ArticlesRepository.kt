@@ -1,0 +1,161 @@
+package org.berlinvegan.app.articles
+
+import com.fleeksoft.ksoup.Ksoup
+import io.ktor.client.HttpClient
+import io.ktor.client.request.get
+import io.ktor.client.request.parameter
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.isSuccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDateTime
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.decodeFromJsonElement
+import org.berlinvegan.app.Daily
+import org.berlinvegan.app.FileStore
+import org.berlinvegan.app.LenientJson
+import org.berlinvegan.app.ignoringErrors
+import org.berlinvegan.app.readJson
+import org.berlinvegan.app.writeJson
+
+private const val API_URL = "https://www.berlin-vegan.de/wp-json/wp/v2"
+
+/** The most that the server allows. */
+private const val PAGE_SIZE = 100
+private const val FILE_NAME = "posts.json"
+
+/**
+ * Loads the list of all articles and the text of single ones. Both stay in [files], so the app shows the
+ * list and every article that was open before without a connection.
+ */
+class ArticlesRepository(private val files: FileStore, private val client: HttpClient) {
+
+    /** The articles from the last successful download. */
+    suspend fun storedArticles(): Daily<Article>? = files.readJson(FILE_NAME)
+
+    suspend fun loadArticles(now: LocalDateTime): Daily<Article> = withContext(Dispatchers.Default) {
+        val posts = loadPosts()
+        val images = loadImages(posts.mapNotNull { it.imageId }.toSet())
+        val authors = loadAuthors()
+        val loaded = Daily(now.date, posts.map { it.toArticle(authors[it.author], images[it.imageId]) })
+        ignoringErrors("Storing articles") { files.writeJson(FILE_NAME, loaded) }
+        loaded
+    }
+
+    /** The text as HTML. It is downloaded again only after somebody has edited the article. */
+    suspend fun loadContent(article: Article): String {
+        // The first line of the file says which version it is, the rest is the text.
+        val fileName = "article-${article.id}.html"
+        val stored = ignoringErrors("Reading $fileName") { files.read(fileName) }
+        if (stored?.substringBefore('\n') == article.modified) return stored.substringAfter('\n')
+
+        val content = ignoringErrors("Loading $fileName") {
+            val response = client.get("$API_URL/posts/${article.id}") { parameter("_fields", "content.rendered") }
+            response.decoded<PostContent>().content.rendered
+        }
+        if (content == null) return checkNotNull(stored) { "$fileName is not available" }.substringAfter('\n')
+        ignoringErrors("Storing $fileName") { files.write(fileName, "${article.modified}\n$content") }
+        return content
+    }
+
+    /** A post can come twice if somebody publishes another one between two pages. */
+    private suspend fun loadPosts(): List<Post> = buildList {
+        var page = 1
+        do {
+            val response = client.get("$API_URL/posts") {
+                parameter("_fields", "id,date,modified,link,title.rendered,author,featured_media")
+                parameter("per_page", PAGE_SIZE)
+                parameter("page", page)
+            }
+            addAll(response.decoded<List<Post>>())
+            val pageCount = response.headers["X-WP-TotalPages"]?.toIntOrNull() ?: 1
+        } while (page++ < pageCount)
+    }.distinctBy { it.id }
+
+    /** The public names by ID. Without them the articles only have no author. */
+    private suspend fun loadAuthors(): Map<Int, String> = ignoringErrors("Loading authors") {
+        val response = client.get("$API_URL/users") {
+            parameter("_fields", "id,name")
+            parameter("per_page", PAGE_SIZE)
+        }
+        response.decoded<List<Author>>().associate { it.id to it.name }
+    }.orEmpty()
+
+    /** The answer of the server is large, so the app asks only for images that it does not know yet. */
+    private suspend fun loadImages(ids: Set<Int>): Map<Int, ArticleImage> {
+        val known = storedArticles()?.items.orEmpty().mapNotNull { it.image }.associateBy { it.id }
+        val loaded = (ids - known.keys).chunked(PAGE_SIZE).flatMap { missing ->
+            ignoringErrors("Loading images") {
+                val response = client.get("$API_URL/media") {
+                    parameter("_fields", "id,source_url,media_details")
+                    parameter("per_page", PAGE_SIZE)
+                    parameter("include", missing.joinToString(","))
+                }
+                response.decoded<List<Image>>().map { it.toArticleImage() }
+            }.orEmpty()
+        }
+        return known + loaded.associateBy { it.id }
+    }
+
+    private suspend inline fun <reified T> HttpResponse.decoded(): T {
+        check(status.isSuccess()) { "${call.request.url}: $status" }
+        return LenientJson.decodeFromString(bodyAsText())
+    }
+}
+
+@Serializable
+private class Html(val rendered: String)
+
+@Serializable
+private class PostContent(val content: Html)
+
+@Serializable
+private class Author(val id: Int, val name: String)
+
+@Serializable
+private class Post(
+    val id: Int,
+    val date: LocalDateTime,
+    val modified: String,
+    val link: String,
+    val title: Html,
+    val author: Int,
+    @SerialName("featured_media") private val image: Int,
+) {
+    val imageId: Int? get() = image.takeIf { it != 0 }
+
+    fun toArticle(author: String?, image: ArticleImage?) = Article(
+        id = id,
+        title = Ksoup.parse(title.rendered).text(),
+        date = date.date,
+        modified = modified,
+        link = link,
+        author = author,
+        image = image,
+    )
+}
+
+@Serializable
+private class Image(
+    val id: Int,
+    @SerialName("source_url") private val originalUrl: String,
+    @SerialName("media_details") private val details: Details,
+) {
+    /** The size "medium" of the website is 900 pixels wide. Originals can have more than 1 MB. */
+    fun toArticleImage(): ArticleImage {
+        val medium = (details.sizes as? JsonObject)?.get("medium")
+        val url = medium?.let { LenientJson.decodeFromJsonElement<Size>(it).url } ?: originalUrl
+        return ArticleImage(id, url, largeUrl = originalUrl)
+    }
+
+    /** Without any sizes the server sends an empty list instead of an object. */
+    @Serializable
+    class Details(val sizes: JsonElement? = null)
+
+    @Serializable
+    class Size(@SerialName("source_url") val url: String)
+}

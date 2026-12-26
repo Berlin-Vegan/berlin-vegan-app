@@ -13,6 +13,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.ignoringErrors
 
 data class PlacesUiState(
@@ -21,8 +22,7 @@ data class PlacesUiState(
     val kind: PlaceKind = PlaceKind.Restaurant,
     val filter: PlaceFilter = PlaceFilter(),
     val selectedPlaceId: String? = null,
-    val isLoading: Boolean = false,
-    val loadFailed: Boolean = false,
+    val loadState: LoadState = LoadState.Loading,
 ) {
     private val placesOfKind: List<Place> = places.filter { it.kind == kind }
 
@@ -47,7 +47,7 @@ class PlacesViewModel(
     private val favoritesRepository: FavoritesRepository,
 ) : ViewModel() {
 
-    private val _uiState = MutableStateFlow(PlacesUiState(isLoading = true))
+    private val _uiState = MutableStateFlow(PlacesUiState())
     val uiState: StateFlow<PlacesUiState> = _uiState.asStateFlow()
 
     /** Not part of [uiState], because a text field loses letters if its text arrives through a flow. */
@@ -68,14 +68,17 @@ class PlacesViewModel(
 
     /** Looks for changes on the server, or tries again after a failure. */
     fun load() {
-        if (_uiState.value.isLoading) return
-        _uiState.update { it.copy(isLoading = true) }
+        if (_uiState.value.loadState == LoadState.Loading) return
+        _uiState.update { it.copy(loadState = LoadState.Loading) }
         viewModelScope.launch { refresh() }
     }
 
     private suspend fun refresh() {
         val places = ignoringErrors("Loading places") { repository.loadPlaces() }
-        _uiState.update { it.copy(places = places ?: it.places, isLoading = false, loadFailed = places == null) }
+        _uiState.update {
+            if (places == null) it.copy(loadState = LoadState.Failed)
+            else it.copy(places = places, loadState = LoadState.Ready)
+        }
     }
 
     fun onKindSelected(kind: PlaceKind) {

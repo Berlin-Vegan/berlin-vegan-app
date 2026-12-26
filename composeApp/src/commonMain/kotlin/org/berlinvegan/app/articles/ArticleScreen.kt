@@ -1,0 +1,205 @@
+package org.berlinvegan.app.articles
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.datetime.LocalDate
+import org.berlinvegan.app.DetailScaffold
+import org.berlinvegan.app.LoadFailedCard
+import org.berlinvegan.app.LoadingCircle
+import org.berlinvegan.app.MissingContent
+import org.berlinvegan.app.Photo
+import org.berlinvegan.app.PhotoCaption
+import org.berlinvegan.app.PhotoImage
+import org.berlinvegan.app.PhotoRow
+import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.dateText
+import org.berlinvegan.app.linkStyles
+import org.berlinvegan.app.rememberPhotoViewer
+import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.action_share
+import org.berlinvegan.app.resources.article_load_failed
+import org.berlinvegan.app.resources.article_video
+import org.berlinvegan.app.resources.photo_description
+import org.berlinvegan.app.resources.share
+import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
+
+private sealed interface Content {
+    data object Loading : Content
+    data object Failed : Content
+    data class Loaded(val article: ArticleContent) : Content
+}
+
+/** Shows one article. */
+@Composable
+fun ArticleScreen(
+    viewModel: ArticlesViewModel,
+    articleId: Int,
+    today: LocalDate,
+    onBack: () -> Unit,
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val article = state.articles.find { it.id == articleId }
+    // The title is in the page itself, because many are too long for the bar.
+    DetailScaffold(
+        title = "",
+        onBack = onBack,
+        actions = {
+            if (article != null) {
+                val share = rememberShareArticle()
+                IconButton(onClick = { share(article) }) {
+                    Icon(painterResource(Res.drawable.share), stringResource(Res.string.action_share))
+                }
+            }
+        },
+    ) { padding, _ ->
+        if (article != null) {
+            LoadedArticle(viewModel, article, today, padding)
+        } else {
+            MissingContent(
+                loadState = state.loadState,
+                message = Res.string.article_load_failed,
+                onRetry = viewModel::load,
+                onBack = onBack,
+                modifier = Modifier.padding(padding),
+            )
+        }
+    }
+}
+
+@Composable
+private fun LoadedArticle(
+    viewModel: ArticlesViewModel,
+    article: Article,
+    today: LocalDate,
+    contentPadding: PaddingValues,
+) {
+    val linkStyles = linkStyles()
+    var attempt by remember { mutableIntStateOf(0) }
+    val content by produceState<Content>(Content.Loading, article, linkStyles, attempt) {
+        value = Content.Loading
+        val html = viewModel.contentOf(article)
+        value = if (html == null) Content.Failed
+        else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, article.mainPhoto, linkStyles) })
+    }
+    val loaded = (content as? Content.Loaded)?.article
+    val mainPhoto = if (loaded == null) article.mainPhoto else loaded.mainPhoto
+    val showPhoto = rememberPhotoViewer(loaded?.photos ?: listOfNotNull(mainPhoto))
+    // The scroll position can only be restored when the text is there.
+    val listState = if (loaded != null) rememberLazyListState() else remember { LazyListState() }
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(
+            top = contentPadding.calculateTopPadding(),
+            bottom = contentPadding.calculateBottomPadding() + ScreenPadding,
+        ),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        item {
+            Column(
+                Modifier.padding(horizontal = ScreenPadding),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                mainPhoto?.let { SinglePhoto(it, Modifier.padding(bottom = 8.dp), showPhoto) }
+                Text(article.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+                ArticleInfo(listOfNotNull(dateText(article.date, today), article.author).joinToString(" · "))
+            }
+        }
+        when (val current = content) {
+            Content.Loading -> item { LoadingCircle(Modifier.padding(32.dp)) }
+            Content.Failed -> item {
+                LoadFailedCard(
+                    message = Res.string.article_load_failed,
+                    onRetry = { attempt++ },
+                    modifier = Modifier.padding(horizontal = ScreenPadding),
+                )
+            }
+            is Content.Loaded -> items(current.article.blocks) { Block(it, showPhoto) }
+        }
+    }
+}
+
+/** The same shape for all, so the title is always at the same position. */
+private val Article.mainPhoto: Photo?
+    get() = image?.let { Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl) }
+
+@Composable
+private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo) -> Unit) {
+    Column(modifier) {
+        PhotoImage(
+            photo = photo,
+            contentDescription = stringResource(Res.string.photo_description, 1, 1),
+            modifier = Modifier.fillMaxWidth().aspectRatio(photo.aspectRatio),
+            onClick = { onClick(photo) },
+        )
+        PhotoCaption(photo)
+    }
+}
+
+@Composable
+private fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
+    val modifier = Modifier.padding(horizontal = ScreenPadding)
+    val typography = MaterialTheme.typography
+    when (block) {
+        is ArticleBlock.Heading -> Text(block.text, modifier.semantics { heading() }, style = typography.titleLarge)
+        is ArticleBlock.Paragraph -> Text(block.text, modifier, style = typography.bodyLarge)
+        is ArticleBlock.Quote ->
+            Text(
+                text = block.text,
+                modifier = modifier.padding(start = 16.dp),
+                fontStyle = FontStyle.Italic,
+                style = typography.bodyLarge,
+            )
+        is ArticleBlock.ListItem -> Row(modifier) {
+            Text(block.marker, Modifier.widthIn(min = 24.dp), style = typography.bodyLarge)
+            Text(block.text, style = typography.bodyLarge)
+        }
+        is ArticleBlock.Images -> {
+            val photo = block.photos.singleOrNull()
+            if (photo == null) {
+                PhotoRow(block.photos, PaddingValues(horizontal = ScreenPadding), showPhoto)
+            } else {
+                SinglePhoto(photo, modifier, showPhoto)
+            }
+        }
+        is ArticleBlock.Video -> {
+            val uriHandler = LocalUriHandler.current
+            OutlinedButton(onClick = { uriHandler.openUri(block.url) }, modifier) {
+                val label = stringResource(Res.string.article_video)
+                Text(if (block.title.isBlank()) label else "$label: ${block.title}")
+            }
+        }
+    }
+}
