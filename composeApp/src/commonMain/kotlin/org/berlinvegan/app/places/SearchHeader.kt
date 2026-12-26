@@ -19,9 +19,6 @@ import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -33,12 +30,15 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.MessageCard
+import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.clear_search
@@ -68,6 +68,7 @@ internal fun SearchHeader(
     state: PlacesUiState,
     resultCount: Int,
     onSearch: () -> Unit,
+    searchFocus: FocusRequester,
 ) {
     var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -79,7 +80,7 @@ internal fun SearchHeader(
                 onSearch = onSearch,
                 sheetFilterCount = state.filter.veganStatuses.size + state.filter.features.size,
                 onOpenFilters = { isFilterSheetOpen = true },
-                modifier = fieldModifier,
+                modifier = fieldModifier.focusRequester(searchFocus),
             )
         }
         BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
@@ -172,23 +173,8 @@ private fun SearchField(
 }
 
 @Composable
-private fun KindSwitch(selected: PlaceKind, onSelect: (PlaceKind) -> Unit, modifier: Modifier = Modifier) {
-    SingleChoiceSegmentedButtonRow(modifier.fillMaxWidth()) {
-        PlaceKind.entries.forEachIndexed { index, kind ->
-            SegmentedButton(
-                selected = kind == selected,
-                onClick = { onSelect(kind) },
-                shape = SegmentedButtonDefaults.itemShape(index, PlaceKind.entries.size),
-                colors = SegmentedButtonDefaults.colors(
-                    activeContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    inactiveContainerColor = MaterialTheme.colorScheme.raised,
-                ),
-            ) {
-                Text(stringResource(kind.switchLabel))
-            }
-        }
-    }
-}
+private fun KindSwitch(selected: PlaceKind, onSelect: (PlaceKind) -> Unit, modifier: Modifier = Modifier) =
+    SegmentedSwitch(PlaceKind.entries, selected, { it.switchLabel }, onSelect, modifier.fillMaxWidth())
 
 @Composable
 private fun QuickFilters(

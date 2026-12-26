@@ -1,5 +1,7 @@
 package org.berlinvegan.app.places
 
+import org.berlinvegan.app.Photo
+
 enum class PlaceKind { Restaurant, Shop }
 
 enum class VeganStatus { FullyVegan, Vegetarian, Omnivore }
@@ -36,8 +38,6 @@ enum class PlaceFeature {
     HighChair,
 }
 
-data class Photo(val url: String, val width: Int, val height: Int)
-
 data class Place(
     val id: String,
     val kind: PlaceKind,
@@ -45,8 +45,7 @@ data class Place(
     val street: String,
     val postalCode: String,
     val city: String,
-    val latitude: Double,
-    val longitude: Double,
+    val coordinates: Coordinates,
     val veganStatus: VeganStatus,
     val categories: Set<PlaceCategory> = emptySet(),
     val descriptionGerman: String? = null,
@@ -61,8 +60,6 @@ data class Place(
     val website: String? = null,
     val reviewUrl: String? = null,
 ) {
-    val coordinates: Coordinates get() = Coordinates(latitude, longitude)
-
     /** Everything that the search looks at, see [matchesQuery]. */
     internal val searchText: String by lazy {
         val words = listOf(name, street, postalCode, city, descriptionGerman, descriptionEnglish, publicTransport)

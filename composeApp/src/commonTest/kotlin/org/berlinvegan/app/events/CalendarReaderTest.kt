@@ -145,6 +145,7 @@ class CalendarReaderTest {
         val events = read(
             "UID:no-start\nSUMMARY:No start",
             "UID:bad-date\nSUMMARY:Bad date\nDTSTART:20271350T180000Z",
+            "UID:short-date\nSUMMARY:Short date\nDTSTART:2027",
             "UID:bad-rule\nSUMMARY:Bad rule\nDTSTART:20270101T180000Z\nRRULE:FREQ=SOMETIMES",
             "UID:good\nSUMMARY:Good\nDTSTART:20270101T180000Z",
         )

@@ -32,8 +32,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -43,30 +45,29 @@ import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadFailedCard
-import org.berlinvegan.app.places.Coordinates
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.places.PlacesList
 import org.berlinvegan.app.places.PlacesListHeading
-import org.berlinvegan.app.places.PlacesUiState
 import org.berlinvegan.app.places.PlacesViewModel
 import org.berlinvegan.app.places.SearchHeader
 import org.berlinvegan.app.places.SelectedPlacePanel
 import org.berlinvegan.app.places.SheetHandle
+import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.places_load_failed
 import org.maplibre.compose.location.HeadingRequest
-import org.maplibre.compose.location.LocationState
 import org.maplibre.compose.location.rememberDefaultHeadingProvider
 import org.maplibre.compose.location.rememberLocationState
 
 /** The list appears over this distance at the bottom, and the map disappears over it at the top. */
 private val FadeDistance = 64.dp
-
-/** The list is sorted again only after this distance, so it does not move while the user reads it. */
-private const val SORT_AGAIN_METERS = 50.0
 
 /** Without the keyboard, so the map does not move when it opens. The bar of the app is at the bottom. */
 internal val mapInsets: WindowInsets
@@ -75,18 +76,20 @@ internal val mapInsets: WindowInsets
 
 /**
  * The map with the search on top. The list of the same places is a sheet that can be pulled over the map.
- * [isCovered] is true while another screen lies on top.
+ * [isCovered] is true while another screen lies on top. [isSearchRequested] opens the list and the keyboard.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     viewModel: PlacesViewModel,
-    state: PlacesUiState,
     now: LocalDateTime,
     isCovered: Boolean,
+    isSearchRequested: Boolean,
+    onSearchStarted: () -> Unit,
     onOpenPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val visiblePlaces = remember(state, viewModel.query, now) { state.visiblePlaces(viewModel.query, now) }
     val locationState = rememberLocationState(
         headingProvider = rememberDefaultHeadingProvider(),
@@ -127,6 +130,19 @@ fun MapScreen(
     LaunchedEffect(isListOpen) {
         if (isListOpen) viewModel.onPlaceSelected(null)
     }
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(isSearchRequested) {
+        if (isSearchRequested) {
+            // A map that was just opened does not know the size of the list yet.
+            snapshotFlow { sheetState.hasExpandedState }.first { it }
+            searchFocus.requestFocus()
+            onSearchStarted()
+            // Outlives this effect, which ends with the request.
+            scope.launch { sheetState.expand() }
+        }
+    }
+    // The map stays below the other screens. Without this, the keyboard would stay on top of them.
+    LaunchedEffect(isCovered) { if (isCovered) focusManager.clearFocus() }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = !isCovered && (isListOpen || selectedPlace != null),
@@ -165,7 +181,9 @@ fun MapScreen(
                 // Keeps taps between the filters away from the hidden map.
                 .then(if (isListOpen) Modifier.pointerInput(Unit) {} else Modifier),
         )
-        if (state.isLoading && state.places.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.Center))
+        if (state.loadState == LoadState.Loading && state.places.isEmpty()) {
+            CircularProgressIndicator(Modifier.align(Alignment.Center))
+        }
         Column(Modifier.windowInsetsPadding(insets)) {
             Column(
                 Modifier.onSizeChanged { headerHeight = with(density) { it.height.toDp() } }.padding(top = 16.dp),
@@ -176,9 +194,12 @@ fun MapScreen(
                     state = state,
                     resultCount = visiblePlaces.size,
                     onSearch = { scope.launch { sheetState.expand() } },
+                    searchFocus = searchFocus,
                 )
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (state.loadFailed && state.places.isEmpty()) LoadFailedCard(onRetry = viewModel::load)
+                    if (state.loadState == LoadState.Failed && state.places.isEmpty()) {
+                        LoadFailedCard(Res.string.places_load_failed, viewModel::load)
+                    }
                     if (isLocating) LocationProblemCard(locationState)
                 }
             }
@@ -268,15 +289,4 @@ fun MapScreen(
             }
         }
     }
-}
-
-@Composable
-private fun sortPosition(locationState: LocationState): Coordinates? {
-    val current = locationState.lastLocation?.position?.let { Coordinates(it.latitude, it.longitude) }
-    var used by remember { mutableStateOf(current) }
-    LaunchedEffect(current) {
-        val previous = used
-        if (current != null && (previous == null || previous.distanceTo(current) > SORT_AGAIN_METERS)) used = current
-    }
-    return used
 }

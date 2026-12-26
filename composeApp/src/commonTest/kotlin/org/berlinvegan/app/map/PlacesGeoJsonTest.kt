@@ -2,6 +2,7 @@ package org.berlinvegan.app.map
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import org.berlinvegan.app.places.Coordinates
 import org.berlinvegan.app.places.Place
 import org.berlinvegan.app.places.PlaceKind
 import org.berlinvegan.app.places.VeganStatus
@@ -18,8 +19,7 @@ class PlacesGeoJsonTest {
             street = "Teststr. 1",
             postalCode = "10999",
             city = "Berlin",
-            latitude = 52.5,
-            longitude = 13.4,
+            coordinates = Coordinates(52.5, 13.4),
             veganStatus = VeganStatus.Vegetarian,
         )
 

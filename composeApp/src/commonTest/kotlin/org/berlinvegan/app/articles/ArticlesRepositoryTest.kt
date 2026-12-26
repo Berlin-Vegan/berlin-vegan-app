@@ -1,0 +1,124 @@
+package org.berlinvegan.app.articles
+
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.respondError
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.temporaryFileStore
+
+private val Now = LocalDateTime(2026, 12, 26, 12, 0)
+
+class ArticlesRepositoryTest {
+
+    private var isOnline = true
+    private var areImagesOnline = true
+    private var newestImage = 8
+
+    /** The part of each request that matters here. */
+    private val requests = mutableListOf<String>()
+
+    private fun post(id: Int, title: String, image: Int) =
+        """{"id":$id,"date":"2026-12-21T10:00:00","modified":"2026-12-22T10:00:00",
+            "link":"https://www.berlin-vegan.de/rezension/post-$id/","title":{"rendered":"$title"},
+            "author":$id,"featured_media":$image}"""
+
+    private val repository = ArticlesRepository(
+        temporaryFileStore(),
+        HttpClient(MockEngine { request ->
+            val parameters = request.url.parameters
+            val path = request.url.encodedPath.substringAfter("/wp/v2/")
+            requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim()
+            when {
+                !isOnline || (path == "media" && !areImagesOnline) -> respondError(HttpStatusCode.ServiceUnavailable)
+                path == "media" -> respond(
+                    """[{"id":7,"source_url":"original-7","media_details":{"sizes":{"medium":{"source_url":"medium-7"}}}},
+                        {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]""",
+                )
+                path == "users" -> respond("""[{"id":2,"name":"Kim"},{"id":3,"name":"Alex"}]""")
+                path == "posts" && parameters["page"] == "1" ->
+                    respond("[${post(3, "Eat &#038; drink", 7)}]", headers = headersOf("X-WP-TotalPages", "2"))
+                // Post 3 comes twice, as if somebody had published another one between the two requests.
+                path == "posts" -> respond(
+                    listOf(post(3, "Eat", 7), post(2, "Walk", newestImage), post(1, "Old", 0)).toString(),
+                    headers = headersOf("X-WP-TotalPages", "2"),
+                )
+                else -> respond("""{"content":{"rendered":"<p>First</p>\n<p>Second</p>"}}""")
+            }
+        }),
+    )
+
+    @Test
+    fun loadsAllPagesWithTheirImages() = runTest {
+        val loaded = repository.loadArticles(Now)
+
+        assertEquals(LocalDate(2026, 12, 26), loaded.loadedOn)
+        assertEquals(listOf("Eat & drink", "Walk", "Old"), loaded.items.map { it.title })
+        assertEquals(listOf("medium-7", "original-8", null), loaded.items.map { it.image?.url })
+        assertEquals(listOf("Alex", "Kim", null), loaded.items.map { it.author })
+        assertEquals("original-7", loaded.items.first().image?.largeUrl)
+        assertEquals(loaded, repository.storedArticles())
+        assertEquals(listOf("posts 1", "posts 2", "media 7,8", "users"), requests)
+    }
+
+    @Test
+    fun asksOnlyForNewImages() = runTest {
+        repository.loadArticles(Now)
+        requests.clear()
+
+        repository.loadArticles(Now)
+        assertEquals(listOf("posts 1", "posts 2", "users"), requests)
+
+        newestImage = 9
+        requests.clear()
+        repository.loadArticles(Now)
+        assertTrue("media 9" in requests)
+    }
+
+    @Test
+    fun showsArticlesWithoutImagesIfOnlyTheseFail() = runTest {
+        areImagesOnline = false
+        assertEquals(listOf<String?>(null, null, null), repository.loadArticles(Now).items.map { it.image?.url })
+
+        areImagesOnline = true
+        assertEquals("medium-7", repository.loadArticles(Now).items.first().image?.url)
+    }
+
+    @Test
+    fun keepsTheTextUntilTheArticleChanges() = runTest {
+        val article = repository.loadArticles(Now).items.first()
+        val text = "<p>First</p>\n<p>Second</p>"
+        requests.clear()
+
+        assertEquals(text, repository.loadContent(article))
+        assertEquals(text, repository.loadContent(article))
+        assertEquals(listOf("posts/3"), requests)
+
+        val edited = article.copy(modified = "2026-12-23T10:00:00")
+        assertEquals(text, repository.loadContent(edited))
+        assertEquals(2, requests.size)
+
+        // An old version is better than none.
+        isOnline = false
+        assertEquals(text, repository.loadContent(edited.copy(modified = "2026-12-24T10:00:00")))
+        assertFailsWith<IllegalStateException> { repository.loadContent(article.copy(id = 4)) }
+    }
+
+    @Test
+    fun findsAnArticleByItsLink() = runTest {
+        val articles = repository.loadArticles(Now).items
+
+        assertEquals(3, articles.findByLink("https://www.berlin-vegan.de/rezension/post-3/")?.id)
+        assertEquals(3, articles.findByLink("http://berlin-vegan.de/rezension/post-3?ref=1#top")?.id)
+        assertNull(articles.findByLink("https://www.berlin-vegan.de/rezension/"))
+    }
+}

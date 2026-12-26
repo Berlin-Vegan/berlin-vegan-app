@@ -1,19 +1,14 @@
 package org.berlinvegan.app.places
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -22,21 +17,21 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
-import org.berlinvegan.app.LoadFailedCard
-import org.berlinvegan.app.LoadingCircle
+import org.berlinvegan.app.MissingContent
+import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
-import org.berlinvegan.app.rememberUriOpener
+import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_call
 import org.berlinvegan.app.resources.action_email
@@ -54,49 +49,48 @@ import org.berlinvegan.app.resources.open_all_day
 import org.berlinvegan.app.resources.open_time
 import org.berlinvegan.app.resources.opening_hours
 import org.berlinvegan.app.resources.opening_hours_unknown
-import org.berlinvegan.app.resources.photo_description
+import org.berlinvegan.app.resources.places_load_failed
 import org.berlinvegan.app.resources.public_transport
 import org.berlinvegan.app.resources.rate_review
 import org.berlinvegan.app.resources.weekdays
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
-/** Shows everything the source knows about one [place], or a loading state while it is null. */
+/** Shows everything the source knows about one place. */
 @Composable
-fun PlaceScreen(
-    place: Place?,
-    now: LocalDateTime,
-    isFavorite: Boolean,
-    onToggleFavorite: () -> Unit,
-    loadFailed: Boolean,
-    onRetry: () -> Unit,
-    onBack: () -> Unit,
-) {
+fun PlaceScreen(viewModel: PlacesViewModel, placeId: String, now: LocalDateTime, onBack: () -> Unit) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val place = state.places.find { it.id == placeId }
     DetailScaffold(
         title = place?.name.orEmpty(),
         onBack = onBack,
-        actions = { if (place != null) FavoriteButton(isFavorite, onToggleFavorite) },
-    ) { padding, showNoAppFound ->
-        when {
-            place != null -> PlaceDetails(place, now, rememberUriOpener(showNoAppFound), padding)
-            loadFailed -> LoadFailedCard(onRetry, Modifier.padding(padding).padding(ScreenPadding))
-            else -> LoadingCircle(Modifier.padding(padding))
+        actions = {
+            if (place != null) FavoriteButton(placeId in state.favorites) { viewModel.onFavoriteToggled(placeId) }
+        },
+    ) { padding, _ ->
+        if (place != null) {
+            PlaceDetails(place, now, padding)
+        } else {
+            MissingContent(
+                loadState = state.loadState,
+                message = Res.string.places_load_failed,
+                onRetry = viewModel::load,
+                onBack = onBack,
+                modifier = Modifier.padding(padding),
+            )
         }
     }
 }
 
 @Composable
-private fun PlaceDetails(
-    place: Place,
-    now: LocalDateTime,
-    openUri: (String) -> Unit,
-    contentPadding: PaddingValues,
-) {
+private fun PlaceDetails(place: Place, now: LocalDateTime, contentPadding: PaddingValues) {
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        if (place.photos.isNotEmpty()) Photos(place.photos)
+        if (place.photos.isNotEmpty()) {
+            PhotoRow(place.photos, PaddingValues(horizontal = ScreenPadding), rememberPhotoViewer(place.photos))
+        }
         Column(
             Modifier.padding(horizontal = ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(20.dp),
@@ -107,7 +101,7 @@ private fun PlaceDetails(
                 color = MaterialTheme.colorScheme.primary,
             )
             place.description()?.let { SelectionContainer { Text(it, style = MaterialTheme.typography.bodyLarge) } }
-            Actions(place, openUri)
+            Actions(place)
             Section(stringResource(Res.string.address)) {
                 SelectionContainer { Text(place.address) }
             }
@@ -124,45 +118,25 @@ private fun PlaceDetails(
     }
 }
 
-@Composable
-private fun Photos(photos: List<Photo>) {
-    LazyRow(
-        contentPadding = PaddingValues(horizontal = ScreenPadding),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        itemsIndexed(photos) { index, photo ->
-            AsyncImage(
-                model = photo.url,
-                contentDescription = stringResource(Res.string.photo_description, index + 1, photos.size),
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .height(220.dp)
-                    .aspectRatio(photo.width.toFloat() / photo.height, matchHeightConstraintsFirst = true)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(MaterialTheme.colorScheme.surfaceVariant),
-            )
-        }
-    }
-}
-
 /** One row with a round button for everything the [place] has. */
 @Composable
-private fun Actions(place: Place, openUri: (String) -> Unit) {
+private fun Actions(place: Place) {
+    val links = LocalUriHandler.current
     Row {
         ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
-            openUri(place.mapsUri)
+            links.openUri(place.mapsUri)
         }
         place.phone?.let {
-            ActionButton(Res.drawable.call, Res.string.action_call) { openUri(phoneUri(it)) }
+            ActionButton(Res.drawable.call, Res.string.action_call) { links.openUri(phoneUri(it)) }
         }
         place.website?.let {
-            ActionButton(Res.drawable.language, Res.string.action_website) { openUri(it) }
+            ActionButton(Res.drawable.language, Res.string.action_website) { links.openUri(it) }
         }
         place.email?.let {
-            ActionButton(Res.drawable.mail, Res.string.action_email) { openUri("mailto:$it") }
+            ActionButton(Res.drawable.mail, Res.string.action_email) { links.openUri("mailto:$it") }
         }
         place.reviewUrl?.let {
-            ActionButton(Res.drawable.rate_review, Res.string.action_review) { openUri(it) }
+            ActionButton(Res.drawable.rate_review, Res.string.action_review) { links.openUri(it) }
         }
     }
 }
@@ -217,8 +191,9 @@ private fun Features(features: Set<PlaceFeature>) {
 }
 
 /** The description in the system language, or in the other one if it is missing. */
+@Composable
 private fun Place.description(): String? =
-    if (Locale.current.language == "de") {
+    if (LocalLocale.current.language == "de") {
         descriptionGerman ?: descriptionEnglish
     } else {
         descriptionEnglish ?: descriptionGerman

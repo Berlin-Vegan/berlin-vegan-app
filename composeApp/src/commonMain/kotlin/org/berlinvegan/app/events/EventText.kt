@@ -1,5 +1,6 @@
 package org.berlinvegan.app.events
 
+import com.fleeksoft.ksoup.parser.Parser
 import io.ktor.http.Url
 
 private val LineBreaks = Regex("""<br\s*/?>|</(?:p|div|li|h\d|tr)>""", RegexOption.IGNORE_CASE)
@@ -28,11 +29,6 @@ internal fun htmlToText(html: String): String = html
 private fun String.withoutGoogleRedirect(): String =
     if (startsWith("https://www.google.com/url?")) Url(this).parameters["q"] ?: this else this
 
-private fun String.decodeEntities(): String = this
-    .replace("&nbsp;", " ")
-    .replace("&quot;", "\"")
-    .replace("&#39;", "'")
-    .replace("&lt;", "<")
-    .replace("&gt;", ">")
-    // Last, so "&amp;lt;" becomes "&lt;".
-    .replace("&amp;", "&")
+/** Reads them as in an attribute, so an address with "&copy=2" stays as it is. */
+private fun String.decodeEntities(): String =
+    Parser.unescapeEntities(this, inAttribute = true).replace('\u00A0', ' ')

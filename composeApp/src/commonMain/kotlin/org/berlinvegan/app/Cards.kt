@@ -1,5 +1,6 @@
 package org.berlinvegan.app
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -12,18 +13,18 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.resources.Res
-import org.berlinvegan.app.resources.load_failed
 import org.berlinvegan.app.resources.retry
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun LoadFailedCard(
+    message: StringResource,
     onRetry: () -> Unit,
     modifier: Modifier = Modifier,
-    message: StringResource = Res.string.load_failed,
 ) {
     MessageCard(stringResource(message), stringResource(Res.string.retry), onRetry, modifier)
 }
@@ -47,9 +48,14 @@ fun MessageCard(message: String, action: String, onAction: () -> Unit, modifier:
 }
 
 @Composable
-fun RaisedCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun RaisedCard(
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val click = if (onClick == null) Modifier else Modifier.clip(CardDefaults.shape).clickable(onClick = onClick)
     Card(
-        modifier = modifier.fillMaxWidth(),
+        modifier = modifier.then(click).fillMaxWidth(),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.raised),
         elevation = CardDefaults.cardElevation(defaultElevation = 4.dp),
         content = content,

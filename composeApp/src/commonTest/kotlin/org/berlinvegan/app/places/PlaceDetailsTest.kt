@@ -6,6 +6,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlinx.datetime.LocalTime
+import org.berlinvegan.app.Photo
 
 class PlaceDetailsTest {
 

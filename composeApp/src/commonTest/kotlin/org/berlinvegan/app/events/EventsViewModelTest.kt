@@ -10,8 +10,6 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.job
@@ -20,6 +18,7 @@ import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.temporaryFileStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -111,9 +110,21 @@ class EventsViewModelTest {
         val viewModel = newViewModel()
         val state = viewModel.loadAndWait()
         assertEquals(2, state.events.size)
-        assertTrue(state.loadFailed)
+        assertEquals(LoadState.Failed, state.loadState)
 
         isOnline = true
-        assertFalse(viewModel.loadAndWait().loadFailed)
+        assertEquals(LoadState.Ready, viewModel.loadAndWait().loadState)
+    }
+
+    @Test
+    fun triesAgainAfterAFailedRefresh() = runTest {
+        val viewModel = newViewModel()
+        viewModel.loadAndWait()
+        isOnline = false
+        assertEquals(LoadState.Failed, viewModel.loadAndWait(force = true).loadState)
+
+        isOnline = true
+        assertEquals(LoadState.Ready, viewModel.loadAndWait().loadState)
+        assertEquals(3, downloads)
     }
 }

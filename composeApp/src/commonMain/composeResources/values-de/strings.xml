@@ -3,11 +3,10 @@
     <string name="switch_restaurants">Gastro</string>
     <string name="switch_shops">Shopping</string>
     <string name="kind_restaurant">Gastronomie</string>
-    <string name="kind_shop">Shopping</string>
     <string name="vegan_full">100 % vegan</string>
     <string name="vegan_vegetarian">Vegetarisch, veganes Angebot</string>
     <string name="vegan_omnivore">Veganes Angebot</string>
-    <string name="load_failed">Die Orte konnten nicht geladen werden.</string>
+    <string name="places_load_failed">Die Orte konnten nicht geladen werden.</string>
     <string name="retry">Erneut versuchen</string>
     <string name="show_details">Details ansehen</string>
     <string name="back">Zurück</string>
@@ -18,6 +17,7 @@
     <string name="action_review">Kritik</string>
     <string name="no_app_found">Dafür ist keine passende App installiert.</string>
     <string name="photo_description">Foto %1$d von %2$d</string>
+    <string name="close_photo">Foto schließen</string>
     <string name="opening_hours">Öffnungszeiten</string>
     <string name="opening_hours_unknown">Keine Öffnungszeiten bekannt.</string>
     <string name="open_time">%1$s–%2$s Uhr</string>
@@ -143,4 +143,22 @@
         <item>November</item>
         <item>Dezember</item>
     </string-array>
+    <string name="tab_home">Start</string>
+    <string name="tab_magazine">Magazin</string>
+    <string name="articles_load_failed">Die Artikel konnten nicht geladen werden.</string>
+    <string name="article_load_failed">Der Artikel konnte nicht geladen werden.</string>
+    <string name="article_video">Video auf YouTube</string>
+    <string name="action_share">Teilen</string>
+    <string name="open_nearby">Jetzt geöffnet in deiner Nähe</string>
+    <string name="next_events">Nächste Events</string>
+    <string name="all_events">Alle Events</string>
+    <string name="new_articles">Neu im Magazin</string>
+    <string name="all_articles">Alle Artikel</string>
+    <string name="home_load_failed">Ein Teil der Inhalte konnte nicht geladen werden.</string>
+    <string name="link_city_map">Berlin-Vegan-Stadtplan</string>
+    <string name="link_google_maps">Liste für Google Maps</string>
+    <string name="link_report_place">Neue Lokalität melden</string>
+    <string name="donation_title">Unabhängig und ehrenamtlich</string>
+    <string name="donation_text">Wir haben keine regelmäßigen Einnahmen. Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden.</string>
+    <string name="donate">Spenden</string>
 </resources>

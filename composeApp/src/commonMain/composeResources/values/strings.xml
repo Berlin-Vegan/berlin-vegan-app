@@ -3,11 +3,10 @@
     <string name="switch_restaurants">Food</string>
     <string name="switch_shops">Shopping</string>
     <string name="kind_restaurant">Food and drink</string>
-    <string name="kind_shop">Shopping</string>
     <string name="vegan_full">100% vegan</string>
     <string name="vegan_vegetarian">Vegetarian, vegan options</string>
     <string name="vegan_omnivore">Vegan options</string>
-    <string name="load_failed">The places could not be loaded.</string>
+    <string name="places_load_failed">The places could not be loaded.</string>
     <string name="retry">Try again</string>
     <string name="show_details">Show details</string>
     <string name="back">Back</string>
@@ -18,6 +17,7 @@
     <string name="action_review">Review</string>
     <string name="no_app_found">No suitable app is installed.</string>
     <string name="photo_description">Photo %1$d of %2$d</string>
+    <string name="close_photo">Close photo</string>
     <string name="opening_hours">Opening hours</string>
     <string name="opening_hours_unknown">No opening hours known.</string>
     <string name="open_time">%1$s–%2$s</string>
@@ -143,4 +143,23 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <string name="app_title">Berlin-Vegan</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_magazine">Magazine</string>
+    <string name="articles_load_failed">The articles could not be loaded.</string>
+    <string name="article_load_failed">The article could not be loaded.</string>
+    <string name="article_video">Video on YouTube</string>
+    <string name="action_share">Share</string>
+    <string name="open_nearby">Open now near you</string>
+    <string name="next_events">Next events</string>
+    <string name="all_events">All events</string>
+    <string name="new_articles">New in the magazine</string>
+    <string name="all_articles">All articles</string>
+    <string name="home_load_failed">Some of the content could not be loaded.</string>
+    <string name="link_city_map">Berlin-Vegan city map</string>
+    <string name="link_google_maps">List for Google Maps</string>
+    <string name="link_report_place">Report a new place</string>
+    <string name="donation_title">Independent and run by volunteers</string>
+    <string name="donation_text">We have no regular income. Private donations pay for the server, information stands and printing the city map.</string>
+    <string name="donate">Donate</string>
 </resources>

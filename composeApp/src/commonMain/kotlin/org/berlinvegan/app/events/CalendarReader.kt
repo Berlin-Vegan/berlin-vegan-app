@@ -8,6 +8,7 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
+import kotlinx.datetime.format.char
 import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
@@ -92,30 +93,31 @@ internal class CalendarReader(private val from: LocalDateTime, private val until
 
             val rule = entry.properties["RRULE"]?.value
             val event = entry.toEvent(uid) ?: return
-            if (rule != null) {
-                series += Series(uid, event, rule, entry.exceptions.flatMap { it.times() }.toSet())
-            } else if (event.end > from && event.start < until) {
-                events += event
-            }
+            if (rule == null) events += event
+            else series += Series(uid, event, rule, entry.exceptions.flatMap { it.times() }.toSet())
         } catch (e: IllegalArgumentException) {
             println("Skipping an event: $e")
         }
     }
 
+    /** Null for an event without a title and for a single one outside the period. */
     private fun Entry.toEvent(uid: String): Event? {
-        val title = text("SUMMARY") ?: return null
-        val startProperty = requireNotNull(properties["DTSTART"]) { "$title has no start" }
+        val startProperty = requireNotNull(properties["DTSTART"]) { "$uid has no start" }
         val start = startProperty.times().single()
         val isAllDay = startProperty.value.length == DATE_LENGTH
-        val end = properties["DTEND"]?.times()?.single()
+        val givenEnd = properties["DTEND"]?.times()?.single()
             ?: if (isAllDay) start.date.plus(DatePeriod(days = 1)).atTime(Midnight) else start
+        val end = maxOf(start, givenEnd)
+        // Most entries are over. Reading their long descriptions would take most of the time.
+        if ("RRULE" !in properties && (end <= from || start >= until)) return null
+        val title = text("SUMMARY") ?: return null
         val description = text("DESCRIPTION")?.let(::htmlToText)?.ifEmpty { null }
         val link = description?.let { WebAddress.find(it)?.value }
         return Event(
             id = eventId(uid, start),
             title = title,
             start = start,
-            end = maxOf(start, end),
+            end = end,
             isAllDay = isAllDay,
             location = text("LOCATION"),
             // Most descriptions are only a link.
@@ -147,13 +149,8 @@ internal class CalendarReader(private val from: LocalDateTime, private val until
 
     /** One or more times, in Berlin time. A date without a time becomes midnight. */
     private fun Property.times(): List<LocalDateTime> = value.split(',').map { text ->
-        val date = LocalDate(text.substring(0, 4).toInt(), text.substring(4, 6).toInt(), text.substring(6, 8).toInt())
-        if (text.length == DATE_LENGTH) return@map date.atTime(Midnight)
-        val time = date.atTime(
-            hour = text.substring(9, 11).toInt(),
-            minute = text.substring(11, 13).toInt(),
-            second = text.substring(13, 15).toInt(),
-        )
+        if (text.length == DATE_LENGTH) return@map LocalDate.parse(text, DateFormat).atTime(Midnight)
+        val time = LocalDateTime.parse(text.removeSuffix("Z"), DateTimeFormat)
         val zone = when {
             text.endsWith('Z') -> TimeZone.UTC
             else -> ZoneParameter.find(parameters)?.let { TimeZoneContext.System.get(it.groupValues[1]) }
@@ -165,6 +162,16 @@ internal class CalendarReader(private val from: LocalDateTime, private val until
     private companion object {
         /** For example 20261226. */
         const val DATE_LENGTH = 8
+        val DateFormat = LocalDate.Formats.ISO_BASIC
+
+        /** For example 20261226T183000. */
+        val DateTimeFormat = LocalDateTime.Format {
+            date(DateFormat)
+            char('T')
+            hour()
+            minute()
+            second()
+        }
         val EscapedCharacter = Regex("""\\(.)""")
     }
 }

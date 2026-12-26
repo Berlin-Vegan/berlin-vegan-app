@@ -10,15 +10,15 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 import kotlinx.datetime.atTime
 import kotlinx.datetime.plus
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
+import org.berlinvegan.app.Daily
 import org.berlinvegan.app.FileStore
 import org.berlinvegan.app.ignoringErrors
+import org.berlinvegan.app.readJson
+import org.berlinvegan.app.writeJson
 
 private const val MAIN_CALENDAR_ID = "berlin.vegan@googlemail.com"
 
@@ -33,25 +33,18 @@ private val ShownPeriod = DatePeriod(years = 1)
 private fun calendarUrl(calendarId: String) =
     "https://calendar.google.com/calendar/ical/${calendarId.replace("@", "%40")}/public/basic.ics"
 
-@Serializable
-data class StoredEvents(val loadedOn: LocalDate, val events: List<Event>)
-
 /** Loads the current and future events and keeps them in [files], so the app also works without a connection. */
 class EventsRepository(private val files: FileStore, private val client: HttpClient) {
 
     /** The events from the last successful download. */
-    suspend fun storedEvents(): StoredEvents? = ignoringErrors("Reading events") {
-        files.read(FILE_NAME)?.let { withContext(Dispatchers.Default) { Json.decodeFromString<StoredEvents>(it) } }
-    }
+    suspend fun storedEvents(): Daily<Event>? = files.readJson(FILE_NAME)
 
     /** Fails as a whole if one of the two calendars fails. */
-    suspend fun loadEvents(now: LocalDateTime): StoredEvents = coroutineScope {
+    suspend fun loadEvents(now: LocalDateTime): Daily<Event> = coroutineScope {
         val main = async { load(MAIN_CALENDAR_ID, now) }
         val facebook = async { load(FACEBOOK_CALENDAR_ID, now) }
-        val loaded = StoredEvents(now.date, main.await().withEventsFrom(facebook.await()))
-        ignoringErrors("Storing events") {
-            files.write(FILE_NAME, withContext(Dispatchers.Default) { Json.encodeToString(loaded) })
-        }
+        val loaded = Daily(now.date, main.await().withEventsFrom(facebook.await()))
+        ignoringErrors("Storing events") { files.writeJson(FILE_NAME, loaded) }
         loaded
     }
 

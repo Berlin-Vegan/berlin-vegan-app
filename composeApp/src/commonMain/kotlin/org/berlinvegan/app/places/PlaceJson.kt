@@ -1,9 +1,10 @@
 package org.berlinvegan.app.places
 
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
+import org.berlinvegan.app.LenientJson
+import org.berlinvegan.app.Photo
 
 /**
  * The fields of the Berlin-Vegan JSON format that the app uses so far. The full format is specified
@@ -75,19 +76,17 @@ private val categoriesByTag = mapOf(
 
 private const val REVIEW_URL = "https://www.berlin-vegan.de/rezension"
 
-private val json = Json { ignoreUnknownKeys = true }
-
 /** Skips a place with a mistake in its data, so all others stay visible. Fails if none can be read. */
 fun parsePlaces(text: String, kind: PlaceKind): List<Place> {
-    val entries = json.decodeFromString<JsonArray>(text)
+    val entries = LenientJson.decodeFromString<JsonArray>(text)
     val places = entries.mapNotNull { entry ->
         try {
-            json.decodeFromJsonElement<PlaceJson>(entry).toPlace(kind)
+            LenientJson.decodeFromJsonElement<PlaceJson>(entry).toPlace(kind)
         } catch (e: IllegalArgumentException) {
             println("Skipping a place: $e")
             null
         }
-    }
+    }.distinctBy { it.id }
     require(places.isNotEmpty() || entries.isEmpty()) { "None of the ${entries.size} places can be read" }
     return places
 }
@@ -99,8 +98,7 @@ private fun PlaceJson.toPlace(kind: PlaceKind) = Place(
     street = street,
     postalCode = cityCode,
     city = city,
-    latitude = latCoord,
-    longitude = longCoord,
+    coordinates = Coordinates(latCoord, longCoord),
     veganStatus = when (vegan) {
         5 -> VeganStatus.FullyVegan
         4 -> VeganStatus.Vegetarian

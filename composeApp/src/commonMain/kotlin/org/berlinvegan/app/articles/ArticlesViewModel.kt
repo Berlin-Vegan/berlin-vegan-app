@@ -1,0 +1,39 @@
+package org.berlinvegan.app.articles
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.DailyLoader
+import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.berlinTime
+import org.berlinvegan.app.ignoringErrors
+
+data class ArticlesUiState(
+    /** The newest first. */
+    val articles: List<Article> = emptyList(),
+    val loadState: LoadState = LoadState.Loading,
+)
+
+class ArticlesViewModel(
+    private val repository: ArticlesRepository,
+    now: () -> LocalDateTime = ::berlinTime,
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(ArticlesUiState())
+    val uiState: StateFlow<ArticlesUiState> = _uiState.asStateFlow()
+
+    private val loader =
+        DailyLoader(viewModelScope, now, repository::storedArticles, repository::loadArticles) { articles, state ->
+            _uiState.value = ArticlesUiState(articles, state)
+        }
+
+    /** Downloads the list at most once a day, or if the user asks for it with [force]. */
+    fun load(force: Boolean = false) = loader.load(force)
+
+    /** The text as HTML, or null if it is not available. */
+    suspend fun contentOf(article: Article): String? =
+        ignoringErrors("Opening article ${article.id}") { repository.loadContent(article) }
+}

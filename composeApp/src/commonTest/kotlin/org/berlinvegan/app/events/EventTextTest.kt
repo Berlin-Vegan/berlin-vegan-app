@@ -15,6 +15,12 @@ class EventTextTest {
     )
 
     @Test
+    fun readsSpecialCharactersButNotInsideAnAddress() = assertEquals(
+        "Süß – https://example.org/?a=1&copy=2",
+        htmlToText("S&uuml;&szlig; &#8211; https://example.org/?a=1&copy=2"),
+    )
+
+    @Test
     fun keepsPlainText() = assertEquals("5 < 6, I <3 Tofu", htmlToText("5 < 6, I <3 Tofu"))
 
     @Test
