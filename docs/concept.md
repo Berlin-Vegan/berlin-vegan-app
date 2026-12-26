@@ -196,9 +196,8 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - The app stays in portrait. In landscape the header and the sheet cover most of
   the map, so rotation needs its own layout first. Android 16 and newer ignore the lock
   on tablets, there the search and the switch are next to each other.
-- MapLibre Compose stays at 0.20.0 for now. Later versions need Android SDK
-  platform 37.2.
-- Coil, which loads the photos, stays at 3.6.3 for the same reason.
+- The app is built with Android SDK platform 37.2, because Compose 1.13.0 needs at least
+  37.1. The target version stays 37.
 - The OpenGL engine is used because it also runs on phones without usable Vulkan
   drivers.
 - Nearby pins are grouped into a circle with a number, because they overlap a lot in
@@ -270,8 +269,7 @@ dark theme. It has to pass again before the first release.
 
 Dependabot (`.github/dependabot.yml`) proposes updates once a month: one pull request
 for libraries, plugins and Gradle, and one for the GitHub actions. CI shows whether the
-app still builds and passes the tests. Coil from 3.7.0 and MapLibre Compose from 0.21.0
-are left out, because they need Android SDK platform 37.2.
+app still builds and passes the tests.
 
 ## Release
 

@@ -31,7 +31,7 @@ enough.
 | What | Version | Needed for |
 |---|---|---|
 | JDK | 21 (17 is the minimum) | Gradle and the Kotlin compiler |
-| Android SDK platform | `android-37.0` | Building |
+| Android SDK platform | `android-37.2` | Building |
 | Android SDK build tools | 36.0.0 | Building |
 | Android SDK platform tools | 37.0.0 or later | `adb`, installs the app on a device |
 | `android-sdk-platform-tools-common` | from Ubuntu | Access to a phone over USB |
@@ -52,7 +52,7 @@ Gradle itself and all libraries are downloaded by `./gradlew`.
 3. Install the SDK packages:
 
    ```bash
-   ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.0" "build-tools;36.0.0" "platform-tools"
+   ~/Android/Sdk/cmdline-tools/latest/bin/sdkmanager "platforms;android-37.2" "build-tools;36.0.0" "platform-tools"
    ```
 
 4. Create `local.properties` in the project root with the path to the SDK. Git

@@ -4,7 +4,11 @@ plugins {
 
 android {
     namespace = "org.berlinvegan.app.android"
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+        version = release(libs.versions.android.compileSdk.get().toInt()) {
+            minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+        }
+    }
 
     defaultConfig {
         // Same ID as the current Play Store app, so the new app replaces it as an update.
