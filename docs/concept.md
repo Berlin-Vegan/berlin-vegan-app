@@ -142,7 +142,8 @@ The JSON fields are specified in
 - App icon: the logo from the icon of the old app, redrawn as a vector on the dark green
   of the new app. Android 13 and newer can color it to match the wallpaper.
 - Detail page of a place: route, call, website, email and review are round buttons in one
-  row, only those that the place has. The design has no detail page.
+  row, only those that the place has. The page of an event has the same buttons for route,
+  website and calendar entry. The design has no detail page.
 - New: dark theme, shopping screens, detail pages, and states for loading,
   errors, no results and missing location permission
 
@@ -225,7 +226,7 @@ between the map and the events.
   events as a separate calculation with python-dateutil.
 - An event with a mistake is skipped. If a download breaks off, the app keeps the old
   events.
-- "Add to calendar" opens the calendar app with a filled entry, so the app needs no
+- The button "Calendar" opens the calendar app with a filled entry, so the app needs no
   permission. For a recurring event it adds only the chosen date.
 - The user swipes from month to month. Another month selects its first day.
 - The list has a row with the days on top. A tap scrolls the list to that day, and the row

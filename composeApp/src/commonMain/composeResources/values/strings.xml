@@ -118,7 +118,7 @@
     <string name="event_time">Date and time</string>
     <string name="event_location">Location</string>
     <string name="event_has_description">Has a description</string>
-    <string name="action_add_to_calendar">Add to calendar</string>
+    <string name="action_add_to_calendar">Calendar</string>
     <string name="day_with_events">%1$s, events: %2$d</string>
     <string-array name="weekdays_long">
         <item>Monday</item>

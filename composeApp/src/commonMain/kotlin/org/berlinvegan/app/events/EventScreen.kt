@@ -2,16 +2,14 @@ package org.berlinvegan.app.events
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,6 +31,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.ktor.http.encodeURLParameter
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadingCircle
@@ -43,9 +42,12 @@ import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_add_to_calendar
 import org.berlinvegan.app.resources.action_route
 import org.berlinvegan.app.resources.action_website
+import org.berlinvegan.app.resources.calendar_add_on
+import org.berlinvegan.app.resources.directions
 import org.berlinvegan.app.resources.event_location
 import org.berlinvegan.app.resources.event_time
 import org.berlinvegan.app.resources.events_load_failed
+import org.berlinvegan.app.resources.language
 import org.jetbrains.compose.resources.stringResource
 
 /** Shows everything the calendar knows about one event. */
@@ -92,17 +94,17 @@ private fun EventDetails(
             Text(event.timeText(today))
         }
         event.location?.let { Section(stringResource(Res.string.event_location)) { SelectionContainer { Text(it) } } }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { if (!addToCalendar(event)) showNoAppFound() }) {
-                Text(stringResource(Res.string.action_add_to_calendar))
+        Row {
+            event.location?.let {
+                ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
+                    openUri("geo:0,0?q=${it.encodeURLParameter()}")
+                }
             }
             event.website?.let {
-                OutlinedButton(onClick = { openUri(it) }) { Text(stringResource(Res.string.action_website)) }
+                ActionButton(Res.drawable.language, Res.string.action_website) { openUri(it) }
             }
-            event.location?.let {
-                OutlinedButton(onClick = { openUri("geo:0,0?q=${it.encodeURLParameter()}") }) {
-                    Text(stringResource(Res.string.action_route))
-                }
+            ActionButton(Res.drawable.calendar_add_on, Res.string.action_add_to_calendar) {
+                if (!addToCalendar(event)) showNoAppFound()
             }
         }
         event.description?.let { SelectionContainer { Text(withLinks(it, openUri)) } }
