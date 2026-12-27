@@ -1,5 +1,8 @@
 package org.berlinvegan.app.map
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
@@ -29,6 +32,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import org.berlinvegan.app.isDark
@@ -61,6 +65,7 @@ import org.maplibre.compose.layers.LocationIndicatorLayer
 import org.maplibre.compose.layers.SymbolLayer
 import org.maplibre.compose.location.LocationState
 import org.maplibre.compose.map.LocalMapState
+import org.maplibre.compose.map.MapEvent
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
@@ -157,6 +162,7 @@ fun PlacesMap(
             }
         },
         overlay = {
+            MapCover(mapState)
             // Below the map controls, so a tap on a control does not reach a pin behind it.
             PlaceTapArea(
                 mapState = mapState,
@@ -166,9 +172,16 @@ fun PlacesMap(
                 onOpenPlace = onOpenPlace,
             )
             // The default controls would move up with the keyboard.
-            Box(Modifier.fillMaxSize().padding(contentPadding).padding(bottom = sheetHeight).padding(MapOverlay.Spacing)) {
-                MaplibreLogo(Modifier.align(Alignment.BottomStart))
-                MapAttribution(Modifier.align(Alignment.BottomEnd))
+            if (sheetHeight > 0.dp) {
+                Box(
+                    Modifier.fillMaxSize()
+                        .padding(contentPadding)
+                        .padding(bottom = sheetHeight)
+                        .padding(MapOverlay.Spacing),
+                ) {
+                    MaplibreLogo(Modifier.align(Alignment.BottomStart))
+                    MapAttribution(Modifier.align(Alignment.BottomEnd))
+                }
             }
             // Not part of the default controls, because the search would cover it there.
             Box(Modifier.fillMaxSize().padding(contentPadding).padding(top = headerHeight, end = 16.dp)) {
@@ -176,6 +189,19 @@ fun PlacesMap(
             }
         },
     )
+}
+
+/** Hides the map until its first frame. Before that, its area is black for a moment. */
+@Composable
+private fun MapCover(mapState: MapState) {
+    var isMapDrawn by remember(mapState) { mutableStateOf(false) }
+    LaunchedEffect(mapState) {
+        mapState.events.first { it is MapEvent.FrameRendered }
+        isMapDrawn = true
+    }
+    AnimatedVisibility(visible = !isMapDrawn, exit = fadeOut()) {
+        Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
+    }
 }
 
 /** Names the sources of the map. After a few seconds or a move of the map, only the button to show them stays. */

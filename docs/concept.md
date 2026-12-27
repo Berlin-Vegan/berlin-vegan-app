@@ -363,7 +363,10 @@ five sections: home, map, events, magazine and more.
   Wikidata) in the format OpenMapTiles, the symbols (OSM Bright) and the font (Noto Sans). The style (Positron) and
   the software (MapLibre) are part of the app.
 - The map starts when the user opens it for the first time, so the start screen appears
-  without waiting for it. The app then keeps it in the background.
+  without waiting for it. The app then keeps it in the background. Its search, filters and list are ready one second
+  after the start screen, so the section opens at once.
+- The map fades in with its first frame, and the places and streets follow as they load. Before that, its area has the
+  color of the background.
 - Going back from the map, the events or the magazine leads to the start screen.
 
 ## Testing and CI

@@ -34,6 +34,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -47,6 +48,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
+import kotlin.time.Duration.Companion.milliseconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadFailedCard
@@ -67,6 +70,9 @@ import org.maplibre.compose.location.rememberLocationState
 
 /** The list appears over this distance at the bottom, and the map disappears over it at the top. */
 private val FadeDistance = 64.dp
+
+/** A few frames, in which the screen appears. */
+private val MapStartDelay = 100.milliseconds
 
 /** Without the keyboard, so the map does not move when it opens. The bar of the app is at the bottom. */
 internal val mapInsets: WindowInsets
@@ -126,9 +132,12 @@ fun MapScreen(
     var sheetAreaTop by remember { mutableFloatStateOf(0f) }
     var sheetAreaBottom by remember { mutableFloatStateOf(0f) }
     var listTop by remember { mutableFloatStateOf(Float.MAX_VALUE) }
-    val peekHeight by animateDpAsState(
-        if (selectedPlace == null) listHeaderHeight else panelHeight,
-    )
+    // Zero until the first layout. The sheet starts with its height, only later changes are animated.
+    val peekHeight = if (listHeaderHeight == 0.dp && panelHeight == 0.dp) {
+        0.dp
+    } else {
+        animateDpAsState(if (selectedPlace == null) listHeaderHeight else panelHeight).value
+    }
 
     // The sheet shows either the list or the selected place.
     LaunchedEffect(isListOpen) {
@@ -144,25 +153,36 @@ fun MapScreen(
         },
     )
 
-    Box(modifier.fillMaxSize()) {
-        PlacesMap(
-            places = visiblePlaces,
-            selectedPlace = selectedPlace,
-            onPlaceSelected = {
-                isLocating = false
-                focusManager.clearFocus()
-                viewModel.onPlaceSelected(it)
-            },
-            onOpenPlace = openPlace,
-            locationState = locationState,
-            centerOnUser = isLocating,
-            onCenteredOnUser = { isLocating = false },
-            contentPadding = insets.asPaddingValues(),
-            headerHeight = headerHeight,
-            sheetHeight = peekHeight,
-            panelHeight = panelHeight,
-            modifier = Modifier.fillMaxSize(),
-        )
+    // Starting the map takes time and data, so it waits until the user has opened this screen and sees it.
+    var isMapStarted by remember { mutableStateOf(false) }
+    LaunchedEffect(isCovered) {
+        if (!isCovered) {
+            delay(MapStartDelay)
+            isMapStarted = true
+        }
+    }
+
+    Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        if (isMapStarted) {
+            PlacesMap(
+                places = visiblePlaces,
+                selectedPlace = selectedPlace,
+                onPlaceSelected = {
+                    isLocating = false
+                    focusManager.clearFocus()
+                    viewModel.onPlaceSelected(it)
+                },
+                onOpenPlace = openPlace,
+                locationState = locationState,
+                centerOnUser = isLocating,
+                onCenteredOnUser = { isLocating = false },
+                contentPadding = insets.asPaddingValues(),
+                headerHeight = headerHeight,
+                sheetHeight = peekHeight,
+                panelHeight = panelHeight,
+                modifier = Modifier.fillMaxSize(),
+            )
+        }
         // Hides the map behind the search when the list reaches it.
         Box(
             Modifier.fillMaxSize()
@@ -203,6 +223,8 @@ fun MapScreen(
             }
             // The space below the search. The open list fills it.
             BottomSheetScaffold(
+                // Without its height, the location button would be at the bottom for a moment.
+                modifier = Modifier.alpha(if (peekHeight == 0.dp) 0f else 1f),
                 scaffoldState = scaffoldState,
                 sheetPeekHeight = peekHeight,
                 sheetSwipeEnabled = selectedPlace == null,

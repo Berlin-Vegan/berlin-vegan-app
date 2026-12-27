@@ -4,6 +4,7 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -21,6 +22,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -115,6 +117,9 @@ private val Section.route: Any
         Section.More -> MoreRoute
     }
 
+/** Lets the start screen appear without a stutter. */
+private val MapScreenDelay = 1.seconds
+
 /** Calls [onReady] when the start screen shows the stored data. */
 @Composable
 fun App(
@@ -143,9 +148,16 @@ fun App(
     val navController = rememberNavController()
     val currentEntry by navController.currentBackStackEntryAsState()
     val isMapCovered = currentEntry?.destination?.hasRoute<MapRoute>() != true
-    // Starting the map takes time and data, so the app waits until the user opens it.
-    var wasMapOpened by remember { mutableStateOf(false) }
-    LaunchedEffect(isMapCovered) { if (!isMapCovered) wasMapOpened = true }
+    // Building the screen of the map takes time, so it happens below the start screen. The section then opens at once.
+    var isHomeReady by remember { mutableStateOf(false) }
+    var isMapScreenBuilt by remember { mutableStateOf(false) }
+    LaunchedEffect(isMapCovered, isHomeReady) {
+        if (isMapCovered) {
+            if (!isHomeReady) return@LaunchedEffect
+            delay(MapScreenDelay)
+        }
+        isMapScreenBuilt = true
+    }
 
     val openSection: (Section) -> Unit = { section ->
         navController.navigate(section.route) {
@@ -198,7 +210,10 @@ fun App(
                             onOpenArticle = openArticle,
                             onOpenSection = openSection,
                             onRetry = loadAll,
-                            onReady = onReady,
+                            onReady = {
+                                isHomeReady = true
+                                onReady()
+                            },
                         )
                     }
                     composable<SearchRoute> { entry ->
@@ -287,12 +302,16 @@ fun App(
                         LicensesScreen(onBack = onBack)
                     }
                 }
-                if (wasMapOpened) {
+                if (isMapScreenBuilt) {
                     // The map stays below all other screens. Inside the NavHost it would be removed and
                     // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
                     // It comes after the NavHost here, so its handling of the back gesture wins.
                     val semantics = if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier
-                    Column(Modifier.zIndex(-1f).then(semantics)) {
+                    // Otherwise the hidden search could take the focus and open the keyboard.
+                    val focus = Modifier
+                        .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
+                        .focusGroup()
+                    Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
                         MapScreen(
                             viewModel = placesViewModel,
                             recentSearchesViewModel = recentSearchesViewModel,
