@@ -1,0 +1,16 @@
+# Settings of Apache for the folder of the web preview. Without a module, only its part is missing.
+
+# Browsers start the app faster if they know the type of this file.
+AddType application/wasm .wasm
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/calendar
+    AddOutputFilterByType DEFLATE application/javascript text/javascript application/json application/wasm
+</IfModule>
+
+# Browsers keep the files, but ask every time whether they have changed. Apache does not recognize its own ETag for
+# compressed files, so only the date counts.
+FileETag None
+<IfModule mod_headers.c>
+    Header set Cache-Control "no-cache"
+</IfModule>

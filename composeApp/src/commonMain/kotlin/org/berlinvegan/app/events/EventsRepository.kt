@@ -20,9 +20,9 @@ import org.berlinvegan.app.ignoringErrors
 import org.berlinvegan.app.readJson
 import org.berlinvegan.app.writeJson
 
-private const val MAIN_CALENDAR_ID = "berlin.vegan@googlemail.com"
+internal const val MAIN_CALENDAR_ID = "berlin.vegan@googlemail.com"
 
-private const val FACEBOOK_CALENDAR_ID = "ep1jalcise1hi3bqses9hk23npgfcuce@import.calendar.google.com"
+internal const val FACEBOOK_CALENDAR_ID = "ep1jalcise1hi3bqses9hk23npgfcuce@import.calendar.google.com"
 private const val FILE_NAME = "events.json"
 
 private val PostalCode = Regex("""\b\d{5}\b""")

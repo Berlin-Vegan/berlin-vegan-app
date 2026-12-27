@@ -93,26 +93,18 @@ How it works:
 - [ical.js](https://github.com/kewisch/ical.js) calculates recurring events. On 2026-12-27 it gave the
   same 1,272 events as the Android app. The calendar button downloads an `.ics` file.
 - The route button opens OpenStreetMap.
+- The font for emojis is in `composeApp/src/jsMain/composeResources`. The app has it from its own server, not from
+  Google.
 
-What a server needs. The likely place is `www.berlin-vegan.de`:
-
-- `./gradlew :composeApp:jsBrowserDistribution` writes the files to
-  `composeApp/build/dist/js/productionExecutable`. The `.map` files are not needed.
-- Browsers do not load the photos of the website for a page on another server. The app asks the server
-  it comes from for `/app/data`, `/wp-json` and `/wp-content`.
-- Google does not allow browsers to load the calendars. The server has to keep a copy of both files next
-  to the page and renew it regularly: `calendars/berlin.vegan@googlemail.com.ics` and
-  `calendars/ep1jalcise1hi3bqses9hk23npgfcuce@import.calendar.google.com.ics`. For local tests,
-  `composeApp/webpack.config.d/local-server.js` passes these requests on.
-- Compression for `.js`, `.wasm`, `.json` and `.ics` files. With gzip, the first visit loads 5.9 MB for the
-  app and 2.4 MB for the calendars, plus places, articles and photos. Without it, the app has 17.8 MB.
+It has to be on the server of the website. Browsers do not load the photos for a page on another server, so the app asks
+the server it comes from. Google does not allow browsers to load the calendars, so the server needs a copy. For local
+tests, `composeApp/webpack.config.d/local-server.js` passes both on. See [web-preview.md](web-preview.md) for the
+installation.
 
 Open points:
 
 - Tested on Linux with Chromium and Firefox. With WebKit, the engine of Safari, only the start
   screen and the map were tested. Safari on a Mac, Edge and phones are not tested.
-- Emojis in the texts of events show as boxes. The app has no font for them, and Compose would load one
-  from Google. A copy on our own server would solve it.
 - The UI is drawn on a canvas. Search engines cannot read it, so it does not replace the website.
   Whether screen readers can use it is not tested.
 - There is no cone for the viewing direction on the map, and the share button is missing in browsers without a share

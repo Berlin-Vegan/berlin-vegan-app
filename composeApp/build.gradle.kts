@@ -99,6 +99,11 @@ kotlin {
     }
 }
 
+// UpdateCalendarsTest reads this script. Otherwise Gradle would not run the test again after a change.
+tasks.withType<Test>().configureEach {
+    inputs.file("../web/update-calendars.sh").withPathSensitivity(PathSensitivity.RELATIVE)
+}
+
 compose.resources {
     packageOfResClass = "org.berlinvegan.app.resources"
 }

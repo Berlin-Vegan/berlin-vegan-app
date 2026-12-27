@@ -3,10 +3,10 @@
 GRADLE := ./gradlew
 
 .DEFAULT_GOAL := help
-.PHONY: help install build beta test ui-test lint check web web-test licenses clean
+.PHONY: help install build beta test ui-test lint check web web-test web-package licenses clean
 
 help: ## List all commands
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
 
 install: ## Build the debug app and install it on all connected devices
 	$(GRADLE) :androidApp:installDebug
@@ -34,6 +34,14 @@ web: ## Start the web preview on http://localhost:8080
 
 web-test: ## Run the unit tests in Chrome without a window
 	$(GRADLE) :composeApp:jsBrowserTest
+
+web-package: ## Build the web preview as one file for a server
+	$(GRADLE) :composeApp:jsBrowserDistribution
+	tar --create --gzip --file=composeApp/build/berlin-vegan-web.tar.gz \
+		--exclude='*.map' --exclude='*.mjs' --exclude='skiko.wasm' \
+		--owner=0 --group=0 --mode=u=rwX,go=rX \
+		--directory=$(CURDIR)/composeApp/build/dist/js/productionExecutable . --directory=$(CURDIR)/web .
+	@echo "Ready: composeApp/build/berlin-vegan-web.tar.gz"
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions

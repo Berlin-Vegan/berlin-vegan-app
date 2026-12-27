@@ -39,6 +39,7 @@ fun main() {
             setSingletonImageLoaderFactory { context ->
                 ImageLoader.Builder(context).components { add(KtorNetworkFetcherFactory(client)) }.build()
             }
+            EmojiFont()
             BrowserBackHandler()
             CompositionLocalProvider(LocalUriHandler provides BrowserLinks) {
                 App(

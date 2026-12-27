@@ -36,6 +36,7 @@ loaded data.
 - [Concept](docs/concept.md): scope, data sources, technology, open questions
 - [Animations](docs/animations.md): all animations and where to find them in the code
 - [Release plan](docs/release.md): what to do before a release
+- [Web preview](docs/web-preview.md): how to put it on a server
 
 ## Project structure
 
@@ -43,6 +44,7 @@ loaded data.
 |---|---|
 | `composeApp` | Shared Kotlin code: UI, map, data loading and tests. The web preview is in `src/jsMain` |
 | `androidApp` | Thin Android shell: manifest, application ID, version |
+| `web` | Files for the server of the web preview |
 | `gradle/libs.versions.toml` | All library versions |
 
 ## Requirements
@@ -141,6 +143,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Build the small and fast app for testers | `make beta` |
 | Start the web preview on <http://localhost:8080> | `make web` |
 | Run the unit tests in the browser | `make web-test` |
+| Build the web preview as one file for a server | `make web-package` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
@@ -197,3 +200,5 @@ The license does not cover these parts:
   [imprint](https://www.berlin-vegan.de/impressum/).
 - The icons from Google Material Symbols, the map style and the libraries keep their own
   licenses. The app lists the libraries under "Open source licenses".
+- The emojis of the web preview are from Noto Color Emoji, under the
+  [SIL Open Font License](composeApp/src/jsMain/composeResources/files/emoji-license.txt).
