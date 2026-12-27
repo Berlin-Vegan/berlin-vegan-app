@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
@@ -144,7 +145,8 @@ fun MapScreen(
         if (isListOpen) viewModel.onPlaceSelected(null)
     }
     // The map stays below the other screens. Without this, the keyboard would stay on top of them.
-    LaunchedEffect(isCovered) { if (isCovered) focusManager.clearFocus() }
+    // Not while this screen is built below another one, because that would take the focus from the search there.
+    if (!isCovered) DisposableEffect(Unit) { onDispose { focusManager.clearFocus() } }
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = !isCovered && (isListOpen || selectedPlace != null),

@@ -125,7 +125,12 @@ class MainPathTest {
 
         // The search key of the keyboard opens the list.
         openSection(Res.string.tab_map)
-        find(By.clazz(EditText::class.java)).click()
+        // While the pages fade, a tap still goes to the old one. On a slow device this can take longer.
+        val field = By.clazz(EditText::class.java)
+        val end = System.currentTimeMillis() + TIMEOUT
+        do {
+            find(field).click()
+        } while (!device.wait(Until.hasObject(field.focused(true)), 2_000) && System.currentTimeMillis() < end)
         enterSearch("spandau")
         find(bistro)
         assertGone(By.text("Café Mitte"))
