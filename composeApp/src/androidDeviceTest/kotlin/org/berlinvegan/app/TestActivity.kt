@@ -90,6 +90,9 @@ class TestActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // The emulator with Android 10 sometimes starts with only 16 MB of Java memory per app. The library below the
+        // map does not start if the app uses more than four times as much.
+        System.setProperty("org.bytedeco.javacpp.maxPhysicalBytes", "0")
         enableEdgeToEdge()
         val directory = File(cacheDir, UUID.randomUUID().toString()).apply { mkdirs() }
         val files = DirectoryStore(directory.path)
