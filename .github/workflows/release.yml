@@ -1,0 +1,58 @@
+name: Release
+
+# Builds the app for testers and attaches it to a GitHub release. The message of the tag becomes the notes.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  beta:
+    name: Beta for testers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      # Creates the release.
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check that the tag fits the version of the app
+        run: |
+          version="$(sed -nE 's/^ *versionName = "(.*)"$/\1/p' androidApp/build.gradle.kts)"
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::The tag is $TAG, but the version of the app is $version."
+            exit 1
+          fi
+      # Without the stored key, Gradle would create a new one, and testers could not install the app as an update.
+      - name: Restore the debug key
+        env:
+          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE" ]; then
+            echo "::error::The secret DEBUG_KEYSTORE is missing, see docs/release.md."
+            exit 1
+          fi
+          mkdir -p ~/.android
+          printf '%s' "$DEBUG_KEYSTORE" | base64 --decode > ~/.android/debug.keystore
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+      - run: make check
+      - run: make beta
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The checkout can lose the message of the tag.
+          git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
+          apk="berlin-vegan-${TAG#v}.apk"
+          cp androidApp/build/outputs/apk/beta/androidApp-beta.apk "$apk"
+          gh release create "$TAG" "$apk" --verify-tag --prerelease --title "Berlin-Vegan ${TAG#v}" --notes-from-tag

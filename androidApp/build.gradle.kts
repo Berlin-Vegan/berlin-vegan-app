@@ -16,7 +16,7 @@ android {
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
         versionCode = 38
-        versionName = "4.0.0-beta"
+        versionName = "4.0.0-beta.1"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -26,6 +26,18 @@ android {
         debug {
             // Lets a debug build live next to the installed Play Store app.
             applicationIdSuffix = ".debug"
+        }
+        val release = getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+        // The release build for testers, until the real signing key is here.
+        create("beta") {
+            initWith(release)
+            // The debug key does not fit the Play Store app, so the two live next to each other.
+            applicationIdSuffix = ".beta"
+            signingConfig = signingConfigs.getByName("debug")
         }
     }
 }

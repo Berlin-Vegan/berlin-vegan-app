@@ -17,8 +17,7 @@ applies to every release.
 
 ### Release build
 
-- [ ] Turn on R8 in `androidApp/build.gradle.kts`. Without it the release build has 74 MB. A release
-  built on a computer is then the same as one from the pipeline.
+- [x] Turn on R8 in `androidApp/build.gradle.kts`. The release build shrinks from 75 to 43 MB.
 - [ ] Add a GitHub Actions workflow that builds the signed app bundle for the Play Store. The key and
   its passwords are GitHub secrets.
 - [ ] Run the UI tests with the shrunk app. R8 can remove code that is only found at run time, and the
@@ -49,7 +48,30 @@ applies to every release.
 ### Store entry
 
 - [ ] Write the description in German and English and take new screenshots for the store.
-- [ ] Change the version from 4.0.0-beta to 4.0.0.
+- [ ] Change the version from the last beta to 4.0.0.
+
+## Release for testers
+
+Until the real signing key is here, testers get the app from a GitHub release. `make beta` builds the same
+app as the release, but signed with a debug key and with its own ID, `org.berlin_vegan.bvapp.beta`. It lives next to
+the Play Store app and never replaces it. The workflow `release.yml` does this for every tag with a version.
+
+Once: store the debug key as the secret `DEBUG_KEYSTORE` of the repository. It has to stay the same, otherwise testers
+have to uninstall the app before an update.
+
+```bash
+base64 --wrap=0 ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE
+```
+
+For every release:
+
+1. Do steps 1 to 6 of the next section. A new version is for example `4.0.0-beta.1`.
+2. Create a tag with the version and the notes for the testers, and push it:
+   `git tag -a v4.0.0-beta.1`, then `git push origin v4.0.0-beta.1`.
+3. Check that the workflow is green, and install the APK from the release.
+
+While the repository is private, only people with access to it can open the release. Testers have to allow their browser
+to install apps.
 
 ## Before every release
 
@@ -71,7 +93,8 @@ applies to every release.
 
 ## After every release
 
-1. Tag the commit with the version, for example `v4.0.0`, and create a GitHub release with the notes.
+1. Tag the commit with the version, for example `v4.0.0`, and create a GitHub release with the notes. Before that,
+   change `release.yml`, because it builds the app for testers for every tag.
 2. Look at the crash reports and reviews in the Play Console during the first days.
 
 ## Screenshots for the README

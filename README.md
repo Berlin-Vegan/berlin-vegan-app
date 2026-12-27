@@ -122,6 +122,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Run the UI tests on all connected devices | `make ui-test` |
 | Run Android lint | `make lint` |
 | Run unit tests, lint and build | `make check` |
+| Build the small and fast app for testers | `make beta` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
@@ -135,6 +136,8 @@ touch the installed one. Unlock the phone before you start them.
 
 [CI](.github/workflows/ci.yml) runs `make check` and the UI tests on Android 10 and
 Android 17 for every pull request and every push to `main`.
+[Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
+version, see the [release plan](docs/release.md#release-for-testers).
 
 ## Pins
 

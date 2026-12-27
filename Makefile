@@ -3,7 +3,7 @@
 GRADLE := ./gradlew
 
 .DEFAULT_GOAL := help
-.PHONY: help install build test ui-test lint check licenses clean
+.PHONY: help install build beta test ui-test lint check licenses clean
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -13,6 +13,9 @@ install: ## Build the debug app and install it on all connected devices
 
 build: ## Build the debug app
 	$(GRADLE) :androidApp:assembleDebug
+
+beta: ## Build the app for testers, as small and fast as the release
+	$(GRADLE) :androidApp:assembleBeta
 
 test: ## Run the unit tests
 	$(GRADLE) :composeApp:testAndroidHostTest
