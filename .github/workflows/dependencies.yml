@@ -1,0 +1,39 @@
+name: Dependencies
+
+# Tells GitHub which libraries are in the app. It cannot read them from the Gradle files, and Dependabot only warns
+# about vulnerabilities in libraries that GitHub knows.
+on:
+  push:
+    branches: [main]
+    paths: ["gradle/**", "**.gradle.kts", ".github/workflows/dependencies.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: true
+
+jobs:
+  submit:
+    name: Submit the libraries
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      # Sends the list to GitHub.
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/dependency-submission@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-provider: basic
+          dependency-graph: generate-and-submit
+          additional-arguments: --no-configuration-cache
+          # Only what is in the app. The build tools have many libraries of their own that no user gets.
+          dependency-graph-include-configurations: releaseRuntimeClasspath

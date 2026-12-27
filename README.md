@@ -154,6 +154,8 @@ touch the installed one. Unlock the phone before you start them.
 Android 17 for every pull request and every push to `main`.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).
+A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the app, so
+Dependabot can warn about vulnerabilities in them.
 
 ## Pins
 
