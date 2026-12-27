@@ -100,6 +100,6 @@ to install apps.
 ## Screenshots for the README
 
 The five images in `docs/images` show the start screen, the map with a selected place, the events as a list
-and by month, and the magazine. Each exists twice, in the light theme and as `-dark` in the dark theme. GitHub shows the one that
-fits the theme of the reader. All come from an emulator with 1080 x 2400 pixels, in German with a position
-in the center of Berlin. They are scaled to a width of 540 pixels.
+and by month, and the magazine. Each exists twice, in the light theme and as `-dark` in the dark theme. The
+README shows the dark ones in a section that opens with a click. All come from an emulator with 1080 x 2400
+pixels, in German with a position in the center of Berlin. They are scaled to a width of 540 pixels.
