@@ -37,6 +37,7 @@ import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadingCircle
+import org.berlinvegan.app.MainPhoto
 import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.Photo
 import org.berlinvegan.app.PhotoCaption
@@ -47,7 +48,6 @@ import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.TooltipIconButton
 import org.berlinvegan.app.dateText
 import org.berlinvegan.app.linkStyles
-import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_share
@@ -130,7 +130,7 @@ private fun LoadedArticle(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 mainPhoto?.let {
-                    SinglePhoto(it, Modifier.padding(bottom = 8.dp), showPhoto, Modifier.movingPhoto(article.id))
+                    MainPhoto(it, article.id, count = 1, showPhoto, Modifier.padding(bottom = 8.dp))
                 }
                 Text(article.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 ArticleInfo(listOfNotNull(dateText(article.date, today), article.author).joinToString(" · "))
@@ -167,17 +167,12 @@ private val Article.mainPhoto: Photo?
     get() = image?.let { Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl) }
 
 @Composable
-private fun SinglePhoto(
-    photo: Photo,
-    modifier: Modifier,
-    onClick: (Photo, Rect) -> Unit,
-    photoModifier: Modifier = Modifier,
-) {
+private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo, Rect) -> Unit) {
     Column(modifier) {
         PhotoImage(
             photo = photo,
             contentDescription = stringResource(Res.string.photo_description, 1, 1),
-            modifier = Modifier.fillMaxWidth().aspectRatio(photo.aspectRatio).then(photoModifier),
+            modifier = Modifier.fillMaxWidth().aspectRatio(photo.aspectRatio),
             onClick = { area -> onClick(photo, area) },
         )
         PhotoCaption(photo)

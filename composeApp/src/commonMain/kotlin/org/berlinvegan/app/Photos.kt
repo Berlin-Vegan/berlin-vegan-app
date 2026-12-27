@@ -5,6 +5,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -48,24 +50,41 @@ data class Photo(
 
 private val PhotoRowHeight = 220.dp
 internal val PhotoCorner = 12.dp
-private val PhotoShape = RoundedCornerShape(PhotoCorner)
+internal val PhotoShape = RoundedCornerShape(PhotoCorner)
 
-/** Photos of the same height that the user can swipe to the side. The [firstModifier] is only for the first one. */
+/**
+ * The photo at the top of an article or a place, the first of [count]. It is as wide as on the card in the list, so it
+ * does not get smaller on the way here. The [id] belongs to the [movingPhoto].
+ */
+@Composable
+internal fun MainPhoto(photo: Photo, id: Any, count: Int, onClick: (Photo, Rect) -> Unit, modifier: Modifier) {
+    Column(modifier) {
+        PhotoImage(
+            photo = photo,
+            contentDescription = stringResource(Res.string.photo_description, 1, count),
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9).movingPhoto(id),
+            onClick = { area -> onClick(photo, area) },
+        )
+        PhotoCaption(photo)
+    }
+}
+
+/** Photos of the same height that the user can swipe to the side. Leaves out the first [skipped] ones. */
 @Composable
 internal fun PhotoRow(
     photos: List<Photo>,
     contentPadding: PaddingValues,
     onClick: (Photo, Rect) -> Unit,
-    firstModifier: Modifier = Modifier,
+    skipped: Int = 0,
 ) {
     LazyRow(contentPadding = contentPadding, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        itemsIndexed(photos) { index, photo ->
+        itemsIndexed(photos.drop(skipped)) { index, photo ->
             Column {
                 val width = PhotoRowHeight * photo.aspectRatio
                 PhotoImage(
                     photo = photo,
-                    contentDescription = stringResource(Res.string.photo_description, index + 1, photos.size),
-                    modifier = Modifier.size(width, PhotoRowHeight).then(if (index == 0) firstModifier else Modifier),
+                    contentDescription = stringResource(Res.string.photo_description, skipped + index + 1, photos.size),
+                    modifier = Modifier.size(width, PhotoRowHeight),
                     onClick = { area -> onClick(photo, area) },
                 )
                 PhotoCaption(photo, Modifier.width(width))

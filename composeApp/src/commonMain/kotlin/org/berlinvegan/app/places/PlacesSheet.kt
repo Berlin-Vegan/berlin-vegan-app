@@ -67,7 +67,7 @@ internal fun PlacesList(
     position: Coordinates?,
     now: LocalDateTime,
     contentPadding: PaddingValues,
-    onOpenPlace: (Place) -> Unit,
+    onOpenPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val places = remember(visiblePlaces, position) { visiblePlaces.sortedFor(position) }
@@ -94,7 +94,7 @@ internal fun PlacesList(
                 now = now,
                 isFavorite = place.id in state.favorites,
                 onToggleFavorite = { viewModel.onFavoriteToggled(place.id) },
-                onClick = { onOpenPlace(place) },
+                onClick = { onOpenPlace(place.id) },
             )
         }
     }

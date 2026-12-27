@@ -82,7 +82,7 @@ internal val mapInsets: WindowInsets
 
 /**
  * The map with the search on top. The list of the same places is a sheet that can be pulled over the map.
- * [isCovered] is true while another screen lies on top. [onOpenPlace] also gets whether the tapped card has a photo.
+ * [isCovered] is true while another screen lies on top.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -91,7 +91,7 @@ fun MapScreen(
     recentSearchesViewModel: RecentSearchesViewModel,
     now: LocalDateTime,
     isCovered: Boolean,
-    onOpenPlace: (placeId: String, withPhoto: Boolean) -> Unit,
+    onOpenPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -100,7 +100,7 @@ fun MapScreen(
     val rememberSearch = { recentSearchesViewModel.add(SearchKind.Map, viewModel.query) }
     val openPlace: (String) -> Unit = {
         rememberSearch()
-        onOpenPlace(it, false)
+        onOpenPlace(it)
     }
     val locationState = rememberLocationState(
         headingProvider = rememberDefaultHeadingProvider(),
@@ -268,10 +268,7 @@ fun MapScreen(
                             position = position,
                             now = now,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            onOpenPlace = {
-                                rememberSearch()
-                                onOpenPlace(it.id, it.photos.isNotEmpty())
-                            },
+                            onOpenPlace = openPlace,
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
                             // This also counts while the sheet still shrinks after a selected place.
                             modifier = Modifier

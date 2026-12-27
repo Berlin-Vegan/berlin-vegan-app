@@ -28,11 +28,11 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
+import org.berlinvegan.app.MainPhoto
 import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
-import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_call
@@ -101,13 +101,9 @@ private fun PlaceDetails(
         Modifier.fillMaxSize().verticalScroll(scrollState).padding(contentPadding).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        if (place.photos.isNotEmpty()) {
-            PhotoRow(
-                photos = place.photos,
-                contentPadding = PaddingValues(horizontal = SidePadding),
-                onClick = rememberPhotoViewer(place.photos),
-                firstModifier = Modifier.movingPhoto(place.id),
-            )
+        val showPhoto = rememberPhotoViewer(place.photos)
+        place.photos.firstOrNull()?.let {
+            MainPhoto(it, place.id, place.photos.size, showPhoto, Modifier.padding(horizontal = SidePadding))
         }
         Column(
             Modifier.padding(horizontal = SidePadding),
@@ -139,6 +135,9 @@ private fun PlaceDetails(
                     notes.forEach { Text(it) }
                 }
             }
+        }
+        if (place.photos.size > 1) {
+            PhotoRow(place.photos, PaddingValues(horizontal = SidePadding), showPhoto, skipped = 1)
         }
     }
 }

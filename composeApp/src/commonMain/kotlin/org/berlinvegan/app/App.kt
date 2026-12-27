@@ -86,9 +86,8 @@ private object HomeRoute
 @Serializable
 private object MapRoute
 
-/** The [origin] is the page whose card was tapped. The photo of the card grows into this page, see [MovingPhotos]. */
 @Serializable
-private data class PlaceRoute(val placeId: String, val origin: String? = null)
+private data class PlaceRoute(val placeId: String)
 
 @Serializable
 private object EventsRoute
@@ -102,7 +101,7 @@ private data class SearchRoute(val eventsOnly: Boolean)
 @Serializable
 private object MagazineRoute
 
-/** The origin works as in [PlaceRoute]. */
+/** The [origin] is the page whose card was tapped. The photo of the card grows into this page, see [MovingPhotos]. */
 @Serializable
 private data class ArticleRoute(val articleId: Int, val origin: String? = null)
 
@@ -142,8 +141,8 @@ private val SectionFade = tween<Float>(durationMillis = 200)
 private enum class PageMove(val open: EnterTransition, val close: ExitTransition) {
     Fade(fadeIn(SectionFade), fadeOut(SectionFade)),
 
-    /** The photo moves from the card, so the page itself must not. */
-    FadeWithPhoto(fadeIn(), fadeOut()),
+    /** For pages opened from a card. They must not move, because the photo moves from the card. */
+    FadeSlowly(fadeIn(), fadeOut()),
     None(EnterTransition.None, ExitTransition.None),
     Slide(slideInHorizontally { it }, slideOutHorizontally { it }),
 }
@@ -152,8 +151,8 @@ private val NavBackStackEntry.move: PageMove
     get() = when {
         Section.entries.any { destination.hasRoute(it.route::class) } -> PageMove.Fade
         destination.hasRoute<SearchRoute>() -> PageMove.None
-        destination.hasRoute<ArticleRoute>() && toRoute<ArticleRoute>().origin != null -> PageMove.FadeWithPhoto
-        destination.hasRoute<PlaceRoute>() && toRoute<PlaceRoute>().origin != null -> PageMove.FadeWithPhoto
+        destination.hasRoute<ArticleRoute>() && toRoute<ArticleRoute>().origin != null -> PageMove.FadeSlowly
+        destination.hasRoute<PlaceRoute>() -> PageMove.FadeSlowly
         else -> PageMove.Slide
     }
 
@@ -168,7 +167,8 @@ private fun PageChange.stayBelow(): ExitTransition =
 private fun PageChange.appearBelow(): EnterTransition =
     if (initialState.isMap) fadeIn(SectionFade) else EnterTransition.None
 
-private const val MAP_ORIGIN = "map"
+/** Of all places, because only the list on the map shows cards with a photo. */
+private const val PLACE_ORIGIN = "map"
 
 /** Lets the start screen appear without a stutter. */
 private val MapScreenDelay = 1.seconds
@@ -313,7 +313,7 @@ fun App(
                             }
                         }
                         detailPage<PlaceRoute>(navController) { route, onBack ->
-                            MovingPhotos(this, route.origin) {
+                            MovingPhotos(this, PLACE_ORIGIN) {
                                 PlaceScreen(
                                     viewModel = placesViewModel,
                                     placeId = route.placeId,
@@ -404,15 +404,13 @@ fun App(
                             .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
                             .focusGroup()
                         Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
-                            MovingPhotos(mapPage, MAP_ORIGIN) {
+                            MovingPhotos(mapPage, PLACE_ORIGIN) {
                                 MapScreen(
                                     viewModel = placesViewModel,
                                     recentSearchesViewModel = recentSearchesViewModel,
                                     now = now,
                                     isCovered = isMapCovered,
-                                    onOpenPlace = { placeId, withPhoto ->
-                                        openPage(PlaceRoute(placeId, MAP_ORIGIN.takeIf { withPhoto }))
-                                    },
+                                    onOpenPlace = openPlace,
                                     // The bar below already keeps the distance to the buttons of the system.
                                     modifier = Modifier.weight(1f).consumeWindowInsets(
                                         WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),

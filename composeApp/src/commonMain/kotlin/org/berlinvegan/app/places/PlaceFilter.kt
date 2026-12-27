@@ -18,6 +18,11 @@ data class PlaceFilter(
     /** Restaurants and shops have different options. Only two exist for both. */
     fun forOtherKind() = PlaceFilter(favoritesOnly = favoritesOnly, openNow = openNow)
 
+    /** The number of options that are set in the filter sheet. The others are above the map. */
+    val sheetCount: Int get() = veganStatuses.size + features.size
+
+    fun withoutSheet() = copy(veganStatuses = emptySet(), features = emptySet())
+
     fun matches(place: Place, favorites: Set<String>, now: LocalDateTime): Boolean =
         (!favoritesOnly || place.id in favorites) &&
             (!openNow || place.openingHours.statusAt(now) is OpeningStatus.Open) &&

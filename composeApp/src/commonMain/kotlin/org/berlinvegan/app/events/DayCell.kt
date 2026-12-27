@@ -1,7 +1,5 @@
 package org.berlinvegan.app.events
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +16,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,13 +44,7 @@ private val EventLevels = listOf(
     EventLevel(from = 7, light = Color(0xFF68902A), dark = Color(0xFF7A9C42)),
 )
 
-/** The selected day in the row is a bit larger. */
-private const val SELECTED_SCALE = 1.06f
-
-/**
- * One day of the month or of the row above the list. The color and the dots show how many events it has. If it
- * [isAnimated], the selection changes softly. The month goes without that, because it has too many days.
- */
+/** One day of the month or of the row above the list. The color and the dots show how many events it has. */
 @Composable
 internal fun DayCell(
     day: LocalDate,
@@ -66,28 +57,23 @@ internal fun DayCell(
     modifier: Modifier = Modifier,
     label: String? = null,
     emptyColor: Color = Color.Transparent,
-    isAnimated: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
     val level = if (enabled) EventLevels.count { eventCount >= it.from } else 0
-    val targetBackground = when {
+    val background = when {
         isSelected -> colors.primary
         level == 0 -> emptyColor
         else -> EventLevels[level - 1].let { if (colors.isDark) it.dark else it.light }
     }
-    val targetTextColor = when {
+    val textColor = when {
         isSelected -> colors.onPrimary
         !enabled -> colors.onSurface.copy(alpha = 0.38f)
         // The strongest color of the dark theme is too light for light text.
-        targetBackground.luminance() > 0.2f && colors.isDark -> colors.surface
+        background.luminance() > 0.2f && colors.isDark -> colors.surface
         else -> colors.onSurface
     }
-    val background = if (isAnimated) animateColorAsState(targetBackground).value else targetBackground
-    val textColor = if (isAnimated) animateColorAsState(targetTextColor).value else targetTextColor
-    val scale = if (isAnimated) animateFloatAsState(if (isSelected) SELECTED_SCALE else 1f).value else 1f
     Column(
         modifier
-            .scale(scale)
             .clip(DayShape)
             .background(background)
             .then(if (day == today && !isSelected) Modifier.border(2.dp, textColor, DayShape) else Modifier)

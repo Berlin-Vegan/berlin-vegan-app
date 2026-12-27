@@ -41,6 +41,8 @@ internal fun Modifier.movingPhoto(id: Any): Modifier {
         sharedElement(
             sharedContentState = rememberSharedContentState("${move.origin}/$id"),
             animatedVisibilityScope = move.visibility,
+            // On the way it is outside its card, which rounds the corners otherwise.
+            clipInOverlayDuringTransition = remember(this) { OverlayClip(PhotoShape) },
         )
     }
 }

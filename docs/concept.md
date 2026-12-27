@@ -333,6 +333,7 @@ five sections: home, map, events, magazine and more.
 - Links to articles of the website open in the app, also from an event or the review button.
   All other links open in the browser. The app opens only addresses of websites, email addresses, phone numbers and
   places, because many people can write into the calendars.
+- The page of a place starts with one large photo, like an article. The other photos are in a row at the end.
 - A tap on a photo of an article or a place shows it on the full screen, where the user can
   zoom in, swipe to the other photos and pull the photo down to close it. The app loads the larger version only then.
 - The link for a new place opens the form itself, not the page about it.

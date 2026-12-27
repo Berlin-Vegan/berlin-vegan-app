@@ -78,7 +78,7 @@ internal fun SearchHeader(
                 query = viewModel.query,
                 onQueryChanged = viewModel::onQueryChanged,
                 onSearch = onSearch,
-                sheetFilterCount = state.filter.veganStatuses.size + state.filter.features.size,
+                sheetFilterCount = state.filter.sheetCount,
                 onOpenFilters = { isFilterSheetOpen = true },
                 modifier = fieldModifier.onFocusChanged { isSearching = it.hasFocus },
             )

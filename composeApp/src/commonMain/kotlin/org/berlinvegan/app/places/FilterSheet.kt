@@ -79,9 +79,7 @@ internal fun FilterSheet(
                 }
             }
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                TextButton(
-                    onClick = { onFilterChanged(filter.copy(veganStatuses = emptySet(), features = emptySet())) },
-                ) {
+                TextButton(onClick = { onFilterChanged(filter.withoutSheet()) }, enabled = filter.sheetCount > 0) {
                     Text(stringResource(Res.string.reset))
                 }
                 Button(onClick = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }) {
