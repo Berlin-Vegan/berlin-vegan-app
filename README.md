@@ -1,9 +1,10 @@
 # Berlin-Vegan app
 
-The next official version of the Berlin-Vegan app: vegan restaurants, shops,
+A proposal for a new Berlin-Vegan app: vegan restaurants, shops,
 events and articles from [berlin-vegan.de](https://www.berlin-vegan.de).
+Whether it becomes the next official version is not decided yet.
 Android comes first. An iOS version may follow, see [the notes for iOS](docs/ios.md).
-This is the fourth generation of the app, see [the earlier versions](docs/history.md).
+It would be the fourth generation of the app, see [the earlier versions](docs/history.md).
 
 Status: the three milestones for the first release are built. The app shows restaurants and
 shops from the live data on a map and in a list, with search, filters, favorites and a

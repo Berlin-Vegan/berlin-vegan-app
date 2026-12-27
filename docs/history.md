@@ -1,6 +1,6 @@
 # Earlier versions of the app
 
-This app is the fourth one that Berlin-Vegan has on Android. Each one was written from
+This app would be the fourth one that Berlin-Vegan has on Android. Each one was written from
 scratch with other technology, so this page calls them generations. On iOS there were only two: the
 first and the third.
 

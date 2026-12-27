@@ -5,15 +5,16 @@ that day.
 
 ## Goal
 
-Replace the current Berlin-Vegan app, which is built with Qt and Felgo, with a
-new native Android app. It uses the existing data from berlin-vegan.de and the
-look of the Google Stitch design.
+Show what a new native Android app for Berlin-Vegan could look like. It uses the
+existing data from berlin-vegan.de and the look of the Google Stitch design. If
+Berlin-Vegan decides for it, it replaces the current app, which is built with Qt
+and Felgo.
 
 ## Decisions
 
 | Topic | Decision |
 |---|---|
-| Role | Official successor of the current Berlin-Vegan app |
+| Role | Proposal for the successor of the current Berlin-Vegan app, not decided yet |
 | Platform | Android first, iOS possibly later |
 | Oldest Android version | Android 10 (API level 29), which introduced the system-wide dark theme |
 | Technology | Kotlin with Compose, structured so that iOS can be added |
