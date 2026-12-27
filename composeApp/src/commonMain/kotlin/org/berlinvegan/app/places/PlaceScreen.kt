@@ -29,8 +29,8 @@ import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
-import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_call
@@ -93,10 +93,10 @@ private fun PlaceDetails(place: Place, now: LocalDateTime, contentPadding: Paddi
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (place.photos.isNotEmpty()) {
-            PhotoRow(place.photos, PaddingValues(horizontal = ScreenPadding), rememberPhotoViewer(place.photos))
+            PhotoRow(place.photos, PaddingValues(horizontal = SidePadding), rememberPhotoViewer(place.photos))
         }
         Column(
-            Modifier.padding(horizontal = ScreenPadding),
+            Modifier.padding(horizontal = SidePadding),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
             Text(

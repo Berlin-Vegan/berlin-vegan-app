@@ -44,6 +44,7 @@ import org.berlinvegan.app.PhotoCaption
 import org.berlinvegan.app.PhotoImage
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.dateText
 import org.berlinvegan.app.linkStyles
 import org.berlinvegan.app.rememberPhotoViewer
@@ -124,7 +125,7 @@ private fun LoadedArticle(
     ) {
         item {
             Column(
-                Modifier.padding(horizontal = ScreenPadding),
+                Modifier.padding(horizontal = SidePadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 mainPhoto?.let { SinglePhoto(it, Modifier.padding(bottom = 8.dp), showPhoto) }
@@ -138,7 +139,7 @@ private fun LoadedArticle(
                 LoadFailedCard(
                     message = Res.string.article_load_failed,
                     onRetry = { attempt++ },
-                    modifier = Modifier.padding(horizontal = ScreenPadding),
+                    modifier = Modifier.padding(horizontal = SidePadding),
                 )
             }
             is Content.Loaded -> items(current.article.blocks) { Block(it, showPhoto) }
@@ -177,7 +178,7 @@ private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo) -> Un
 
 @Composable
 internal fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
-    val modifier = Modifier.padding(horizontal = ScreenPadding)
+    val modifier = Modifier.padding(horizontal = SidePadding)
     val typography = MaterialTheme.typography
     when (block) {
         is ArticleBlock.Heading -> Text(block.text, modifier.semantics { heading() }, style = typography.titleLarge)
@@ -196,7 +197,7 @@ internal fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
         is ArticleBlock.Images -> {
             val photo = block.photos.singleOrNull()
             if (photo == null) {
-                PhotoRow(block.photos, PaddingValues(horizontal = ScreenPadding), showPhoto)
+                PhotoRow(block.photos, PaddingValues(horizontal = SidePadding), showPhoto)
             } else {
                 SinglePhoto(photo, modifier, showPhoto)
             }

@@ -17,6 +17,7 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.isoDayNumber
 import kotlinx.datetime.plus
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.rememberDateTexts
 import org.berlinvegan.app.resources.Res
@@ -48,7 +49,7 @@ internal fun DayStrip(
     }
     LazyRow(
         state = state,
-        contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp),
+        contentPadding = PaddingValues(start = SidePadding, top = 12.dp, end = SidePadding),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         items(today.daysUntil(lastDay) + 1) { index ->

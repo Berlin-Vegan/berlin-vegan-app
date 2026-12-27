@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.UriHandler
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.add_location_alt
+import org.berlinvegan.app.resources.contact_page
 import org.berlinvegan.app.resources.donate
 import org.berlinvegan.app.resources.edit_calendar
 import org.berlinvegan.app.resources.feedback
@@ -23,6 +24,7 @@ import org.berlinvegan.app.resources.link_report_event
 import org.berlinvegan.app.resources.link_report_place
 import org.berlinvegan.app.resources.mail
 import org.berlinvegan.app.resources.map
+import org.berlinvegan.app.resources.opens_email_app
 import org.berlinvegan.app.resources.pin_drop
 import org.berlinvegan.app.resources.volunteer_activism
 import org.jetbrains.compose.resources.DrawableResource
@@ -48,21 +50,29 @@ internal enum class Link(
     ReportEvent(Res.drawable.edit_calendar, Res.string.link_report_event, "mailto:termine@berlin-vegan.de"),
     JoinTeam(Res.drawable.group_add, Res.string.link_join_team, "$WEBSITE/team/mitmachen/"),
     Donate(Res.drawable.volunteer_activism, Res.string.donate, "$WEBSITE/team/spenden-an-berlin-vegan/"),
-    Contact(Res.drawable.mail, Res.string.link_contact, "$WEBSITE/team/kontakt/"),
+    Contact(Res.drawable.contact_page, Res.string.link_contact, "$WEBSITE/team/kontakt/"),
     Feedback(Res.drawable.feedback, Res.string.link_feedback, "mailto:bvapp@berlin-vegan.de"),
 }
 
 internal fun UriHandler.open(link: Link) = openUri(link.url)
 
-/** One row of a [LinkGroup], with an optional [text] below the label. */
+/**
+ * One row of a [LinkGroup], with an optional [text] below the label. An envelope at the end tells the user in advance
+ * that the row opens the email app.
+ */
 internal class LinkItem(
     val icon: DrawableResource,
     val label: StringResource,
     val text: StringResource? = null,
+    val opensEmailApp: Boolean = false,
     val onClick: () -> Unit,
 )
 
-internal fun UriHandler.item(link: Link) = LinkItem(link.icon, link.label) { open(link) }
+internal fun UriHandler.item(link: Link) = item(link.icon, link.label, link.url)
+
+/** A row that opens the [url]. */
+internal fun UriHandler.item(icon: DrawableResource, label: StringResource, url: String, text: StringResource? = null) =
+    LinkItem(icon, label, text, opensEmailApp = url.startsWith("mailto:")) { openUri(url) }
 
 @Composable
 internal fun LinkGroup(vararg items: LinkItem) = LinkGroup(items.asList())
@@ -79,6 +89,11 @@ internal fun LinkGroup(items: List<LinkItem>) {
                 supportingContent = item.text?.let { { Text(stringResource(it)) } },
                 leadingContent = {
                     Icon(painterResource(item.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                },
+                trailingContent = if (item.opensEmailApp) {
+                    { Icon(painterResource(Res.drawable.mail), stringResource(Res.string.opens_email_app)) }
+                } else {
+                    null
                 },
             ) { Text(stringResource(item.label)) }
         }

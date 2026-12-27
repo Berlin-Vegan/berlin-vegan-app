@@ -2,7 +2,6 @@ package org.berlinvegan.app.articles
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -25,8 +24,9 @@ import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
-import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.articles_load_failed
@@ -54,7 +54,7 @@ internal fun MagazineScreen(
         Column(Modifier.padding(padding)) {
             // Not part of the list, where it would appear above the visible part.
             if (state.loadState == LoadState.Failed && state.articles.isNotEmpty()) {
-                Hint(stringResource(Res.string.stored_data), Modifier.padding(horizontal = ScreenPadding))
+                Hint(stringResource(Res.string.stored_data), Modifier.padding(horizontal = SidePadding))
             }
             PullToRefreshBox(
                 isRefreshing = state.loadState == LoadState.Loading,
@@ -63,7 +63,7 @@ internal fun MagazineScreen(
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
                     state = listState,
-                    contentPadding = PaddingValues(ScreenPadding),
+                    contentPadding = PagePadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     if (state.loadState == LoadState.Failed && state.articles.isEmpty()) {

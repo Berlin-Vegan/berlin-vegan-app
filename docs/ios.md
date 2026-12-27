@@ -9,7 +9,7 @@ that iOS has to solve in another way. The basics are in [concept.md](concept.md)
 | Part | Android | iOS |
 |---|---|---|
 | Rows with links ("More", "About the app") | Segmented list from Material 3 with small gaps, no arrow (`SegmentedRow` in `ListItems.kt`) | Grouped list with thin lines and a chevron at the end of rows that lead to another page |
-| Bar at the bottom | Navigation bar of Material 3, color only behind the icon | Tab bar of iOS |
+| Bar at the bottom | Navigation bar of Material 3, filled icon on the active item, color only behind the icon | Tab bar of iOS, see [Liquid Glass](#liquid-glass). Apple prefers filled icons there |
 | Way back | Button, or the back gesture of the system | Button at the top left and swipe from the left edge |
 | Share button | Share sheet of Android | Share sheet of iOS with its own icon |
 | Switches such as list and month | Segmented buttons of Material 3 | Segmented control of iOS |
@@ -17,6 +17,23 @@ that iOS has to solve in another way. The basics are in [concept.md](concept.md)
 
 The Apple Human Interface Guidelines decide where this table has no answer. Check the table
 against them before the work starts.
+
+## Liquid Glass
+
+Since iOS 26, bars and controls are made of a material that Apple calls Liquid Glass. The tab bar
+floats above the content, and the content shines through.
+
+- The bars, sheets and controls of SwiftUI and UIKit get this look on their own. The bar of Material 3
+  does not, because Compose draws it itself. So the tab bar should be the one of the system, even if
+  the pages stay in Compose.
+- The content has to continue below the bar. Our pages end above it on Android.
+- The tab bar can become smaller while the user scrolls. This is optional.
+- A search tab gets its own place at the end of the bar. We have no such tab, the search is on the pages.
+- The bars should have no background color of their own, because it covers the effect.
+
+Sources: [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) and
+[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
+from Apple.
 
 ## Decision before the start
 

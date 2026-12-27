@@ -44,8 +44,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal val ScreenPadding = 16.dp
-
 /**
  * A page about one place, event or article. The [content] gets a function that tells the user that no installed
  * app can do what they tapped on. Links inside the page do that themselves.
@@ -91,7 +89,7 @@ internal fun MissingContent(
     modifier: Modifier,
 ) {
     if (loadState == LoadState.Failed) {
-        LoadFailedCard(message, onRetry, modifier.padding(ScreenPadding))
+        LoadFailedCard(message, onRetry, modifier.padding(PagePadding))
     } else {
         if (loadState == LoadState.Ready) LaunchedEffect(Unit) { onBack() }
         LoadingCircle(modifier)

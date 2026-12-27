@@ -281,8 +281,11 @@ class MainPathTest {
         // A swipe below the month shows the next day or the one before.
         swipeLeft(device.displayHeight * 2 / 3)
         assertGone(event)
+        find(dayCell(tomorrow.plus(DatePeriod(days = 1))).checked(true))
         swipeRight(device.displayHeight * 2 / 3)
         find(event)
+        // The day is selected when its page stands still. Before that, the days would take the next swipe.
+        find(dayCell(tomorrow).checked(true))
 
         // A swipe to the next month selects its first day.
         swipeLeft(device.displayHeight / 3)
@@ -344,7 +347,7 @@ class MainPathTest {
 
     private fun swipeRight(y: Int) = swipe(device.displayWidth / 5, device.displayWidth * 4 / 5, y)
 
-    /** Waits until nothing moves. Otherwise the pages that still move would take the swipe. */
+    /** Waits for the screen to settle. After a swipe between days, also wait until the day is checked. */
     private fun swipe(fromX: Int, toX: Int, y: Int) {
         device.waitForIdle()
         device.swipe(fromX, y, toX, y, 20)

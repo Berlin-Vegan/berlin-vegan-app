@@ -65,6 +65,15 @@ The magazine comes first, because the home screen shows its latest articles.
 - More: links for taking part, the city map and the list for Google Maps, and the page about
   the app with the version, feedback, privacy policy, imprint and licenses
 
+### Later: layout for tablets
+
+For now, tablets show the pages of the phone with a limited width. A layout of its own comes after
+the first release, as Material 3 recommends for wide screens:
+
+- A navigation rail at the side instead of the bottom bar.
+- Two columns, for example the list of the places next to the map, or a list next to the details.
+- Tablets held upright and foldable phones need a decision of their own about when to use two columns.
+
 ### Later: web version
 
 - The app also runs in the browser, so people can try it without installing it. Like
@@ -174,8 +183,8 @@ The JSON fields are specified in
 - Theme: Material 3 with the Stitch color roles, for example primary `#426600`,
   secondary `#3B692B`, tertiary `#7B5500` and background `#FBF9F1`. The smallest
   label size is 10 px and should be larger.
-- Bottom bar: Home, Map, Events, Magazine, More, with the Material indicator on
-  the active item. Items appear with their milestone.
+- Bottom bar: Home, Map, Events, Magazine, More, with the Material indicator and
+  a filled icon on the active item. The other icons are outlined. Items appear with their milestone.
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: left out, because the app follows the language of the phone. Android 13
   and newer can also set the language for a single app.
@@ -253,6 +262,8 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - The app stays in portrait. In landscape the header and the sheet cover most of
   the map, so rotation needs its own layout first. Android 16 and newer ignore the lock
   on tablets, there the search and the switch are next to each other.
+- On wide screens, the content of a page is at most 608 dp wide and in the middle, like the list above
+  the map. Only the space on both sides grows (`SidePadding`), so the user can also scroll there.
 - The app is built with Android SDK platform 37.2, because Compose 1.13.0 needs at least
   37.1. The target version stays 37.
 - The OpenGL engine is used because it also runs on phones without usable Vulkan
@@ -332,7 +343,7 @@ five sections: home, map, events, magazine and more.
   license without a connection. If Google and JetBrains publish a library with the same name,
   the list shows the one from Google, because on Android the other one only leads to it.
 - "Suggest an event" and the feedback open the mail app with the address that the website
-  names for it.
+  names for it. An envelope at the end of the row announces this.
 - The part "Open now near you" shows restaurants within 5 km, but not shops.
 - The app shows the privacy policy and the imprint itself. It loads the text from WordPress each
   time and does not store it, so nobody reads an old version. Without a connection the page
@@ -342,9 +353,15 @@ five sections: home, map, events, magazine and more.
   fails, a short message says that the data may be old.
 - On the very first start, placeholders of about the same size stand in for the parts that are
   still loading.
-- "About the app" leads to a page about the map data. It names everything that the map consists of:
-  the data (OpenStreetMap, Natural Earth, Wikidata), the format (OpenMapTiles), the style (Positron),
-  the symbols (OSM Bright), the font (Noto Sans), the server (OpenFreeMap) and the software (MapLibre).
+- "About the app" starts with the skyline of Berlin and the logo, after the picture on the website. It draws itself
+  when the page opens and after a tap. Then only the sun shimmers. After sunset in Berlin, the moon and some stars
+  take its place. The app calculates this from the date and the time (`BerlinNight.kt`), without a connection or the
+  position of the phone. If animations are switched off in Android, the finished picture appears at once. It is drawn
+  in code (`Skyline.kt`), without another library.
+- "About the app" leads to a page about the map data. It names everything that the map consists of, sorted by where
+  the app gets it. The provider is OpenFreeMap. From there, the app loads the data (OpenStreetMap, Natural Earth and
+  Wikidata) in the format OpenMapTiles, the symbols (OSM Bright) and the font (Noto Sans). The style (Positron) and
+  the software (MapLibre) are part of the app.
 - The map starts when the user opens it for the first time, so the start screen appears
   without waiting for it. The app then keeps it in the background.
 - Going back from the map, the events or the magazine leads to the start screen.

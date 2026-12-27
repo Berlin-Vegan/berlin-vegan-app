@@ -3,7 +3,6 @@ package org.berlinvegan.app.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -53,8 +52,8 @@ import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Link
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.RaisedCard
-import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlePlaceholder
@@ -162,7 +161,7 @@ internal fun HomeScreen(
         LazyColumn(
             modifier = Modifier.padding(padding),
             state = listState,
-            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
+            contentPadding = PagePaddingWithoutTop,
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "search") { SearchButton(onSearch) }

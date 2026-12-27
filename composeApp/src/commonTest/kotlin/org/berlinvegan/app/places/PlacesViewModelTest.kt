@@ -107,11 +107,11 @@ class PlacesViewModelTest {
     fun keepsFavorites() = runTest {
         val viewModel = newViewModel()
         viewModel.awaitLoaded()
+        viewModel.onFavoriteToggled("shop")
+        viewModel.onFavoriteToggled("shop")
         viewModel.onFavoriteToggled("restaurant")
-        viewModel.onFavoriteToggled("shop")
-        viewModel.onFavoriteToggled("shop")
 
-        // Saving runs on another thread.
+        // Saving runs on another thread. Only the last change leads to this file.
         while (FavoritesRepository(files).load() != setOf("restaurant")) yield()
         assertEquals(setOf("restaurant"), newViewModel().awaitLoaded().favorites)
     }

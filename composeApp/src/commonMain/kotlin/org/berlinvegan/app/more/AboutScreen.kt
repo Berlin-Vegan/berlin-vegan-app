@@ -1,20 +1,15 @@
 package org.berlinvegan.app.more
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
-import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -24,8 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,8 +34,10 @@ import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.Link
 import org.berlinvegan.app.LinkGroup
 import org.berlinvegan.app.LinkItem
+import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.SegmentedRow
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.item
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.about_app
@@ -51,15 +46,10 @@ import org.berlinvegan.app.resources.app_title
 import org.berlinvegan.app.resources.app_version
 import org.berlinvegan.app.resources.license
 import org.berlinvegan.app.resources.licenses
-import org.berlinvegan.app.resources.logo
 import org.berlinvegan.app.resources.map
 import org.berlinvegan.app.resources.map_sources
 import org.berlinvegan.app.resources.source_code
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
-
-/** The color with the same name in :androidApp. */
-private val LauncherBackground = Color(0xFF4C7300)
 
 @Composable
 internal fun AboutScreen(
@@ -73,22 +63,20 @@ internal fun AboutScreen(
         val links = LocalUriHandler.current
         fun pageItem(page: WebsitePage) = LinkItem(page.icon, page.label) { onOpenPage(page) }
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(ScreenPadding),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(PagePadding),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                AppIcon()
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(Res.string.app_title),
-                        modifier = Modifier.semantics { heading() },
-                        style = MaterialTheme.typography.headlineSmall,
-                    )
-                    Text(
-                        text = stringResource(Res.string.app_version, version),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+            Skyline()
+            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
+                Text(
+                    text = stringResource(Res.string.app_title),
+                    modifier = Modifier.semantics { heading() },
+                    style = MaterialTheme.typography.headlineSmall,
+                )
+                Text(
+                    text = stringResource(Res.string.app_version, version),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             LinkGroup(
                 links.item(Link.Feedback),
@@ -98,14 +86,6 @@ internal fun AboutScreen(
                 LinkItem(Res.drawable.license, Res.string.licenses, onClick = onOpenLicenses),
             )
         }
-    }
-}
-
-/** The icon as on the start screen of the phone, which shows two thirds of the drawing. */
-@Composable
-private fun AppIcon() {
-    Box(Modifier.size(64.dp).clip(CircleShape).background(LauncherBackground), Alignment.Center) {
-        Image(painterResource(Res.drawable.logo), contentDescription = null, Modifier.requiredSize(96.dp))
     }
 }
 
@@ -147,7 +127,7 @@ private fun LibraryRow(library: Library, index: Int, count: Int, onClick: () -> 
         index = index,
         count = count,
         onClick = onClick,
-        modifier = Modifier.padding(horizontal = ScreenPadding).padding(bottom = ListItemDefaults.SegmentedGap),
+        modifier = Modifier.padding(horizontal = SidePadding).padding(bottom = ListItemDefaults.SegmentedGap),
         trailingContent = {
             Text(
                 text = library.licenses.joinToString { it.spdxId ?: it.name },

@@ -1,7 +1,6 @@
 package org.berlinvegan.app.search
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -35,7 +34,7 @@ import org.berlinvegan.app.BackButton
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.LoadingCircle
-import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.SearchTextField
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlesViewModel
@@ -160,7 +159,7 @@ internal fun SearchScreen(
         LazyColumn(
             modifier = Modifier.imePadding().fillMaxSize(),
             state = listState,
-            contentPadding = padding + PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
+            contentPadding = padding + PagePaddingWithoutTop,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (isBlank) {

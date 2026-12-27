@@ -41,7 +41,7 @@ applies to every release.
   the real signing key.
 - [ ] Add an event to Google Calendar on a phone with an account.
 - [ ] Use the app with the screen reader TalkBack.
-- [ ] Look at the app on a tablet.
+- [x] Look at the app on a tablet, upright and sideways (done in the emulator on 2026-12-27).
 - [ ] Zoom the map and the photos with two fingers.
 - [ ] Check the viewing direction on the map outdoors.
 - [ ] Look at the themed icon on the home screen.

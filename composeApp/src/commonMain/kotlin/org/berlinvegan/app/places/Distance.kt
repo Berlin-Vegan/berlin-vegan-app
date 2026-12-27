@@ -20,9 +20,9 @@ data class Coordinates(val latitude: Double, val longitude: Double) {
             sin(radians(other.longitude - longitude) / 2).pow(2)
         return 2 * EARTH_RADIUS_METERS * asin(sqrt(a))
     }
-
-    private fun radians(degrees: Double) = degrees * PI / 180
 }
+
+internal fun radians(degrees: Double) = degrees * PI / 180
 
 /** The nearest place first, or by name while the user's [position] is unknown. */
 fun List<Place>.sortedFor(position: Coordinates?): List<Place> =

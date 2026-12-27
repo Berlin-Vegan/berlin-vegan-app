@@ -29,7 +29,7 @@ import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.MissingContent
-import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.linkStyles
@@ -76,7 +76,7 @@ private fun EventDetails(
     val links = LocalUriHandler.current
     val addToCalendar = rememberAddToCalendar()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(ScreenPadding),
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(PagePadding),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(event.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)

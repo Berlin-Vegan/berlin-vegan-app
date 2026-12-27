@@ -1,7 +1,6 @@
 package org.berlinvegan.app.more
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -16,7 +15,7 @@ import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Link
 import org.berlinvegan.app.LinkGroup
 import org.berlinvegan.app.LinkItem
-import org.berlinvegan.app.ScreenPadding
+import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.heading
 import org.berlinvegan.app.item
@@ -44,7 +43,7 @@ internal fun MoreScreen(onOpenAbout: () -> Unit, onOpenSection: (Section) -> Uni
         LazyColumn(
             modifier = Modifier.padding(padding),
             state = listState,
-            contentPadding = PaddingValues(start = ScreenPadding, end = ScreenPadding, bottom = ScreenPadding),
+            contentPadding = PagePaddingWithoutTop,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             heading(Res.string.more_take_part)

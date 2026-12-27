@@ -21,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadingCircle
+import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.WEBSITE
 import org.berlinvegan.app.articles.ArticleBlock
@@ -53,7 +54,7 @@ internal fun WebsitePageScreen(page: WebsitePage, viewModel: ArticlesViewModel, 
         val content by contentState(page, attempt, mainPhoto = null) { viewModel.contentOfPage(page.id) }
         when (val current = content) {
             Content.Loading -> LoadingCircle(Modifier.padding(padding))
-            Content.Failed -> Column(Modifier.padding(padding).padding(ScreenPadding)) {
+            Content.Failed -> Column(Modifier.padding(padding).padding(PagePadding)) {
                 LoadFailedCard(Res.string.page_load_failed, onRetry = { attempt++ })
                 val links = LocalUriHandler.current
                 TextButton(onClick = { links.openUri(page.url) }) { Text(page.url.removePrefix("https://")) }

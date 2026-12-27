@@ -63,11 +63,13 @@ import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.PlaceholderCard
 import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SegmentedSwitch
+import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
@@ -129,7 +131,10 @@ internal fun EventsScreen(
         Column(Modifier.padding(padding)) {
             // Not part of the list, where it would appear above the visible part.
             if (state.loadState == LoadState.Failed && state.events.isNotEmpty()) {
-                Hint(stringResource(Res.string.stored_data), Modifier.padding(start = 16.dp, top = 12.dp, end = 16.dp))
+                Hint(
+                    text = stringResource(Res.string.stored_data),
+                    modifier = Modifier.padding(start = SidePadding, top = 12.dp, end = SidePadding),
+                )
             }
             PullToRefreshBox(
                 isRefreshing = state.loadState == LoadState.Loading,
@@ -174,7 +179,7 @@ private fun ListView(
                 onSelectDay = showDay,
             )
         }
-        EventsColumn(PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp), listState) {
+        EventsColumn(PagePaddingWithoutTop, listState) {
             loadFailedCard(state, viewModel)
             eventsByDay.forEach { (day, events) ->
                 stickyHeader(key = day.toString()) {
@@ -215,11 +220,12 @@ private fun MonthView(
         ),
         flingBehavior = PagerDefaults.flingBehavior(dayPager),
     )
+    val sidePadding = SidePadding
     // The days reach the edges of the screen while they move, so the padding is part of each item.
     EventsColumn(PaddingValues(vertical = 16.dp), listState, swipe) {
-        loadFailedCard(state, viewModel, Modifier.padding(horizontal = 16.dp))
+        loadFailedCard(state, viewModel, Modifier.padding(horizontal = sidePadding))
         item(key = "month") {
-            Box(Modifier.padding(horizontal = 16.dp).nestedScroll(KeepsHorizontalScroll)) {
+            Box(Modifier.padding(horizontal = sidePadding).nestedScroll(KeepsHorizontalScroll)) {
                 MonthGrid(
                     selectedDay = selectedDay,
                     today = now.date,
@@ -232,8 +238,9 @@ private fun MonthView(
         item(key = "days") {
             HorizontalPager(
                 state = dayPager,
-                contentPadding = PaddingValues(horizontal = 16.dp),
-                pageSpacing = 16.dp,
+                contentPadding = PaddingValues(horizontal = sidePadding),
+                // Keeps the days before and after this one out of sight.
+                pageSpacing = sidePadding,
                 verticalAlignment = Alignment.Top,
                 userScrollEnabled = false,
             ) { page ->
