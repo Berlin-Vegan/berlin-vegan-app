@@ -17,6 +17,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Badge
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,6 +36,8 @@ import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.PlaceholderCard
+import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.WebImage
 import org.berlinvegan.app.resources.Res
@@ -42,6 +45,7 @@ import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.holiday_hint
 import org.berlinvegan.app.resources.nearby
 import org.berlinvegan.app.resources.place_count
+import org.berlinvegan.app.resources.place_new
 import org.berlinvegan.app.resources.show_details
 import org.berlinvegan.app.resources.sort_by_distance
 import org.berlinvegan.app.resources.sorted_by_distance
@@ -193,6 +197,17 @@ internal fun PlaceListItem(
     }
 }
 
+/** An entry without a photo. */
+@Composable
+internal fun PlacePlaceholder() = PlaceholderCard {
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        PlaceholderLine(MaterialTheme.typography.titleMedium, width = 0.5f)
+        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.6f)
+        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.7f)
+        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.4f)
+    }
+}
+
 @Composable
 private fun PlaceSummary(
     place: Place,
@@ -203,7 +218,17 @@ private fun PlaceSummary(
 ) {
     Row(Modifier.padding(start = 16.dp, top = 8.dp, end = 4.dp, bottom = 12.dp)) {
         Column(Modifier.weight(1f).padding(top = 4.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(place.name, style = MaterialTheme.typography.titleMedium)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(place.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.titleMedium)
+                if (place.isNew(now.date)) {
+                    Badge(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ) {
+                        Text(stringResource(Res.string.place_new), Modifier.padding(horizontal = 4.dp))
+                    }
+                }
+            }
             Text(
                 text = place.summary(),
                 style = MaterialTheme.typography.bodyMedium,

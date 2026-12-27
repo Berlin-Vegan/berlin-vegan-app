@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 
-/** Color roles from the Stitch design, see docs/design. */
+/** Color roles from the Stitch design, see docs/concept.md. */
 private val LightColors = lightColorScheme(
     primary = Color(0xFF426600),
     onPrimary = Color.White,

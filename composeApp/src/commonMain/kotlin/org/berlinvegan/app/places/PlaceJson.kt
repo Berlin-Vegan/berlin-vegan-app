@@ -1,5 +1,6 @@
 package org.berlinvegan.app.places
 
+import kotlinx.datetime.LocalDate
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.decodeFromJsonElement
@@ -37,6 +38,8 @@ private class PlaceJson(
     val email: String? = null,
     val website: String? = null,
     val reviewURL: String? = null,
+    val created: String? = null,
+    val seatsIndoor: Int = 0,
     val seatsOutdoor: Int = 0,
     val breakfast: Int = UNKNOWN,
     val brunch: Int = UNKNOWN,
@@ -54,7 +57,8 @@ private class PlaceJson(
 @Serializable
 private class PictureJson(val url: String, val width: Int, val height: Int)
 
-/** Values of the feature fields. The third value is 0 for "no". */
+/** Values of the feature fields. */
+private const val NO = 0
 private const val YES = 1
 private const val UNKNOWN = -1
 
@@ -119,6 +123,10 @@ private fun PlaceJson.toPlace(kind: PlaceKind) = Place(
     email = email.orNull(),
     website = website.orNull(),
     reviewUrl = reviewURL.orNull()?.let { "$REVIEW_URL/$it/" },
+    seatsIndoor = seatsIndoor.takeIf { it > 0 },
+    seatsOutdoor = seatsOutdoor.takeIf { it > 0 },
+    isInaccessibleByWheelchair = handicappedAccessible == NO,
+    added = created?.let { LocalDate.Formats.ISO.parseOrNull(it) },
 )
 
 private fun PlaceJson.features(): Set<PlaceFeature> = buildSet {

@@ -45,6 +45,7 @@ import org.berlinvegan.app.resources.directions
 import org.berlinvegan.app.resources.features
 import org.berlinvegan.app.resources.language
 import org.berlinvegan.app.resources.mail
+import org.berlinvegan.app.resources.no_wheelchair
 import org.berlinvegan.app.resources.open_all_day
 import org.berlinvegan.app.resources.open_time
 import org.berlinvegan.app.resources.opening_hours
@@ -52,6 +53,9 @@ import org.berlinvegan.app.resources.opening_hours_unknown
 import org.berlinvegan.app.resources.places_load_failed
 import org.berlinvegan.app.resources.public_transport
 import org.berlinvegan.app.resources.rate_review
+import org.berlinvegan.app.resources.seats
+import org.berlinvegan.app.resources.seats_indoor
+import org.berlinvegan.app.resources.seats_outdoor
 import org.berlinvegan.app.resources.weekdays
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,8 +115,15 @@ private fun PlaceDetails(place: Place, now: LocalDateTime, contentPadding: Paddi
                 if (now.date.isPublicHolidayInBerlin()) HolidayHint()
                 OpeningTimes(place.openingHours)
             }
-            if (place.features.isNotEmpty()) {
-                Section(stringResource(Res.string.features)) { Features(place.features) }
+            val notes = listOfNotNull(
+                place.seats(),
+                if (place.isInaccessibleByWheelchair) stringResource(Res.string.no_wheelchair) else null,
+            )
+            if (place.features.isNotEmpty() || notes.isNotEmpty()) {
+                Section(stringResource(Res.string.features)) {
+                    if (place.features.isNotEmpty()) Features(place.features)
+                    notes.forEach { Text(it) }
+                }
             }
         }
     }
@@ -188,6 +199,15 @@ private fun Features(features: Set<PlaceFeature>) {
             }
         }
     }
+}
+
+@Composable
+private fun Place.seats(): String? {
+    val parts = listOfNotNull(
+        seatsIndoor?.let { stringResource(Res.string.seats_indoor, it) },
+        seatsOutdoor?.let { stringResource(Res.string.seats_outdoor, it) },
+    )
+    return if (parts.isEmpty()) null else stringResource(Res.string.seats, parts.joinToString())
 }
 
 /** The description in the system language, or in the other one if it is missing. */

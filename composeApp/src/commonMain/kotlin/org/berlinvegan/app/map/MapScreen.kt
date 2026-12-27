@@ -32,10 +32,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -49,7 +47,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadFailedCard
@@ -62,6 +59,8 @@ import org.berlinvegan.app.places.SelectedPlacePanel
 import org.berlinvegan.app.places.SheetHandle
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.places_load_failed
+import org.berlinvegan.app.search.RecentSearchesViewModel
+import org.berlinvegan.app.search.SearchKind
 import org.maplibre.compose.location.HeadingRequest
 import org.maplibre.compose.location.rememberDefaultHeadingProvider
 import org.maplibre.compose.location.rememberLocationState
@@ -76,21 +75,26 @@ internal val mapInsets: WindowInsets
 
 /**
  * The map with the search on top. The list of the same places is a sheet that can be pulled over the map.
- * [isCovered] is true while another screen lies on top. [isSearchRequested] opens the list and the keyboard.
+ * [isCovered] is true while another screen lies on top.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
     viewModel: PlacesViewModel,
+    recentSearchesViewModel: RecentSearchesViewModel,
     now: LocalDateTime,
     isCovered: Boolean,
-    isSearchRequested: Boolean,
-    onSearchStarted: () -> Unit,
     onOpenPlace: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val visiblePlaces = remember(state, viewModel.query, now) { state.visiblePlaces(viewModel.query, now) }
+    val recentSearches by recentSearchesViewModel.searches.collectAsStateWithLifecycle()
+    val rememberSearch = { recentSearchesViewModel.add(SearchKind.Map, viewModel.query) }
+    val openPlace: (String) -> Unit = {
+        rememberSearch()
+        onOpenPlace(it)
+    }
     val locationState = rememberLocationState(
         headingProvider = rememberDefaultHeadingProvider(),
         headingRequest = HeadingRequest { minimumInterval = HeadingInterval },
@@ -130,17 +134,6 @@ fun MapScreen(
     LaunchedEffect(isListOpen) {
         if (isListOpen) viewModel.onPlaceSelected(null)
     }
-    val searchFocus = remember { FocusRequester() }
-    LaunchedEffect(isSearchRequested) {
-        if (isSearchRequested) {
-            // A map that was just opened does not know the size of the list yet.
-            snapshotFlow { sheetState.hasExpandedState }.first { it }
-            searchFocus.requestFocus()
-            onSearchStarted()
-            // Outlives this effect, which ends with the request.
-            scope.launch { sheetState.expand() }
-        }
-    }
     // The map stays below the other screens. Without this, the keyboard would stay on top of them.
     LaunchedEffect(isCovered) { if (isCovered) focusManager.clearFocus() }
     NavigationBackHandler(
@@ -160,7 +153,7 @@ fun MapScreen(
                 focusManager.clearFocus()
                 viewModel.onPlaceSelected(it)
             },
-            onOpenPlace = onOpenPlace,
+            onOpenPlace = openPlace,
             locationState = locationState,
             centerOnUser = isLocating,
             onCenteredOnUser = { isLocating = false },
@@ -193,8 +186,13 @@ fun MapScreen(
                     viewModel = viewModel,
                     state = state,
                     resultCount = visiblePlaces.size,
-                    onSearch = { scope.launch { sheetState.expand() } },
-                    searchFocus = searchFocus,
+                    today = now.date,
+                    recentSearches = recentSearches[SearchKind.Map].orEmpty(),
+                    onClearRecentSearches = { recentSearchesViewModel.clear(SearchKind.Map) },
+                    onSearch = {
+                        rememberSearch()
+                        scope.launch { sheetState.expand() }
+                    },
                 )
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.loadState == LoadState.Failed && state.places.isEmpty()) {
@@ -246,7 +244,7 @@ fun MapScreen(
                             position = position,
                             now = now,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            onOpenPlace = onOpenPlace,
+                            onOpenPlace = openPlace,
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
                             modifier = Modifier
                                 .onGloballyPositioned { listTop = it.positionInWindow().y }
@@ -262,7 +260,7 @@ fun MapScreen(
                             now = now,
                             isFavorite = selectedPlace.id in state.favorites,
                             onToggleFavorite = { viewModel.onFavoriteToggled(selectedPlace.id) },
-                            onOpen = { onOpenPlace(selectedPlace.id) },
+                            onOpen = { openPlace(selectedPlace.id) },
                             onClose = { viewModel.onPlaceSelected(null) },
                             modifier = Modifier
                                 .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },

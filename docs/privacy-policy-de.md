@@ -1,0 +1,224 @@
+<!--
+Draft from 2026-12-27, in German because it is meant for the website. It is not legal advice.
+Before it is published:
+- Replace every text in [square brackets].
+- Let somebody with legal knowledge check it.
+- Compare it with the app again. Each new server, permission or stored file changes this text.
+The facts come from the source code, the sources are at the end of this file.
+-->
+
+# Datenschutzerklärung für die Berlin-Vegan-App
+
+Stand: [Datum der Veröffentlichung]
+
+Diese Erklärung gilt für die Android-App „Berlin-Vegan“. Für die Website
+[berlin-vegan.de](https://www.berlin-vegan.de) gilt eine eigene Datenschutzerklärung.
+
+## Kurz gesagt
+
+- Du brauchst kein Konto, und wir fragen dich nicht nach deinem Namen.
+- Die App enthält keine Werbung, kein Tracking und keine Analyse-Dienste.
+- Dein Standort, deine Favoriten und deine Suchen werden nicht an uns gesendet.
+- Die App lädt Inhalte aus dem Internet. Dabei erfahren die Server technisch bedingt deine
+  IP-Adresse.
+
+## Wer ist verantwortlich?
+
+[Name und Anschrift wie im Impressum]
+E-Mail: [kontakt@berlin-vegan.de](mailto:kontakt@berlin-vegan.de)
+
+An diese Adresse kannst du dich mit allen Fragen zum Datenschutz wenden.
+
+## Was bleibt auf deinem Gerät?
+
+Die folgenden Daten speichert oder nutzt die App nur auf deinem Gerät. Wir bekommen sie nicht.
+
+### Standort
+
+Die App fragt nach deinem Standort, damit sie dich auf der Karte zeigen und Lokale nach
+Entfernung sortieren kann. Du kannst das ablehnen oder nur den ungefähren Standort freigeben. Alle
+anderen Funktionen gehen auch ohne Standort. Die App nutzt ihn nur, solange du sie verwendest, und
+legt keinen Verlauf an. Für den Blickwinkel auf der Karte liest sie außerdem den Kompass.
+
+Deine Freigabe kannst du jederzeit in den Android-Einstellungen unter „Apps“, „Berlin-Vegan“,
+„Berechtigungen“ zurücknehmen. Wie Android selbst den Standort bestimmt, regeln die
+Einstellungen deines Geräts.
+
+### Favoriten
+
+Deine Favoriten liegen als Liste auf dem Gerät. Hattest du schon eine ältere Version der App,
+übernimmt die neue deren Favoriten.
+
+Wenn du in Android die Sicherung eingeschaltet hast, kann Android die Favoriten in deinem
+Google-Konto sichern. Darauf haben wir keinen Zugriff. Du kannst die Sicherung in den
+Android-Einstellungen ausschalten.
+
+### Letzte Suchen
+
+Die App merkt sich für jede Suche die letzten vier Suchbegriffe. Mit „Löschen“ entfernst du sie.
+Sie werden nicht gesichert.
+
+### Zwischengespeicherte Inhalte
+
+Lokale, Events, Artikel, Fotos und Kartenausschnitte speichert die App zwischen, damit sie
+schneller startet und zum Teil ohne Verbindung funktioniert.
+
+### Alles löschen
+
+Du löschst alle Daten der App in den Android-Einstellungen über „Speicherinhalt löschen“ oder
+indem du die App deinstallierst. Eine Sicherung in deinem Google-Konto verwaltest du dort.
+
+## Welche Daten gehen ins Internet?
+
+Damit ein Server antworten kann, braucht er deine IP-Adresse. Dazu kommen der Zeitpunkt, die
+abgerufene Adresse und technische Angaben wie die Kennung der verwendeten Software. Die App
+sendet keine Gerätekennung und keine Werbe-ID, und sie speichert keine Cookies.
+
+### Unsere Server
+
+**Wofür:** Lokale, Fotos, Artikel, Datenschutzerklärung und Impressum kommen von
+`www.berlin-vegan.de` und `data.berlin-vegan.de`.
+
+**Welche Daten:** Der Server kann die oben genannten Zugriffsdaten protokollieren. Wir nutzen sie,
+um den Betrieb zu sichern und Störungen oder Angriffe zu erkennen.
+
+**Wie lange:** [Speicherdauer der Server-Protokolle eintragen, für beide Server prüfen]
+
+**Wer hilft uns dabei:** Die Server stehen bei der netcup GmbH in Deutschland. [Hoster und Vertrag
+zur Auftragsverarbeitung prüfen]
+
+### Google Kalender
+
+**Wofür:** Die Events stehen in öffentlichen Kalendern bei Google. Die App lädt sie höchstens
+einmal am Tag automatisch, oder wenn du die Liste selbst aktualisierst.
+
+**Welche Daten:** Google erhält die oben genannten Zugriffsdaten, auch wenn du kein Google-Konto
+hast. Die App meldet dich nicht bei Google an und sendet nicht, welche Events du ansiehst.
+
+**Anbieter:** Google Ireland Limited, Gordon House, Barrow Street, Dublin 4, Irland. Google kann
+Daten auch in den USA verarbeiten. Google LLC ist nach dem Datenschutzrahmen zwischen der EU und
+den USA (EU-US Data Privacy Framework) zertifiziert. Mehr dazu in der
+[Datenschutzerklärung von Google](https://policies.google.com/privacy?hl=de).
+
+### Karte von OpenFreeMap
+
+**Wofür:** Die Karte besteht aus vielen kleinen Kacheln. Die App lädt sie, sobald du die Karte
+öffnest oder verschiebst.
+
+**Welche Daten:** OpenFreeMap erhält die oben genannten Zugriffsdaten. Die abgerufenen Kacheln
+verraten, welchen Ausschnitt der Karte du ansiehst. Deinen Standort sendet die App nicht. Zeigt die
+Karte aber deine Umgebung, passt der Ausschnitt ungefähr dazu.
+
+**Wie lange:** Nach eigenen Angaben speichert OpenFreeMap in den normalen Protokollen weder
+IP-Adressen noch die abgerufenen Adressen. Fehlerprotokolle können beides enthalten. Beide
+Protokolle werden nach 7 Tagen gelöscht, Protokolle zu Angriffen nach höchstens 30 Tagen.
+
+**Anbieter:** Hyperknot Software Kft., Petofi Sandor utca 48., 2724 Ujlengyel, Ungarn. Die Server
+stehen in Deutschland und Finnland, die Auslieferung läuft über Cloudflare. Cloudflare hat seinen
+Sitz in den USA. Mehr dazu in der
+[Datenschutzerklärung von OpenFreeMap](https://openfreemap.org/privacy/).
+
+## Links und andere Apps
+
+Manche Knöpfe öffnen eine andere App oder eine Website, zum Beispiel für die Route, einen Anruf,
+eine E-Mail, den Kalender, ein Video bei YouTube oder eine Spende. Erst wenn du darauf tippst,
+gibt die App die nötigen Angaben weiter, etwa die Adresse des Lokals. Danach gelten die
+Datenschutzregeln des jeweiligen Anbieters.
+
+Trägst du ein Event in deinen Kalender ein, füllt die App den Eintrag nur aus. Du speicherst ihn
+selbst. Die App kann deinen Kalender nicht lesen.
+
+## Wenn du uns schreibst
+
+Schickst du uns eine E-Mail, verarbeiten wir deine Adresse und den Inhalt, um dir zu antworten.
+Unsere Adressen mit `@berlin-vegan.de` sind Verteiler und keine eigenen Postfächer. Sie sind bei der
+Variomedia AG in Potsdam eingerichtet, die jede Nachricht an einzelne Mitglieder des Berlin-Vegan-Teams
+weiterleitet. Die Nachricht landet also in deren Postfächern und damit auch bei deren E-Mail-Anbietern.
+
+Ein Teil dieser Postfächer liegt bei Anbietern in Deutschland, zum Beispiel bei Variomedia, WEB.DE,
+Posteo und mailbox.org. Andere Mitglieder nutzen diese Anbieter, die Daten auch außerhalb der EU
+verarbeiten können, vor allem in den USA:
+
+- Gmail von Google Ireland Limited in Dublin
+  ([Datenschutzerklärung](https://policies.google.com/privacy?hl=de))
+- Outlook.com von Microsoft Ireland Operations Limited in Dublin
+  ([Datenschutzerklärung](https://www.microsoft.com/de-de/privacy/privacystatement))
+- AOL Mail von AOL Media LLC in New York
+  ([Datenschutzerklärung](https://legal.aol.com/privacy/index.html?locale=de-de))
+
+[Vertrag zur Auftragsverarbeitung mit Variomedia prüfen. Rechtlich klären, ob die Weiterleitung an
+Postfächer in den USA so zulässig ist, vor allem bei AOL]
+
+Wir löschen die Nachricht, wenn wir sie nicht mehr brauchen und keine gesetzliche Pflicht
+dagegen spricht.
+
+## Google Play
+
+Lädst du die App bei Google Play, verarbeitet Google dabei Daten in eigener Verantwortung. Wir
+sehen in Google Play zusammengefasste Zahlen, etwa zu Installationen. Hast du in Android
+zugestimmt, Nutzungs- und Diagnosedaten zu teilen, kann Google uns auch Berichte über Abstürze
+anzeigen. Die App selbst sendet keine Absturzberichte.
+
+## Rechtsgrundlagen
+
+- **Inhalte laden und Server schützen:** Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes
+  Interesse ist, dir die Inhalte der App zuverlässig und sicher anzuzeigen.
+- **Standort:** deine Einwilligung nach Art. 6 Abs. 1 Buchst. a DSGVO, soweit dabei
+  personenbezogene Daten von uns verarbeitet werden. Du kannst sie jederzeit für die Zukunft
+  widerrufen.
+- **E-Mails:** Art. 6 Abs. 1 Buchst. f DSGVO. Unser berechtigtes Interesse ist, deine Anfrage zu
+  beantworten.
+- **Speichern auf dem Gerät:** § 25 Abs. 2 Nr. 2 TDDDG. Favoriten, letzte Suchen und
+  zwischengespeicherte Inhalte sind nötig für die Funktionen, die du nutzt.
+
+Du bist nicht verpflichtet, uns Daten zu geben. Ohne IP-Adresse kann die App aber keine Inhalte
+laden. Es gibt keine automatisierten Entscheidungen und kein Profiling.
+
+## Deine Rechte
+
+Du hast nach der DSGVO das Recht
+
+- auf Auskunft über deine Daten (Art. 15),
+- auf Berichtigung (Art. 16),
+- auf Löschung (Art. 17),
+- auf Einschränkung der Verarbeitung (Art. 18),
+- auf Übertragbarkeit deiner Daten (Art. 20).
+
+**Widerspruch (Art. 21):** Verarbeiten wir Daten aufgrund eines berechtigten Interesses, kannst du
+dem aus Gründen widersprechen, die sich aus deiner besonderen Situation ergeben.
+
+Eine E-Mail an [kontakt@berlin-vegan.de](mailto:kontakt@berlin-vegan.de) genügt. Daten, die nur auf
+deinem Gerät liegen, können wir weder sehen noch löschen. Das kannst du selbst tun, siehe oben.
+
+Du kannst dich auch bei einer Aufsichtsbehörde beschweren. Für Berlin ist das die
+
+Berliner Beauftragte für Datenschutz und Informationsfreiheit
+Alt-Moabit 59–61, 10555 Berlin
+Telefon: 030 13889-0
+E-Mail: [mailbox@datenschutz-berlin.de](mailto:mailbox@datenschutz-berlin.de)
+
+## Sicherheit
+
+Die App lädt alle Inhalte über verschlüsselte Verbindungen (HTTPS).
+
+## Änderungen
+
+Ändert sich die App, passen wir diese Erklärung an. Die aktuelle Fassung findest du in der App unter
+„Mehr“, „Über die App“, „Datenschutzerklärung“ und auf unserer Website.
+
+<!--
+Sources, read on 2026-12-27:
+- Google Play, User Data policy: https://support.google.com/googleplay/android-developer/answer/10144311
+- GDPR, Article 13: https://gdpr-info.eu/art-13-gdpr/
+- OpenFreeMap, privacy policy of 2026-12-17: https://openfreemap.org/privacy/
+- Google, controller in the EEA: https://policies.google.com/privacy?hl=de&gl=DE
+- Google, Data Privacy Framework: https://policies.google.com/privacy/frameworks
+- Berlin data protection authority: https://www.datenschutz-berlin.de/ueber-uns/kontakt/
+- Hosting: the public whois entry of both servers names netcup GmbH
+- Email: the MX record of berlin-vegan.de names mail.variomedia.de. Name and place of the company:
+  https://www.variomedia.de/impressum/. The team says that the addresses only forward
+  messages, and to which kinds of mailboxes.
+- AOL, controller in the USA: https://legal.aol.com/privacy/index.html?locale=de-de
+- Microsoft, company for Europe: https://www.microsoft.com/en-gb/privacy/faq. Its privacy policy could not
+  be read by a script, so check the company name there.
+-->

@@ -2,9 +2,10 @@ package org.berlinvegan.app.events
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.draggable
-import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -15,50 +16,68 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
+import androidx.compose.foundation.pager.PagerState
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlin.math.abs
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.PlaceholderCard
+import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.dateWithWeekday
+import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.events_load_failed
 import org.berlinvegan.app.resources.no_events
 import org.berlinvegan.app.resources.no_events_on_day
 import org.berlinvegan.app.resources.notes
+import org.berlinvegan.app.resources.search
+import org.berlinvegan.app.resources.search_events
 import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.tab_events
 import org.berlinvegan.app.resources.today
@@ -74,6 +93,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun EventsScreen(
     viewModel: EventsViewModel,
     now: LocalDateTime,
+    onSearch: () -> Unit,
     onOpenEvent: (String) -> Unit,
     onOpenSection: (Section) -> Unit,
 ) {
@@ -81,10 +101,9 @@ internal fun EventsScreen(
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.load() }
     // Each view starts at the top.
     val listState = rememberSaveable(state.showsMonth, saver = LazyListState.Saver) { LazyListState() }
-    val scope = rememberCoroutineScope()
     val showToday: () -> Unit = {
         viewModel.onDaySelected(now.date)
-        scope.launch { listState.animateScrollToItem(0) }
+        listState.jumpToTop()
     }
 
     Scaffold(
@@ -92,6 +111,9 @@ internal fun EventsScreen(
             TopAppBar(
                 title = { Text(stringResource(Res.string.tab_events)) },
                 actions = {
+                    IconButton(onClick = onSearch) {
+                        Icon(painterResource(Res.drawable.search), stringResource(Res.string.search_events))
+                    }
                     SegmentedSwitch(
                         options = listOf(false, true),
                         selected = state.showsMonth,
@@ -140,10 +162,8 @@ private fun ListView(
     val currentDay by remember(headings) {
         derivedStateOf { headings.entries.lastOrNull { it.value <= listState.firstVisibleItemIndex }?.key }
     }
-    val scope = rememberCoroutineScope()
-    val showDay: (LocalDate) -> Unit = { day ->
-        scope.launch { listState.animateScrollToItem(headings.getValue(day)) }
-    }
+    // Without an animation, which would stutter on the way to a day far away.
+    val showDay: (LocalDate) -> Unit = { day -> listState.requestScrollToItem(headings.getValue(day)) }
     Column {
         currentDay?.let { day ->
             DayStrip(
@@ -183,28 +203,84 @@ private fun MonthView(
     }
     val selectedDay = maxOf(state.selectedDay ?: now.date, now.date)
     val lastDay = eventCounts.keys.maxOrNull() ?: now.date
-    val swipe = Modifier.onHorizontalSwipe { step ->
-        val day = selectedDay.plus(DatePeriod(days = step))
-        if (day in now.date..lastDay) viewModel.onDaySelected(day)
-    }
-    EventsColumn(PaddingValues(16.dp), listState, swipe) {
-        loadFailedCard(state, viewModel)
+    val dayPager = rememberDayPager(selectedDay, now.date, lastDay, viewModel::onDaySelected)
+    // The whole page takes the swipe, because the events of a day often fill only a part of it.
+    val swipe = Modifier.scrollable(
+        state = dayPager,
+        orientation = Orientation.Horizontal,
+        reverseDirection = ScrollableDefaults.reverseDirection(
+            LocalLayoutDirection.current,
+            Orientation.Horizontal,
+            reverseScrolling = false,
+        ),
+        flingBehavior = PagerDefaults.flingBehavior(dayPager),
+    )
+    // The days reach the edges of the screen while they move, so the padding is part of each item.
+    EventsColumn(PaddingValues(vertical = 16.dp), listState, swipe) {
+        loadFailedCard(state, viewModel, Modifier.padding(horizontal = 16.dp))
         item(key = "month") {
-            MonthGrid(
-                selectedDay = selectedDay,
-                today = now.date,
-                lastDay = lastDay,
-                eventCounts = eventCounts,
-                onSelectDay = viewModel::onDaySelected,
-            )
+            Box(Modifier.padding(horizontal = 16.dp).nestedScroll(KeepsHorizontalScroll)) {
+                MonthGrid(
+                    selectedDay = selectedDay,
+                    today = now.date,
+                    lastDay = lastDay,
+                    eventCounts = eventCounts,
+                    onSelectDay = viewModel::onDaySelected,
+                )
+            }
         }
-        item(key = "day") { DayHeading(selectedDay, now.date) }
-        val events = upcoming.filter { it.isOn(selectedDay) }
-        items(events, key = { it.id }) { EventCard(it, now.date, onOpenEvent) }
-        if (events.isEmpty() && (state.loadState == LoadState.Ready || state.events.isNotEmpty())) {
-            item { Text(stringResource(Res.string.no_events_on_day)) }
+        item(key = "days") {
+            HorizontalPager(
+                state = dayPager,
+                contentPadding = PaddingValues(horizontal = 16.dp),
+                pageSpacing = 16.dp,
+                verticalAlignment = Alignment.Top,
+                userScrollEnabled = false,
+            ) { page ->
+                val day = now.date.plus(DatePeriod(days = page))
+                val events = remember(upcoming, day) { upcoming.filter { it.isOn(day) } }
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    DayHeading(day, now.date)
+                    events.forEach { EventCard(it, now.date, onOpenEvent) }
+                    if (events.isEmpty() && (state.loadState == LoadState.Ready || state.events.isNotEmpty())) {
+                        Text(stringResource(Res.string.no_events_on_day))
+                    }
+                }
+            }
         }
     }
+}
+
+/** One page for each day from [today] to the end of the last month. A page that has come to rest is selected. */
+@Composable
+private fun rememberDayPager(
+    selectedDay: LocalDate,
+    today: LocalDate,
+    lastDay: LocalDate,
+    onSelectDay: (LocalDate) -> Unit,
+): PagerState {
+    val selectedPage = today.daysUntil(selectedDay)
+    // The saved page counts from today, so on the next day it would be another one.
+    val pager = key(today) {
+        rememberPagerState(selectedPage) { today.daysUntil(lastDay.firstOfMonth.plus(DatePeriod(months = 1))) }
+    }
+    val showDay by rememberUpdatedState { page: Int ->
+        if (page != selectedPage) onSelectDay(today.plus(DatePeriod(days = page)))
+    }
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.currentPage.takeIf { pager.isAtRest } }.filterNotNull().collect { showDay(it) }
+    }
+    // A tap in the month shows its day at once. Only a swipe moves the days.
+    LaunchedEffect(selectedPage) { if (pager.currentPage != selectedPage) pager.scrollToPage(selectedPage) }
+    return pager
+}
+
+/** Without it, a swipe beyond the first or last month would go on to the days. */
+private val KeepsHorizontalScroll = object : NestedScrollConnection {
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
+        available.copy(y = 0f)
+
+    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available.copy(y = 0f)
 }
 
 @Composable
@@ -223,25 +299,14 @@ private fun EventsColumn(
     )
 }
 
-private val MinSwipe = 48.dp
-
-/** Calls [onSwipe] with 1 for a swipe to the left, which means forward, and with -1 for one to the right. */
-@Composable
-private fun Modifier.onHorizontalSwipe(onSwipe: (step: Int) -> Unit): Modifier {
-    val minSwipe = with(LocalDensity.current) { MinSwipe.toPx() }
-    var distance by remember { mutableFloatStateOf(0f) }
-    return draggable(
-        state = rememberDraggableState { distance += it },
-        orientation = Orientation.Horizontal,
-        onDragStarted = { distance = 0f },
-        onDragStopped = { if (abs(distance) >= minSwipe) onSwipe(if (distance < 0) 1 else -1) },
-    )
-}
-
-private fun LazyListScope.loadFailedCard(state: EventsUiState, viewModel: EventsViewModel) {
+private fun LazyListScope.loadFailedCard(
+    state: EventsUiState,
+    viewModel: EventsViewModel,
+    modifier: Modifier = Modifier,
+) {
     if (state.loadState == LoadState.Failed && state.events.isEmpty()) {
         item(key = "problem") {
-            LoadFailedCard(Res.string.events_load_failed, viewModel::load, Modifier.padding(top = 16.dp))
+            LoadFailedCard(Res.string.events_load_failed, viewModel::load, modifier.padding(top = 16.dp))
         }
     }
 }
@@ -254,6 +319,15 @@ private fun DayHeading(day: LocalDate, today: LocalDate, modifier: Modifier = Mo
         modifier = modifier.fillMaxWidth().padding(top = 16.dp, bottom = 4.dp).semantics { heading() },
         style = MaterialTheme.typography.titleMedium,
     )
+}
+
+@Composable
+internal fun EventPlaceholder() = PlaceholderCard {
+    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        PlaceholderLine(MaterialTheme.typography.titleMedium, width = 0.7f)
+        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.4f)
+        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.8f)
+    }
 }
 
 /** Shows only the time, or also the [day] if no heading above the card names it. */

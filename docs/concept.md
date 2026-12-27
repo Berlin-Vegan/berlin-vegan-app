@@ -7,7 +7,7 @@ that day.
 
 Replace the current Berlin-Vegan app, which is built with Qt and Felgo, with a
 new native Android app. It uses the existing data from berlin-vegan.de and the
-look of the [Stitch design](design/README.md).
+look of the Google Stitch design.
 
 ## Decisions
 
@@ -53,14 +53,17 @@ The magazine comes first, because the home screen shows its latest articles.
   Articles open in the app, with a button to share the link to the website. The review button
   of a restaurant opens the review in the app too.
 - Home screen, which becomes the start screen. From top to bottom:
-  1. Search, which opens the list of places
-  2. Three to five places nearby that are open now. Without the location this part is
+  1. Search for places, events and articles on a page of its own
+  2. The green card for the map, as in the design, with the number of all places and of
+     those added in the last six months
+  3. Three to five places nearby that are open now. Without the location this part is
      missing. The design does not have it.
-  3. The next three events
-  4. The latest articles, one large and three small
-  5. Links to the city map, the list for Google Maps and the form for a new place
+  4. The next three events
+  5. The latest articles, one large and three small
   6. A small card about donations. Its button opens the donation page of the website in
      the browser.
+- More: links for taking part, the city map and the list for Google Maps, and the page about
+  the app with the version, feedback, privacy policy, imprint and licenses
 
 ### Later: web version
 
@@ -105,8 +108,13 @@ The JSON fields are specified in
 - Opening hours can be missing completely. The app then shows `openComment` if it is
   set and never claims that the place is closed. If only some days are missing, the
   place is closed on these days.
-- The detail page lists only features with the value 1 (yes). 0 (no) and -1
-  (unknown) are not shown.
+- The detail page lists features with the value 1 (yes). 0 (no) and -1 (unknown) are not
+  shown, except that the app says if a place is not wheelchair accessible, because this
+  matters before a visit.
+- `seatsIndoor` and `seatsOutdoor` are 0 for places without seats and also if nobody has
+  entered a number, so the app shows only numbers above 0.
+- `created` is the day of the entry and only restaurants have it. The app marks a place as new
+  for six months, has a filter for new places and shows their number on the start screen.
 - `district` is "Berlin" for every restaurant and empty for every shop. A
   neighborhood such as Rixdorf has to be added at the source or derived from the
   postal code or coordinates.
@@ -169,7 +177,8 @@ The JSON fields are specified in
 - Bottom bar: Home, Map, Events, Magazine, More, with the Material indicator on
   the active item. Items appear with their milestone.
 - Top bar: name of the current section instead of the logo on every screen
-- Language switch: moves from the top bar to the settings
+- Language switch: left out, because the app follows the language of the phone. Android 13
+  and newer can also set the language for a single app.
 - List and month switch: Material segmented buttons next to the title, which saves a row
 - Map: teardrop pins in the colors of the website map. The user's location is a blue
   dot instead of a green one, as in most map apps and easy to tell from the pins.
@@ -177,10 +186,12 @@ The JSON fields are specified in
   above the list. Star ratings, menus and neighborhoods are missing in the data and
   left out.
 - Fonts: the system font of the phone instead of Plus Jakarta Sans and Inter.
+- Rows with links: a segmented list from Material 3 with small gaps and no arrows, as in the
+  settings of Android. iOS will need another look, see [ios.md](ios.md).
 - App icon: the logo from the icon of the old app, redrawn as a vector on the dark green
   of the new app. Android 13 and newer can color it to match the wallpaper.
-- Home: the tiles for map, calendar and Stammtisch are left out, because the bottom bar and
-  the events already lead there. The filters next to the search are left out too.
+- Home: the tiles for calendar and Stammtisch are left out, because the events already lead
+  there. The tiles for the city map and Google Maps are links in the section "More". The filters next to the search are left out too.
 - Detail page of a place: route, call, website, email and review are round buttons in one
   row, only those that the place has. The page of an event has the same buttons for route,
   website and calendar entry. The design has no detail page.
@@ -229,7 +240,13 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
   then asks the server for changes. It uses `If-Modified-Since`, because the server
   ignores its own `ETag` for compressed files.
 - Favorites are stored as a list of place IDs. After an update the app takes over the
-  favorites of the old app. It finds only those whose ID still exists in the data.
+  favorites of versions 2 and 3, see [history.md](history.md). It finds only those whose ID
+  still exists in the data.
+- Version 3 kept them in `files/QML/OfflineStorage/Databases/a8549d5a3c6d3773f50b581a528f7587.sqlite`,
+  table `BerlinVegan`, column `favorite_id`. Qt uses the MD5 hash of the database name
+  `BerlinVeganDB` as the file name. On 2026-12-27 an update from version 3.6 to this app kept both
+  test favorites on Android 10. Version 3.7.0 from the Play Store was not tested, because
+  there is no file to download. Its source code uses the same database.
 - Places and favorites are two small files, written with kotlinx-io. That library was
   already part of the app through Ktor, a database or DataStore would be a new one.
 - Photos and map sections that were already shown also work without a connection.
@@ -271,7 +288,8 @@ between the map and the events.
 - The list has a row with the days on top. A tap scrolls the list to that day, and the row
   follows the list. The arrows for the month from the design are only in the month view.
 - A swipe to the left or right on the events below the month shows the next day or the one
-  before. The list does not have this, there it would only scroll.
+  before. The days follow the finger, like the months. A tap in the month shows its day at once.
+  The list does not have this, there it would only scroll.
 - A tap on "Events" in the bottom bar goes back to today if the events are already open.
 - An icon marks the events with a description, because the page of the others shows little
   more than the list.
@@ -279,15 +297,16 @@ between the map and the events.
   limits. The colors differ in lightness by the same step, so they also work with a color
   vision deficiency. A frame marks today.
 - There are no links to subscribe to the feeds, because the app shows all events itself.
-- Search and filters for events are not planned yet. The feeds have no categories.
+- The search looks at title, location and description of the upcoming events. Filters are not
+  planned yet, because the feeds have no categories.
 - All-day events are passed on at noon in UTC. Android documents midnight in UTC, but
   Google Calendar then added a day.
 - The entry was tested with Google Calendar on Android 10.
 
 ### State of milestone 3, 2026-12-26
 
-The magazine and the start screen are built. The bar at the bottom has four sections: home,
-map, events and magazine.
+The magazine, the start screen and the section "More" are built. The bar at the bottom has
+five sections: home, map, events, magazine and more.
 
 - Ksoup reads the HTML of the articles. It works on Android, iOS and in the browser. The app
   turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
@@ -299,8 +318,33 @@ map, events and magazine.
 - A tap on a photo of an article or a place shows it on the full screen, where the user can
   zoom in, swipe to the other photos and pull the photo down to close it. The app loads the larger version only then.
 - The link for a new place opens the form itself, not the page about it.
-- The search on the start screen opens the list above the map with the keyboard.
+- The search on the start screen has its own page. It first shows up to five results each for
+  places, events and articles. The search button of the events opens the same page for events
+  only. The search above the map only filters the places there. The search looks at title and
+  author of an article, not at its text, which the app does not have yet.
+- Each search (start screen, events, map) offers its last four searches while the field is empty.
+  The app keeps a search when the user presses the search key or opens a result. The searches
+  stay on the device, are not part of the backup, and the user can clear them.
+- AboutLibraries collects the licenses. `make licenses` writes them to a file in the
+  repository, so a normal build needs no connection for them. Run it after adding or removing
+  a library. `composeApp/licenses` adds the map style, which is not a library. JavaCPP can be used under Apache 2.0 or the GPL, the app uses Apache 2.0.
+  The list shows only the name and the license. A tap shows the author and the text of the
+  license without a connection. If Google and JetBrains publish a library with the same name,
+  the list shows the one from Google, because on Android the other one only leads to it.
+- "Suggest an event" and the feedback open the mail app with the address that the website
+  names for it.
 - The part "Open now near you" shows restaurants within 5 km, but not shops.
+- The app shows the privacy policy and the imprint itself. It loads the text from WordPress each
+  time and does not store it, so nobody reads an old version. Without a connection the page
+  names the address of the website.
+- The splash screen stays until the stored data and the position are ready, at most one second,
+  so all parts appear at once. The app then looks for changes without showing that. If this
+  fails, a short message says that the data may be old.
+- On the very first start, placeholders of about the same size stand in for the parts that are
+  still loading.
+- "About the app" leads to a page about the map data. It names everything that the map consists of:
+  the data (OpenStreetMap, Natural Earth, Wikidata), the format (OpenMapTiles), the style (Positron),
+  the symbols (OSM Bright), the font (Noto Sans), the server (OpenFreeMap) and the software (MapLibre).
 - The map starts when the user opens it for the first time, so the start screen appears
   without waiting for it. The app then keeps it in the background.
 - Going back from the map, the events or the magazine leads to the start screen.
@@ -319,7 +363,8 @@ detail page opens, and going back shows the same map section. They use fixed tes
 data instead of the live data, so a change on the website cannot break them. A second
 test searches a place in the list and keeps it as a favorite. A third one opens an event
 from the list and finds it in the month view. A fourth one jumps to a day in the list. A fifth
-one opens an article and follows a link in it to another one.
+one opens an article and follows a link in it to another one. The others use both searches and
+open the page with the licenses.
 
 The UI tests use UI Automator, which reads and taps the screen from the outside. The test
 environment of Compose does not work with MapLibre Compose 0.20.0, because it runs map
@@ -339,38 +384,33 @@ app still builds and passes the tests.
   new app as an update. The Play Store shows more than 10,000 downloads and the
   last update on 2024-06-09.
 - The version code must be higher than the highest one in the Play Store. The old
-  repository contains 37 (version 3.7.0). The new app starts at 4.0.0.
-- Needed from the current account holder:
-  1. The signing key and its passwords, handed over through a password manager
-  2. Whether Play App Signing is active
-  3. The transfer of the app to the new developer account
-- If the signing key is lost and Play App Signing is not active, the existing app
-  cannot be updated and a new store entry is needed.
-- Development does not depend on the handover. Test builds use a debug key.
-- Signing keys and passwords never go into this repository.
+  repository contains 37 (version 3.7.0). The new app is 4.0.0-beta until it is
+  finished, and the first release is 4.0.0. Every upload to the Play Store needs a higher version code,
+  so a beta there uses one up.
+- Development does not depend on the handover of the account and the key. Test builds use a debug key.
 
-There is no release pipeline yet. It needs these parts:
-
-1. R8 shrinks the release build, which has 74 MB without it. This is a setting in
-   `androidApp/build.gradle.kts`, so a release built on a computer is the same as one from
-   the pipeline.
-2. A GitHub Actions workflow builds the signed app bundle for the Play Store. The key and its
-   passwords are GitHub secrets.
-3. The shrunk app passes the tests before the upload. R8 can remove code that is only found at
-   run time, and the debug build of the CI does not show that.
+[The release plan](release.md) lists what has to be done before the first release and before every later one.
 
 ## Licenses
 
 - Website content belongs to the project owner. Photos from venues or volunteers
   need permission that covers the app.
-- The old apps are licensed under the GPL, the web map under the AGPL. The new
-  app is written from scratch and copies no code from them.
-- OpenStreetMap requires visible attribution on the map.
+- The app is licensed under the GPL, version 3, and the repository will be public. The old apps are
+  licensed under the GPL too, the web map under the AGPL. The new app is written from scratch and
+  copies no code from them. Version 2 of the GPL would not fit, because most libraries use Apache 2.0.
+- The name, the logo and the content are not part of that license. Berlin-Vegan has the rights to the logo.
+  The imprint of the website allows the use of texts, images and videos only with a written permission.
+  It says nothing about the name and the logo.
+- The GPL is hard to combine with the terms of the App Store. An iOS version is possible as long as
+  every author of the code agrees, so contributions from others need that consent.
+- OpenStreetMap requires attribution that is visible at first. Under its
+  [guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) it may collapse after
+  five seconds or when the user moves the map. The app does both, and a button shows it again.
+  OpenMapTiles must be named too. OpenFreeMap is optional, so only the page "Map data" names it.
 
 ## Open questions
 
 1. Is the original signing key available, and is Play App Signing active?
 2. Should the map background work offline? That needs a Berlin map file on our own
    web server that the app can download.
-3. Which license does the new app get, and will the repository be public?
-4. Can districts and event categories be added at the source?
+3. Can districts and event categories be added at the source?

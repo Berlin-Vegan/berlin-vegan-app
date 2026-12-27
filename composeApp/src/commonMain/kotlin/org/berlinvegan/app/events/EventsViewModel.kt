@@ -18,6 +18,8 @@ data class EventsUiState(
     /** The day chosen in the month view. Null means today. */
     val selectedDay: LocalDate? = null,
     val loadState: LoadState = LoadState.Loading,
+    /** False until the stored data from the last download was read, if there is any. */
+    val isRestored: Boolean = false,
 )
 
 class EventsViewModel(
@@ -30,7 +32,7 @@ class EventsViewModel(
 
     private val loader =
         DailyLoader(viewModelScope, now, repository::storedEvents, repository::loadEvents) { events, state ->
-            _uiState.update { it.copy(events = events, loadState = state) }
+            _uiState.update { it.copy(events = events, loadState = state, isRestored = true) }
         }
 
     /** Downloads the calendar at most once a day, or if the user asks for it with [force]. */

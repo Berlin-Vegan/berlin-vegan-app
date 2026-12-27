@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -12,6 +13,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.ignoringErrors
@@ -23,6 +25,8 @@ data class PlacesUiState(
     val filter: PlaceFilter = PlaceFilter(),
     val selectedPlaceId: String? = null,
     val loadState: LoadState = LoadState.Loading,
+    /** False until the stored data from the last download was read, if there is any. */
+    val isRestored: Boolean = false,
 ) {
     private val placesOfKind: List<Place> = places.filter { it.kind == kind }
 
@@ -36,6 +40,9 @@ data class PlacesUiState(
     val features: List<PlaceFeature> = PlaceFeature.entries.filter { feature ->
         placesOfKind.any { feature in it.features }
     }
+
+    /** False for shops, because the source does not say when they were added. */
+    fun hasNewPlaces(today: LocalDate): Boolean = placesOfKind.any { it.isNew(today) }
 
     /** The places of the current [kind] that match the filter and the search. */
     fun visiblePlaces(query: String, now: LocalDateTime): List<Place> =
@@ -58,10 +65,11 @@ class PlacesViewModel(
 
     init {
         viewModelScope.launch {
-            // First the favorites: once places are visible, the user can change them.
-            val favorites = favoritesRepository.load()
+            // Both at once: when places are visible, the user can change the favorites.
+            val favorites = async { favoritesRepository.load() }
             val stored = repository.storedPlaces().orEmpty()
-            _uiState.update { it.copy(favorites = favorites, places = stored) }
+            val restored = favorites.await()
+            _uiState.update { it.copy(favorites = restored, places = stored, isRestored = true) }
             refresh()
         }
     }

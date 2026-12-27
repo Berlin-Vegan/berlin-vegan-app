@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.produceState
@@ -55,7 +56,7 @@ import org.berlinvegan.app.resources.share
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private sealed interface Content {
+internal sealed interface Content {
     data object Loading : Content
     data object Failed : Content
     data class Loaded(val article: ArticleContent) : Content
@@ -105,14 +106,8 @@ private fun LoadedArticle(
     today: LocalDate,
     contentPadding: PaddingValues,
 ) {
-    val linkStyles = linkStyles()
     var attempt by remember { mutableIntStateOf(0) }
-    val content by produceState<Content>(Content.Loading, article, linkStyles, attempt) {
-        value = Content.Loading
-        val html = viewModel.contentOf(article)
-        value = if (html == null) Content.Failed
-        else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, article.mainPhoto, linkStyles) })
-    }
+    val content by contentState(article, attempt, article.mainPhoto) { viewModel.contentOf(article) }
     val loaded = (content as? Content.Loaded)?.article
     val mainPhoto = if (loaded == null) article.mainPhoto else loaded.mainPhoto
     val showPhoto = rememberPhotoViewer(loaded?.photos ?: listOfNotNull(mainPhoto))
@@ -151,6 +146,18 @@ private fun LoadedArticle(
     }
 }
 
+/** The text that [load] returns as HTML. Another [key] or [attempt] loads it again. */
+@Composable
+internal fun contentState(key: Any, attempt: Int, mainPhoto: Photo?, load: suspend () -> String?): State<Content> {
+    val linkStyles = linkStyles()
+    return produceState<Content>(Content.Loading, key, linkStyles, attempt) {
+        value = Content.Loading
+        val html = load()
+        value = if (html == null) Content.Failed
+        else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, mainPhoto, linkStyles) })
+    }
+}
+
 /** The same shape for all, so the title is always at the same position. */
 private val Article.mainPhoto: Photo?
     get() = image?.let { Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl) }
@@ -169,7 +176,7 @@ private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo) -> Un
 }
 
 @Composable
-private fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
+internal fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
     val modifier = Modifier.padding(horizontal = ScreenPadding)
     val typography = MaterialTheme.typography
     when (block) {

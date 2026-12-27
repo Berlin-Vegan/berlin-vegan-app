@@ -1,6 +1,9 @@
 package org.berlinvegan.app
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.view.View
+import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -9,25 +12,43 @@ import org.berlinvegan.app.articles.ArticlesRepository
 import org.berlinvegan.app.events.EventsRepository
 import org.berlinvegan.app.places.FavoritesRepository
 import org.berlinvegan.app.places.PlacesRepository
+import org.berlinvegan.app.places.favoritesOfOldApps
+
+/** Rather an unfinished screen than one that seems to hang. */
+private const val LONGEST_SPLASH_MILLIS = 1000L
 
 class MainActivity : ComponentActivity() {
+
+    private var isReady = false
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        // Android backs up favorites. Places, events and articles can be downloaded again.
-        val favorites = FavoritesRepository(FileStore(filesDir.path), favoritesOfOldApp())
-        val downloads = FileStore(noBackupFilesDir.path)
+        // Android backs up favorites. Places, events and articles can be downloaded again, searches stay private.
+        val favorites = FavoritesRepository(FileStore(filesDir.path), applicationContext::favoritesOfOldApps)
+        val localFiles = FileStore(noBackupFilesDir.path)
         val client = HttpClient()
-        val places = PlacesRepository(downloads, client)
-        val events = EventsRepository(downloads, client)
-        val articles = ArticlesRepository(downloads, client)
+        val places = PlacesRepository(localFiles, client)
+        val events = EventsRepository(localFiles, client)
+        val articles = ArticlesRepository(localFiles, client)
+        val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {
-            App(places, favorites, events, articles)
+            App(places, favorites, events, articles, searchFiles = localFiles, version, onReady = { isReady = true })
         }
+        // After a return to the app, any screen can be the first one.
+        if (savedInstanceState == null) keepSplashScreen()
     }
 
-    /** The app up to version 3 kept the IDs of favorites in its default preferences. */
-    private fun favoritesOfOldApp(): Set<String> =
-        getSharedPreferences("${packageName}_preferences", MODE_PRIVATE)
-            .getStringSet("key_favorites", null).orEmpty().toSet()
+    /** Keeps the splash screen until the stored data is ready, so that the parts do not appear one by one. */
+    private fun keepSplashScreen() {
+        val content = findViewById<View>(android.R.id.content)
+        val end = SystemClock.uptimeMillis() + LONGEST_SPLASH_MILLIS
+        content.viewTreeObserver.addOnPreDrawListener(object : ViewTreeObserver.OnPreDrawListener {
+            override fun onPreDraw(): Boolean {
+                val isOver = isReady || SystemClock.uptimeMillis() >= end
+                if (isOver) content.viewTreeObserver.removeOnPreDrawListener(this)
+                return isOver
+            }
+        })
+    }
 }

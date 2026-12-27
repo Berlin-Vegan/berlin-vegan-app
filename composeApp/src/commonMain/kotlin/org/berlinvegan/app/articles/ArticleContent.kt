@@ -71,6 +71,9 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
 
     val blocks = mutableListOf<ArticleBlock>()
 
+    /** Whether the current text ends with a space or a new line, so that another space would be too much. */
+    private var endsWithSpace = true
+
     /** Goes through the content of a container. Text directly inside becomes a paragraph. */
     fun visit(container: Element) {
         val loose = mutableListOf<Node>()
@@ -182,6 +185,7 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
 
     private fun textOf(nodes: List<Node>): AnnotatedString {
         val text = AnnotatedString.Builder()
+        endsWithSpace = true
         nodes.forEach { text.appendNode(it) }
         val untrimmed = text.toAnnotatedString()
         val start = untrimmed.indexOfFirst { !it.isWhitespace() }
@@ -190,11 +194,18 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
     }
 
     private fun AnnotatedString.Builder.appendNode(node: Node) {
-        if (node is TextNode) append(node.getWholeText().replace(Whitespace, " "))
+        if (node is TextNode) {
+            val text = node.getWholeText().replace(Whitespace, " ").let { if (endsWithSpace) it.trimStart() else it }
+            append(text)
+            if (text.isNotEmpty()) endsWithSpace = text.last() == ' '
+        }
         if (node !is Element || node.tagName() in Ignored) return
         val appendChildren = { node.childNodes().forEach { appendNode(it) } }
         when (node.tagName()) {
-            "br" -> append("\n")
+            "br" -> {
+                append("\n")
+                endsWithSpace = true
+            }
             "b", "strong" -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { appendChildren() }
             "i", "em" -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { appendChildren() }
             "s", "del" -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { appendChildren() }

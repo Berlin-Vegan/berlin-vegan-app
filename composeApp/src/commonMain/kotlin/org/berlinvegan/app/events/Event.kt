@@ -9,6 +9,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.minus
 import kotlinx.datetime.toInstant
 import kotlinx.serialization.Serializable
+import org.berlinvegan.app.containsWords
+import org.berlinvegan.app.simplified
 
 /**
  * One date of an event. A recurring event is a list of these. [start] and [end] are local times in Berlin.
@@ -36,8 +38,20 @@ data class Event(
     val isLong: Boolean get() = end.toInstant(TimeZone.UTC) - start.toInstant(TimeZone.UTC) > 1.days
 
     fun isOn(day: LocalDate): Boolean = day in start.date..lastDay
+
+    /** Everything that the search looks at, see [matchesQuery]. */
+    internal val searchText: String by lazy {
+        listOfNotNull(title, location, description).joinToString("\n").simplified()
+    }
 }
 
 /** Events that have not ended yet by day. An event that has already started is listed under today. */
 fun List<Event>.upcomingByDay(now: LocalDateTime): Map<LocalDate, List<Event>> =
     filter { it.end > now }.groupBy { maxOf(it.start.date, now.date) }
+
+/** The same events one after the other, each with its day. */
+internal fun List<Event>.upcoming(now: LocalDateTime): List<Pair<LocalDate, Event>> =
+    upcomingByDay(now).flatMap { (day, events) -> events.map { day to it } }
+
+/** True if every word of [query] is in the title, location or description. */
+internal fun Event.matchesQuery(query: String): Boolean = searchText.containsWords(query)

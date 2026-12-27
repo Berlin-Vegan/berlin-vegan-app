@@ -65,16 +65,19 @@ internal fun DetailScaffold(
             topBar = {
                 TopAppBar(
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(painterResource(Res.drawable.arrow_back), stringResource(Res.string.back))
-                        }
-                    },
+                    navigationIcon = { BackButton(onBack) },
                     actions = actions,
                 )
             },
             snackbarHost = { SnackbarHost(snackbar) },
         ) { padding -> content(padding, showNoAppFound) }
+    }
+}
+
+@Composable
+internal fun BackButton(onBack: () -> Unit) {
+    IconButton(onClick = onBack) {
+        Icon(painterResource(Res.drawable.arrow_back), stringResource(Res.string.back))
     }
 }
 

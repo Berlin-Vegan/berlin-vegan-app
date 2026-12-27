@@ -101,7 +101,7 @@ class TestActivity : ComponentActivity() {
                         path.endsWith(".ics") -> calendar
                         path.endsWith("/posts") -> articles
                         path.endsWith("/users") -> AUTHORS
-                        "/posts/" in path -> ARTICLE_TEXT
+                        "/posts/" in path || "/pages/" in path -> ARTICLE_TEXT
                         "Gastro" in path -> restaurants
                         else -> SHOPS
                     },
@@ -122,6 +122,8 @@ class TestActivity : ComponentActivity() {
                 favoritesRepository = FavoritesRepository(files),
                 eventsRepository = EventsRepository(files, client),
                 articlesRepository = ArticlesRepository(files, client),
+                searchFiles = files,
+                version = "1.2.3",
             )
         }
     }

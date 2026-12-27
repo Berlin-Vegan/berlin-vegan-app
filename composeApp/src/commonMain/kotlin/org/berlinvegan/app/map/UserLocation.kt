@@ -118,6 +118,6 @@ private val RoughPosition = LocationRequest {
     minimumDistance = SORT_AGAIN_METERS.meters
 }
 
-/** The same without a map. It never asks for the permission. */
+/** For pages without a map. It never asks for the permission. */
 @Composable
-internal fun rememberUserPosition(): Coordinates? = sortPosition(rememberLocationState(request = RoughPosition))
+internal fun rememberRoughLocationState(): LocationState = rememberLocationState(request = RoughPosition)

@@ -30,7 +30,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.NavHost
@@ -53,10 +53,18 @@ import org.berlinvegan.app.events.EventsScreen
 import org.berlinvegan.app.events.EventsViewModel
 import org.berlinvegan.app.home.HomeScreen
 import org.berlinvegan.app.map.MapScreen
+import org.berlinvegan.app.more.AboutScreen
+import org.berlinvegan.app.more.LicensesScreen
+import org.berlinvegan.app.more.MapSourcesScreen
+import org.berlinvegan.app.more.MoreScreen
+import org.berlinvegan.app.more.WebsitePage
+import org.berlinvegan.app.more.WebsitePageScreen
 import org.berlinvegan.app.places.FavoritesRepository
 import org.berlinvegan.app.places.PlaceScreen
 import org.berlinvegan.app.places.PlacesRepository
 import org.berlinvegan.app.places.PlacesViewModel
+import org.berlinvegan.app.search.RecentSearchesViewModel
+import org.berlinvegan.app.search.SearchScreen
 
 @Serializable
 private object HomeRoute
@@ -74,10 +82,29 @@ private object EventsRoute
 private data class EventRoute(val eventId: String)
 
 @Serializable
+private data class SearchRoute(val eventsOnly: Boolean)
+
+@Serializable
 private object MagazineRoute
 
 @Serializable
 private data class ArticleRoute(val articleId: Int)
+
+@Serializable
+private object MoreRoute
+
+@Serializable
+private object AboutRoute
+
+/** The name of a [WebsitePage]. */
+@Serializable
+private data class WebsitePageRoute(val name: String)
+
+@Serializable
+private object MapSourcesRoute
+
+@Serializable
+private object LicensesRoute
 
 private val Section.route: Any
     get() = when (this) {
@@ -85,19 +112,25 @@ private val Section.route: Any
         Section.Map -> MapRoute
         Section.Events -> EventsRoute
         Section.Magazine -> MagazineRoute
+        Section.More -> MoreRoute
     }
 
+/** Calls [onReady] when the start screen shows the stored data. */
 @Composable
 fun App(
     placesRepository: PlacesRepository,
     favoritesRepository: FavoritesRepository,
     eventsRepository: EventsRepository,
     articlesRepository: ArticlesRepository,
+    searchFiles: FileStore,
+    version: String,
+    onReady: () -> Unit = {},
 ) {
     // All screens use the same places and filters, events and articles.
     val placesViewModel = viewModel { PlacesViewModel(placesRepository, favoritesRepository) }
     val eventsViewModel = viewModel { EventsViewModel(eventsRepository) }
     val articlesViewModel = viewModel { ArticlesViewModel(articlesRepository) }
+    val recentSearchesViewModel = viewModel { RecentSearchesViewModel(searchFiles) }
     val now by currentBerlinTime()
     val loadAll = {
         placesViewModel.load()
@@ -113,8 +146,6 @@ fun App(
     // Starting the map takes time and data, so the app waits until the user opens it.
     var wasMapOpened by remember { mutableStateOf(false) }
     LaunchedEffect(isMapCovered) { if (!isMapCovered) wasMapOpened = true }
-    // True from the tap on the search of the start screen until the search above the map is ready.
-    var isSearchRequested by remember { mutableStateOf(false) }
 
     val openSection: (Section) -> Unit = { section ->
         navController.navigate(section.route) {
@@ -123,8 +154,9 @@ fun App(
             restoreState = true
         }
     }
-    val openPlace: (String) -> Unit = { navController.navigate(PlaceRoute(it)) { launchSingleTop = true } }
-    val openEvent: (String) -> Unit = { navController.navigate(EventRoute(it)) { launchSingleTop = true } }
+    val openPage: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
+    val openPlace: (String) -> Unit = { openPage(PlaceRoute(it)) }
+    val openEvent: (String) -> Unit = { openPage(EventRoute(it)) }
     val openArticle: (Int) -> Unit = { articleId ->
         // An article can open another one, so launchSingleTop would replace it. This only ignores a second tap.
         val top = navController.currentBackStackEntry?.takeIf { it.destination.hasRoute<ArticleRoute>() }
@@ -160,41 +192,54 @@ fun App(
                             eventsViewModel = eventsViewModel,
                             articlesViewModel = articlesViewModel,
                             now = now,
-                            onSearch = {
-                                isSearchRequested = true
-                                openSection(Section.Map)
-                            },
+                            onSearch = { openPage(SearchRoute(eventsOnly = false)) },
                             onOpenPlace = openPlace,
                             onOpenEvent = openEvent,
                             onOpenArticle = openArticle,
                             onOpenSection = openSection,
                             onRetry = loadAll,
+                            onReady = onReady,
+                        )
+                    }
+                    composable<SearchRoute> { entry ->
+                        SearchScreen(
+                            eventsOnly = entry.toRoute<SearchRoute>().eventsOnly,
+                            placesViewModel = placesViewModel,
+                            eventsViewModel = eventsViewModel,
+                            articlesViewModel = articlesViewModel,
+                            recentSearchesViewModel = recentSearchesViewModel,
+                            now = now,
+                            onOpenPlace = openPlace,
+                            onOpenEvent = openEvent,
+                            onOpenArticle = openArticle,
+                            onRetry = loadAll,
+                            onBack = { navController.popBackStack<SearchRoute>(inclusive = true) },
                         )
                     }
                     composable<MapRoute> {}
-                    detailPage<PlaceRoute> { entry ->
+                    detailPage<PlaceRoute>(navController) { route, onBack ->
                         PlaceScreen(
                             viewModel = placesViewModel,
-                            placeId = entry.toRoute<PlaceRoute>().placeId,
+                            placeId = route.placeId,
                             now = now,
-                            // Does nothing on a second tap during the animation.
-                            onBack = { navController.popBackStack<PlaceRoute>(inclusive = true) },
+                            onBack = onBack,
                         )
                     }
                     composable<EventsRoute> {
                         EventsScreen(
                             viewModel = eventsViewModel,
                             now = now,
+                            onSearch = { openPage(SearchRoute(eventsOnly = true)) },
                             onOpenEvent = openEvent,
                             onOpenSection = openSection,
                         )
                     }
-                    detailPage<EventRoute> { entry ->
+                    detailPage<EventRoute>(navController) { route, onBack ->
                         EventScreen(
                             viewModel = eventsViewModel,
-                            eventId = entry.toRoute<EventRoute>().eventId,
+                            eventId = route.eventId,
                             now = now,
-                            onBack = { navController.popBackStack<EventRoute>(inclusive = true) },
+                            onBack = onBack,
                         )
                     }
                     composable<MagazineRoute> {
@@ -205,15 +250,41 @@ fun App(
                             onOpenSection = openSection,
                         )
                     }
-                    detailPage<ArticleRoute> { entry ->
-                        val route = entry.toRoute<ArticleRoute>()
+                    detailPage<ArticleRoute>(navController) { route, onBack ->
                         ArticleScreen(
                             viewModel = articlesViewModel,
                             articleId = route.articleId,
                             today = now.date,
-                            // An article can lie on top of another one, so this names the one to close.
-                            onBack = { navController.popBackStack(route, inclusive = true) },
+                            onBack = onBack,
                         )
+                    }
+                    composable<MoreRoute> {
+                        MoreScreen(
+                            onOpenAbout = { openPage(AboutRoute) },
+                            onOpenSection = openSection,
+                        )
+                    }
+                    detailPage<AboutRoute>(navController) { _, onBack ->
+                        AboutScreen(
+                            version = version,
+                            onOpenPage = { openPage(WebsitePageRoute(it.name)) },
+                            onOpenMapSources = { openPage(MapSourcesRoute) },
+                            onOpenLicenses = { openPage(LicensesRoute) },
+                            onBack = onBack,
+                        )
+                    }
+                    detailPage<WebsitePageRoute>(navController) { route, onBack ->
+                        WebsitePageScreen(
+                            page = WebsitePage.valueOf(route.name),
+                            viewModel = articlesViewModel,
+                            onBack = onBack,
+                        )
+                    }
+                    detailPage<MapSourcesRoute>(navController) { _, onBack ->
+                        MapSourcesScreen(onBack = onBack)
+                    }
+                    detailPage<LicensesRoute>(navController) { _, onBack ->
+                        LicensesScreen(onBack = onBack)
                     }
                 }
                 if (wasMapOpened) {
@@ -224,10 +295,9 @@ fun App(
                     Column(Modifier.zIndex(-1f).then(semantics)) {
                         MapScreen(
                             viewModel = placesViewModel,
+                            recentSearchesViewModel = recentSearchesViewModel,
                             now = now,
                             isCovered = isMapCovered,
-                            isSearchRequested = isSearchRequested,
-                            onSearchStarted = { isSearchRequested = false },
                             onOpenPlace = openPlace,
                             // The bar below already keeps the distance to the buttons of the system.
                             modifier = Modifier.weight(1f).consumeWindowInsets(
@@ -242,13 +312,20 @@ fun App(
     }
 }
 
-/** A page that slides in from the side. */
+/** A page that slides in from the side. On the way back, the page below it stays in place. */
 private inline fun <reified T : Any> NavGraphBuilder.detailPage(
-    noinline content: @Composable (NavBackStackEntry) -> Unit,
+    navController: NavController,
+    noinline content: @Composable (route: T, onBack: () -> Unit) -> Unit,
 ) = composable<T>(
     enterTransition = { slideInHorizontally { it } },
+    // Without this, the page below would slide in too.
+    popEnterTransition = { EnterTransition.None },
     popExitTransition = { slideOutHorizontally { it } },
-) { content(it) }
+) { entry ->
+    val route = entry.toRoute<T>()
+    // Names the page to close: an article can lie on top of another one, and a second tap must not close more.
+    content(route) { navController.popBackStack(route, inclusive = true) }
+}
 
 /** Changes once a minute while the app is visible. */
 @Composable

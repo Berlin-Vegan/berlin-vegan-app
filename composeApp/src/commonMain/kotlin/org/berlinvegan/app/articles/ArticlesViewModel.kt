@@ -15,6 +15,8 @@ data class ArticlesUiState(
     /** The newest first. */
     val articles: List<Article> = emptyList(),
     val loadState: LoadState = LoadState.Loading,
+    /** False until the stored data from the last download was read, if there is any. */
+    val isRestored: Boolean = false,
 )
 
 class ArticlesViewModel(
@@ -27,7 +29,7 @@ class ArticlesViewModel(
 
     private val loader =
         DailyLoader(viewModelScope, now, repository::storedArticles, repository::loadArticles) { articles, state ->
-            _uiState.value = ArticlesUiState(articles, state)
+            _uiState.value = ArticlesUiState(articles, state, isRestored = true)
         }
 
     /** Downloads the list at most once a day, or if the user asks for it with [force]. */
@@ -36,4 +38,7 @@ class ArticlesViewModel(
     /** The text as HTML, or null if it is not available. */
     suspend fun contentOf(article: Article): String? =
         ignoringErrors("Opening article ${article.id}") { repository.loadContent(article) }
+
+    /** The text of a page of the website as HTML, or null if it is not available. */
+    suspend fun contentOfPage(id: Int): String? = ignoringErrors("Opening page $id") { repository.loadPage(id) }
 }

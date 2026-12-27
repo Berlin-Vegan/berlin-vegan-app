@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
@@ -23,6 +24,9 @@ import org.berlinvegan.app.resources.today_short
 import org.berlinvegan.app.resources.weekdays
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
+
+/** The row glides only over a few days. A longer way would stutter. */
+private const val DAYS_WITH_ANIMATION = 14
 
 /** The days from [today] to [lastDay] in a row. It follows the [currentDay], the one at the top of the list. */
 @Composable
@@ -38,7 +42,10 @@ internal fun DayStrip(
     // One day before the current one stays visible, so the user can also go back.
     val position = maxOf(today.daysUntil(currentDay) - 1, 0)
     val state = rememberLazyListState(position)
-    LaunchedEffect(position) { state.animateScrollToItem(position) }
+    LaunchedEffect(position) {
+        val isNear = abs(position - state.firstVisibleItemIndex) <= DAYS_WITH_ANIMATION
+        if (isNear) state.animateScrollToItem(position) else state.scrollToItem(position)
+    }
     LazyRow(
         state = state,
         contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp),

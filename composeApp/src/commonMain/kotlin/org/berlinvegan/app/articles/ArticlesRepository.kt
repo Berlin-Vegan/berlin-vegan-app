@@ -53,14 +53,18 @@ class ArticlesRepository(private val files: FileStore, private val client: HttpC
         val stored = ignoringErrors("Reading $fileName") { files.read(fileName) }
         if (stored?.substringBefore('\n') == article.modified) return stored.substringAfter('\n')
 
-        val content = ignoringErrors("Loading $fileName") {
-            val response = client.get("$API_URL/posts/${article.id}") { parameter("_fields", "content.rendered") }
-            response.decoded<PostContent>().content.rendered
-        }
+        val content = ignoringErrors("Loading $fileName") { loadText("posts/${article.id}") }
         if (content == null) return checkNotNull(stored) { "$fileName is not available" }.substringAfter('\n')
         ignoringErrors("Storing $fileName") { files.write(fileName, "${article.modified}\n$content") }
         return content
     }
+
+    /** The text of a page of the website as HTML. It is never stored, so the user always reads the current one. */
+    suspend fun loadPage(id: Int): String = loadText("pages/$id")
+
+    private suspend fun loadText(path: String): String =
+        client.get("$API_URL/$path") { parameter("_fields", "content.rendered") }
+            .decoded<PostContent>().content.rendered
 
     /** A post can come twice if somebody publishes another one between two pages. */
     private suspend fun loadPosts(): List<Post> = buildList {

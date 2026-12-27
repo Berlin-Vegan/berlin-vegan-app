@@ -11,12 +11,12 @@ class FavoritesRepositoryTest {
 
     @Test
     fun usesFavoritesOfTheOldAppUntilTheFirstChange() = runTest {
-        val repository = FavoritesRepository(files, previousFavorites = setOf("old"))
+        val repository = FavoritesRepository(files, previousFavorites = { setOf("old") })
         assertEquals(setOf("old"), repository.load())
 
         repository.save(emptySet())
 
-        assertEquals(emptySet(), FavoritesRepository(files, previousFavorites = setOf("old")).load())
+        assertEquals(emptySet(), FavoritesRepository(files, previousFavorites = { setOf("old") }).load())
     }
 
     @Test

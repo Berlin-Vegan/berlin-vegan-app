@@ -33,7 +33,8 @@ class ArticleContentTest {
         val html = """
             <h2>Title</h2>
             <p>One &amp;
-               two<br>three</p><p> &nbsp; </p>
+               two<br />
+               three</p><p> &nbsp; </p>
             <div>loose <em>text</em><p>in a box</p>after it</div>
             <blockquote><p>A</p><p>B</p></blockquote>
             <ul><li>a<ul><li>b</li></ul></li></ul><ol><li>x</li><li>y</li></ol>
@@ -50,6 +51,12 @@ class ArticleContentTest {
             ),
             outline(html),
         )
+    }
+
+    @Test
+    fun writesOnlyOneSpaceBetweenElements() {
+        val html = "<p>a <b> b</b> <i>c</i></p><p><strong>One<br></strong>\n two<br><em>\nthree</em></p>"
+        assertEquals(listOf("a b c", "One\ntwo\nthree"), outline(html))
     }
 
     @Test

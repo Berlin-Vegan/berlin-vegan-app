@@ -1,6 +1,6 @@
 package org.berlinvegan.app.home
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -8,100 +8,108 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.BottomBar
+import org.berlinvegan.app.Link
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
-import org.berlinvegan.app.LoadingCircle
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.articles.ArticleCard
+import org.berlinvegan.app.articles.ArticlePlaceholder
 import org.berlinvegan.app.articles.ArticlesViewModel
 import org.berlinvegan.app.events.EventCard
+import org.berlinvegan.app.events.EventPlaceholder
 import org.berlinvegan.app.events.EventsViewModel
-import org.berlinvegan.app.events.upcomingByDay
-import org.berlinvegan.app.map.rememberUserPosition
+import org.berlinvegan.app.events.upcoming
+import org.berlinvegan.app.heading
+import org.berlinvegan.app.isDark
+import org.berlinvegan.app.jumpToTop
+import org.berlinvegan.app.map.isWaitingForPosition
+import org.berlinvegan.app.map.rememberRoughLocationState
+import org.berlinvegan.app.map.sortPosition
+import org.berlinvegan.app.open
 import org.berlinvegan.app.places.HolidayHint
 import org.berlinvegan.app.places.PlaceListItem
+import org.berlinvegan.app.places.PlacePlaceholder
 import org.berlinvegan.app.places.PlacesViewModel
+import org.berlinvegan.app.places.isNew
 import org.berlinvegan.app.places.isPublicHolidayInBerlin
 import org.berlinvegan.app.places.openNearby
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.rememberNoAppMessage
 import org.berlinvegan.app.rememberUriHandler
 import org.berlinvegan.app.resources.Res
-import org.berlinvegan.app.resources.add_location_alt
 import org.berlinvegan.app.resources.all_articles
 import org.berlinvegan.app.resources.all_events
 import org.berlinvegan.app.resources.app_title
-import org.berlinvegan.app.resources.chevron_right
 import org.berlinvegan.app.resources.donate
 import org.berlinvegan.app.resources.donation_text
 import org.berlinvegan.app.resources.donation_title
 import org.berlinvegan.app.resources.home_load_failed
-import org.berlinvegan.app.resources.link_city_map
-import org.berlinvegan.app.resources.link_google_maps
-import org.berlinvegan.app.resources.link_report_place
 import org.berlinvegan.app.resources.map
+import org.berlinvegan.app.resources.map_card_new
+import org.berlinvegan.app.resources.map_card_text
+import org.berlinvegan.app.resources.map_card_title
 import org.berlinvegan.app.resources.new_articles
 import org.berlinvegan.app.resources.next_events
 import org.berlinvegan.app.resources.open_nearby
-import org.berlinvegan.app.resources.pin_drop
+import org.berlinvegan.app.resources.place_count
 import org.berlinvegan.app.resources.search
-import org.berlinvegan.app.resources.search_hint
+import org.berlinvegan.app.resources.search_all_hint
+import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.volunteer_activism
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** How many places and articles the start screen shows of each. */
 private const val ITEM_COUNT = 4
 private const val EVENT_COUNT = 3
 
-private const val WEBSITE = "https://www.berlin-vegan.de"
-private const val DONATION_URL = "$WEBSITE/team/spenden-an-berlin-vegan/"
-
-private enum class Link(val icon: DrawableResource, val label: StringResource, val url: String) {
-    CityMap(Res.drawable.map, Res.string.link_city_map, "$WEBSITE/essen-und-trinken/berlin-vegan-stadtplan/"),
-    GoogleMaps(Res.drawable.pin_drop, Res.string.link_google_maps, "$WEBSITE/berlin-vegan-liste-fuer-google-maps/"),
-    ReportPlace(
-        Res.drawable.add_location_alt,
-        Res.string.link_report_place,
-        "https://data.berlin-vegan.de/gastro-submit/",
-    ),
-}
+/** After this time without a position, the screen does without the places nearby. */
+private val LocatingTime = 5.seconds
 
 /** A short selection from all sections. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -117,26 +125,38 @@ internal fun HomeScreen(
     onOpenArticle: (Int) -> Unit,
     onOpenSection: (Section) -> Unit,
     onRetry: () -> Unit,
+    onReady: () -> Unit,
 ) {
     val places by placesViewModel.uiState.collectAsStateWithLifecycle()
     val events by eventsViewModel.uiState.collectAsStateWithLifecycle()
     val articles by articlesViewModel.uiState.collectAsStateWithLifecycle()
-    val position = rememberUserPosition()
+    val locationState = rememberRoughLocationState()
+    val position = sortPosition(locationState)
+    val isLocating = position == null && locationState.isWaitingForPosition && !isOver(LocatingTime)
     val nearby = remember(places.places, position, now) {
         position?.let { places.places.openNearby(it, now) }.orEmpty().take(ITEM_COUNT)
     }
     val nextEvents = remember(events.events, now) {
-        events.events.upcomingByDay(now).flatMap { (day, onDay) -> onDay.map { day to it } }.take(EVENT_COUNT)
+        events.events.upcoming(now).take(EVENT_COUNT)
     }
     val snackbar = remember { SnackbarHostState() }
     val links = rememberUriHandler(rememberNoAppMessage(snackbar))
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val showTop: () -> Unit = { scope.launch { listState.animateScrollToItem(0) } }
+
+    // Everything that is stored appears at once.
+    val isRestored = places.isRestored && events.isRestored && articles.isRestored
+    if (isRestored && !isLocating) LaunchedEffect(Unit) { onReady() }
+
+    val parts = listOf(
+        places.loadState to places.places,
+        events.loadState to events.events,
+        articles.loadState to articles.articles,
+    )
+    StoredDataMessage(parts.any { (state, items) -> state == LoadState.Failed && items.isNotEmpty() }, snackbar)
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(Res.string.app_title)) }) },
-        bottomBar = { BottomBar(Section.Home, onOpenSection, onSelectAgain = showTop) },
+        bottomBar = { BottomBar(Section.Home, onOpenSection, onSelectAgain = listState::jumpToTop) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -146,17 +166,12 @@ internal fun HomeScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "search") { SearchButton(onSearch) }
-            // Without stored data a part of the screen is missing.
-            val missing = listOf(
-                places.loadState to places.places,
-                events.loadState to events.events,
-                articles.loadState to articles.articles,
-            ).filter { (_, items) -> items.isEmpty() }.map { (state, _) -> state }
-            when {
-                LoadState.Failed in missing -> item(key = "problem") {
-                    LoadFailedCard(Res.string.home_load_failed, onRetry)
-                }
-                LoadState.Loading in missing -> item(key = "loading") { LoadingCircle(Modifier.padding(16.dp)) }
+            if (!isRestored) return@LazyColumn
+            if (parts.any { (state, items) -> state == LoadState.Failed && items.isEmpty() }) {
+                item(key = "problem") { LoadFailedCard(Res.string.home_load_failed, onRetry) }
+            }
+            item(key = "map") {
+                MapCard(places.places.size, places.places.count { it.isNew(now.date) }) { onOpenSection(Section.Map) }
             }
             if (nearby.isNotEmpty() && position != null) {
                 heading(Res.string.open_nearby)
@@ -172,12 +187,18 @@ internal fun HomeScreen(
                         showsPhoto = false,
                     )
                 }
+            } else if (isLocating || position != null && places.places.isEmpty() && places.loadState == LoadState.Loading) {
+                heading(Res.string.open_nearby)
+                items(ITEM_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
             }
             if (nextEvents.isNotEmpty()) {
                 heading(Res.string.next_events, Res.string.all_events) { onOpenSection(Section.Events) }
                 items(nextEvents, key = { (_, event) -> "event-${event.id}" }) { (day, event) ->
                     EventCard(event, now.date, onOpenEvent, day)
                 }
+            } else if (events.events.isEmpty() && events.loadState == LoadState.Loading) {
+                heading(Res.string.next_events)
+                items(EVENT_COUNT, key = { "event-placeholder-$it" }) { EventPlaceholder() }
             }
             if (articles.articles.isNotEmpty()) {
                 heading(Res.string.new_articles, Res.string.all_articles) { onOpenSection(Section.Magazine) }
@@ -185,14 +206,40 @@ internal fun HomeScreen(
                     items = articles.articles.take(ITEM_COUNT),
                     key = { _, article -> "article-${article.id}" },
                 ) { index, article -> ArticleCard(article, now.date, isLarge = index == 0, onOpenArticle) }
+            } else if (articles.loadState == LoadState.Loading) {
+                heading(Res.string.new_articles)
+                items(ITEM_COUNT, key = { "article-placeholder-$it" }) { ArticlePlaceholder(isLarge = it == 0) }
             }
-            item(key = "links") { Links(links::openUri, Modifier.padding(top = 12.dp)) }
-            item(key = "donation") { DonationCard { links.openUri(DONATION_URL) } }
+            item(key = "donation") { DonationCard { links.open(Link.Donate) } }
         }
     }
 }
 
-/** Looks like the search field above the map, which it opens. */
+/** True after this [time] on the screen. It is saved, so the wait does not start again after a look at another page. */
+@Composable
+private fun isOver(time: Duration): Boolean {
+    var isOver by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(time) {
+        delay(time)
+        isOver = true
+    }
+    return isOver
+}
+
+/** Says once per failure that the content may be old. A message in the list would move the content. */
+@Composable
+private fun StoredDataMessage(isShown: Boolean, snackbar: SnackbarHostState) {
+    val message = stringResource(Res.string.stored_data)
+    // Saved, so that it does not come again after a look at another page.
+    var wasShown by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isShown) {
+        val isNew = isShown && !wasShown
+        wasShown = isShown
+        if (isNew) snackbar.showSnackbar(message)
+    }
+}
+
+/** Looks like a text field, but opens the page with the search. */
 @Composable
 private fun SearchButton(onClick: () -> Unit) {
     Surface(
@@ -209,7 +256,7 @@ private fun SearchButton(onClick: () -> Unit) {
         ) {
             Icon(painterResource(Res.drawable.search), contentDescription = null)
             Text(
-                text = stringResource(Res.string.search_hint),
+                text = stringResource(Res.string.search_all_hint),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -218,40 +265,66 @@ private fun SearchButton(onClick: () -> Unit) {
     }
 }
 
-/** The title of a part, with a button if there [action] is more to see. */
-private fun LazyListScope.heading(title: StringResource, action: StringResource? = null, onAction: () -> Unit = {}) {
-    item(key = title.key) {
+/** Leads to the map and says how much there is to discover, once that is known. The only card in green, as in the design. */
+@Composable
+private fun MapCard(placeCount: Int, newCount: Int, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    // In the dark theme, the primary colors are light and would shine too much on such a large area.
+    val gradient = if (colors.isDark) {
+        listOf(colors.primaryContainer, colors.secondaryContainer)
+    } else {
+        listOf(colors.primary, colors.secondary)
+    }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.semantics { role = Role.Button },
+        shape = CardDefaults.shape,
+        contentColor = colors.onPrimaryContainer,
+        shadowElevation = 4.dp,
+    ) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(top = 8.dp),
+            Modifier.background(Brush.linearGradient(gradient)).padding(16.dp),
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                text = stringResource(title),
-                modifier = Modifier.weight(1f).semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            if (action != null) TextButton(onClick = onAction) { Text(stringResource(action)) }
-        }
-    }
-}
-
-@Composable
-private fun Links(openUri: (String) -> Unit, modifier: Modifier) {
-    RaisedCard(modifier) {
-        Link.entries.forEach { link ->
-            Row(
-                Modifier
-                    .clickable(role = Role.Button) { openUri(link.url) }
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(painterResource(link.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                Text(stringResource(link.label), Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge)
-                Icon(painterResource(Res.drawable.chevron_right), contentDescription = null)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(
+                    // Keeps its space while it is empty.
+                    modifier = Modifier.alpha(if (placeCount == 0) 0f else 1f),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = if (placeCount == 0) ""
+                        else pluralStringResource(Res.plurals.place_count, placeCount, placeCount),
+                        modifier = Modifier
+                            .background(colors.onPrimaryContainer, CircleShape)
+                            .padding(horizontal = 8.dp, vertical = 2.dp),
+                        color = gradient.first(),
+                        style = MaterialTheme.typography.labelMedium,
+                    )
+                    if (newCount > 0) {
+                        Text(
+                            text = stringResource(Res.string.map_card_new, newCount),
+                            style = MaterialTheme.typography.labelMedium,
+                        )
+                    }
+                }
+                Text(
+                    text = stringResource(Res.string.map_card_title),
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleLarge,
+                )
+                Text(stringResource(Res.string.map_card_text), style = MaterialTheme.typography.bodyMedium)
             }
+            Icon(
+                painter = painterResource(Res.drawable.map),
+                contentDescription = null,
+                modifier = Modifier
+                    .background(LocalContentColor.current.copy(alpha = 0.15f), CircleShape)
+                    .padding(12.dp)
+                    .size(28.dp),
+            )
         }
     }
 }
@@ -276,7 +349,9 @@ private fun DonationCard(onDonate: () -> Unit) {
                 )
             }
             Text(stringResource(Res.string.donation_text), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onDonate) { Text(stringResource(Res.string.donate)) }
+            Button(onClick = onDonate, modifier = Modifier.align(Alignment.CenterHorizontally)) {
+                Text(stringResource(Res.string.donate))
+            }
         }
     }
 }

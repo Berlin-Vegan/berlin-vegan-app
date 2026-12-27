@@ -15,13 +15,11 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
@@ -29,6 +27,7 @@ import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.Section
+import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.articles_load_failed
 import org.berlinvegan.app.resources.stored_data
@@ -47,12 +46,10 @@ internal fun MagazineScreen(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LifecycleEventEffect(Lifecycle.Event.ON_START) { viewModel.load() }
     val listState = rememberLazyListState()
-    val scope = rememberCoroutineScope()
-    val showTop: () -> Unit = { scope.launch { listState.animateScrollToItem(0) } }
 
     Scaffold(
         topBar = { TopAppBar(title = { Text(stringResource(Res.string.tab_magazine)) }) },
-        bottomBar = { BottomBar(Section.Magazine, onOpenSection, onSelectAgain = showTop) },
+        bottomBar = { BottomBar(Section.Magazine, onOpenSection, onSelectAgain = listState::jumpToTop) },
     ) { padding ->
         Column(Modifier.padding(padding)) {
             // Not part of the list, where it would appear above the visible part.

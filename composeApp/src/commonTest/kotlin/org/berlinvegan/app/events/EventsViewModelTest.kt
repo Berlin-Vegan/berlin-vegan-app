@@ -10,8 +10,10 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.job
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -108,6 +110,11 @@ class EventsViewModelTest {
         now = LocalDateTime(2026, 12, 27, 0, 1)
 
         val viewModel = newViewModel()
+        assertFalse(viewModel.uiState.value.isRestored)
+        // The start screen appears with this state, so it must already contain the stored events.
+        viewModel.load()
+        assertEquals(2, viewModel.uiState.first { it.isRestored }.events.size)
+
         val state = viewModel.loadAndWait()
         assertEquals(2, state.events.size)
         assertEquals(LoadState.Failed, state.loadState)

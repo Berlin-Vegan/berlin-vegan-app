@@ -1,0 +1,14 @@
+{
+  "uniqueId": "org.openmaptiles:positron-gl-style",
+  "name": "Positron map style",
+  "description": "The style of the map is based on it, with other colors.",
+  "website": "https://github.com/openmaptiles/positron-gl-style",
+  "developers": [
+    {
+      "name": "MapTiler, OpenMapTiles contributors, CartoDB"
+    }
+  ],
+  "licenses": [
+    "positron"
+  ]
+}

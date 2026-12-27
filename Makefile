@@ -3,7 +3,7 @@
 GRADLE := ./gradlew
 
 .DEFAULT_GOAL := help
-.PHONY: help install build test ui-test lint check clean
+.PHONY: help install build test ui-test lint check licenses clean
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -25,6 +25,9 @@ lint: ## Run Android lint
 
 check: ## Run tests and lint, and build the debug app
 	$(GRADLE) :composeApp:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug
+
+licenses: ## Update the list of libraries and licenses in the app
+	$(GRADLE) :composeApp:exportLibraryDefinitions
 
 clean: ## Delete the build output
 	$(GRADLE) clean

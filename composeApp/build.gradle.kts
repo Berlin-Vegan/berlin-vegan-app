@@ -6,6 +6,7 @@ plugins {
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
+    alias(libs.plugins.aboutLibraries)
 }
 
 kotlin {
@@ -56,6 +57,7 @@ kotlin {
             implementation(libs.coil.compose)
             implementation(libs.coil.network.ktor)
             implementation(libs.zoomable)
+            implementation(libs.aboutlibraries.compose)
             implementation(libs.maplibre.compose)
         }
         commonTest.dependencies {
@@ -81,4 +83,16 @@ kotlin {
 
 compose.resources {
     packageOfResClass = "org.berlinvegan.app.resources"
+}
+
+// "make licenses" writes the list of the libraries in the app with their licenses.
+aboutLibraries {
+    // The map style is no library, but its license must be part of the app too.
+    collect { configPath = file("licenses") }
+    export {
+        outputFile = file("src/commonMain/composeResources/files/libraries.json")
+        prettyPrint = true
+        // Fewer changes after an update. The address of some websites still contains the version.
+        excludeFields.addAll("Library.artifactVersion", "funding")
+    }
 }

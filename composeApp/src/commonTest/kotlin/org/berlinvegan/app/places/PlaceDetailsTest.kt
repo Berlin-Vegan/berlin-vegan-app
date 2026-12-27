@@ -5,6 +5,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.berlinvegan.app.Photo
 
@@ -42,6 +44,28 @@ class PlaceDetailsTest {
         assertNull(place.website)
         assertEquals(OpeningHours(), place.openingHours)
         assertFalse(place.openingHours.hasTimes)
+    }
+
+    @Test
+    fun marksPlacesAsNewForSixMonths() {
+        fun added(day: String) = parse(""","created":"$day"""")
+        val places = listOf(added("2026-12-04"), added("2026-06-28"), added("2026-06-27"), added(""), parse(""))
+
+        assertEquals(LocalDate(2026, 12, 4), places.first().added)
+        assertEquals(listOf(true, true, false, false, false), places.map { it.isNew(LocalDate(2026, 12, 27)) })
+    }
+
+    @Test
+    fun namesSeatsAndObstaclesOnlyIfTheyAreKnown() {
+        val known = parse(""","seatsIndoor":40,"seatsOutdoor":0,"handicappedAccessible":0""")
+        assertEquals(40, known.seatsIndoor)
+        assertNull(known.seatsOutdoor)
+        assertTrue(known.isInaccessibleByWheelchair)
+
+        val unknown = parse(""","handicappedAccessible":-1""")
+        assertNull(unknown.seatsIndoor)
+        assertFalse(unknown.isInaccessibleByWheelchair)
+        assertFalse(parse("").isInaccessibleByWheelchair)
     }
 
     @Test

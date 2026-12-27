@@ -10,8 +10,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.FilterChip
@@ -21,40 +19,37 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.MessageCard
+import org.berlinvegan.app.SearchTextField
 import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
-import org.berlinvegan.app.resources.clear_search
-import org.berlinvegan.app.resources.close
 import org.berlinvegan.app.resources.favorite
 import org.berlinvegan.app.resources.filter
 import org.berlinvegan.app.resources.filter_favorites
 import org.berlinvegan.app.resources.filter_open_now
 import org.berlinvegan.app.resources.no_favorites
 import org.berlinvegan.app.resources.no_results
+import org.berlinvegan.app.resources.place_new
 import org.berlinvegan.app.resources.reset
 import org.berlinvegan.app.resources.search
 import org.berlinvegan.app.resources.search_hint
 import org.berlinvegan.app.resources.switch_restaurants
 import org.berlinvegan.app.resources.switch_shops
 import org.berlinvegan.app.resources.tune
+import org.berlinvegan.app.search.RecentSearches
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -67,9 +62,13 @@ internal fun SearchHeader(
     viewModel: PlacesViewModel,
     state: PlacesUiState,
     resultCount: Int,
+    today: LocalDate,
+    recentSearches: List<String>,
+    onClearRecentSearches: () -> Unit,
     onSearch: () -> Unit,
-    searchFocus: FocusRequester,
 ) {
+    val focusManager = LocalFocusManager.current
+    var isSearching by remember { mutableStateOf(false) }
     var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -80,7 +79,7 @@ internal fun SearchHeader(
                 onSearch = onSearch,
                 sheetFilterCount = state.filter.veganStatuses.size + state.filter.features.size,
                 onOpenFilters = { isFilterSheetOpen = true },
-                modifier = fieldModifier.focusRequester(searchFocus),
+                modifier = fieldModifier.onFocusChanged { isSearching = it.hasFocus },
             )
         }
         BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
@@ -100,7 +99,27 @@ internal fun SearchHeader(
                 }
             }
         }
-        QuickFilters(state.filter, state.categories, viewModel::onFilterChanged)
+        if (isSearching && viewModel.query.isBlank() && recentSearches.isNotEmpty()) {
+            Surface(
+                modifier = Modifier.padding(horizontal = 16.dp),
+                shape = MaterialTheme.shapes.large,
+                color = MaterialTheme.colorScheme.background,
+                shadowElevation = 2.dp,
+            ) {
+                RecentSearches(
+                    searches = recentSearches,
+                    onSelect = {
+                        viewModel.onQueryChanged(it)
+                        focusManager.clearFocus()
+                        onSearch()
+                    },
+                    onClear = onClearRecentSearches,
+                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
+                )
+            }
+            return@Column
+        }
+        QuickFilters(state.filter, state.hasNewPlaces(today), state.categories, viewModel::onFilterChanged)
         if (resultCount == 0 && state.places.isNotEmpty()) {
             val hasNoFavorites = state.filter.favoritesOnly && state.favorites.isEmpty()
             MessageCard(
@@ -131,44 +150,20 @@ private fun SearchField(
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val focusManager = LocalFocusManager.current
     Surface(modifier.fillMaxWidth(), CircleShape, MaterialTheme.colorScheme.raised, shadowElevation = 2.dp) {
-        TextField(
-            value = query,
-            onValueChange = onQueryChanged,
-            placeholder = {
-                Text(stringResource(Res.string.search_hint), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            },
+        SearchTextField(
+            query = query,
+            onQueryChanged = onQueryChanged,
+            hint = stringResource(Res.string.search_hint),
+            onSearch = onSearch,
             leadingIcon = { Icon(painterResource(Res.drawable.search), contentDescription = null) },
-            trailingIcon = {
-                Row {
-                    if (query.isNotEmpty()) {
-                        IconButton(onClick = { onQueryChanged("") }) {
-                            Icon(painterResource(Res.drawable.close), stringResource(Res.string.clear_search))
-                        }
-                    }
-                    IconButton(onClick = onOpenFilters) {
-                        BadgedBox(badge = { if (sheetFilterCount > 0) Badge { Text("$sheetFilterCount") } }) {
-                            Icon(painterResource(Res.drawable.tune), stringResource(Res.string.filter))
-                        }
-                    }
+        ) {
+            IconButton(onClick = onOpenFilters) {
+                BadgedBox(badge = { if (sheetFilterCount > 0) Badge { Text("$sheetFilterCount") } }) {
+                    Icon(painterResource(Res.drawable.tune), stringResource(Res.string.filter))
                 }
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(
-                onSearch = {
-                    focusManager.clearFocus()
-                    onSearch()
-                },
-            ),
-            colors = TextFieldDefaults.colors(
-                focusedContainerColor = Color.Transparent,
-                unfocusedContainerColor = Color.Transparent,
-                focusedIndicatorColor = Color.Transparent,
-                unfocusedIndicatorColor = Color.Transparent,
-            ),
-        )
+            }
+        }
     }
 }
 
@@ -179,6 +174,7 @@ private fun KindSwitch(selected: PlaceKind, onSelect: (PlaceKind) -> Unit, modif
 @Composable
 private fun QuickFilters(
     filter: PlaceFilter,
+    hasNewPlaces: Boolean,
     categories: List<PlaceCategory>,
     onFilterChanged: (PlaceFilter) -> Unit,
 ) {
@@ -199,6 +195,14 @@ private fun QuickFilters(
             selected = filter.openNow,
             onClick = { onFilterChanged(filter.copy(openNow = !filter.openNow)) },
         )
+        // Stays visible while it is on, so the user can turn it off.
+        if (hasNewPlaces || filter.newOnly) {
+            Chip(
+                label = stringResource(Res.string.place_new),
+                selected = filter.newOnly,
+                onClick = { onFilterChanged(filter.copy(newOnly = !filter.newOnly)) },
+            )
+        }
         ToggleChips(categories, filter.categories, { it.label }) { onFilterChanged(filter.copy(categories = it)) }
     }
 }

@@ -18,6 +18,7 @@ import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.about_app
 import org.berlinvegan.app.resources.action_add_to_calendar
 import org.berlinvegan.app.resources.action_review
 import org.berlinvegan.app.resources.action_share
@@ -28,15 +29,25 @@ import org.berlinvegan.app.resources.back
 import org.berlinvegan.app.resources.close_photo
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.filter_favorites
+import org.berlinvegan.app.resources.licenses
+import org.berlinvegan.app.resources.link_privacy
+import org.berlinvegan.app.resources.link_report_event
+import org.berlinvegan.app.resources.map_sources
 import org.berlinvegan.app.resources.next_events
 import org.berlinvegan.app.resources.next_month
+import org.berlinvegan.app.resources.nothing_found
 import org.berlinvegan.app.resources.photo_description
+import org.berlinvegan.app.resources.recent_searches
 import org.berlinvegan.app.resources.remove_favorite
-import org.berlinvegan.app.resources.search_hint
+import org.berlinvegan.app.resources.reset
+import org.berlinvegan.app.resources.search_all_hint
+import org.berlinvegan.app.resources.search_events
+import org.berlinvegan.app.resources.show_all
 import org.berlinvegan.app.resources.tab_events
 import org.berlinvegan.app.resources.tab_home
 import org.berlinvegan.app.resources.tab_magazine
 import org.berlinvegan.app.resources.tab_map
+import org.berlinvegan.app.resources.tab_more
 import org.berlinvegan.app.resources.today
 import org.berlinvegan.app.resources.view_month
 import org.jetbrains.compose.resources.StringResource
@@ -61,7 +72,7 @@ class MainPathTest {
         val intent = Intent(instrumentation.targetContext, TestActivity::class.java)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         activity = instrumentation.startActivitySync(intent) as TestActivity
-        find(By.text(text(Res.string.search_hint)))
+        find(By.text(text(Res.string.search_all_hint)))
     }
 
     @After
@@ -108,10 +119,10 @@ class MainPathTest {
     fun findsAPlaceInTheListAndKeepsItAsFavorite() {
         val bistro = By.text("Bistro Spandau")
 
-        // The search of the start screen opens the list, ready for the first letter.
-        find(By.text(text(Res.string.search_hint))).click()
-        find(By.clazz(EditText::class.java).focused(true)).text = "spandau"
-        device.pressEnter()
+        // The search key of the keyboard opens the list.
+        openSection(Res.string.tab_map)
+        find(By.clazz(EditText::class.java)).click()
+        enterSearch("spandau")
         find(bistro)
         assertGone(By.text("Café Mitte"))
 
@@ -123,6 +134,76 @@ class MainPathTest {
 
         find(remove).click()
         assertGone(bistro)
+
+        // The empty field offers the last search.
+        find(By.text(text(Res.string.reset))).click()
+        find(By.clazz(EditText::class.java)).click()
+        find(By.text("spandau")).click()
+        find(bistro)
+    }
+
+    @Test
+    fun searchesEverythingFromTheStartScreen() {
+        val search = By.text(text(Res.string.search_all_hint))
+        val place = By.text("Bistro Spandau")
+        val address = By.text(text(Res.string.address))
+
+        find(search).click()
+        enterSearch("spandau")
+        find(place).click()
+        find(address)
+        device.pressBack()
+        assertGone(address)
+        find(place)
+
+        // One search finds events and articles too.
+        find(By.clazz(EditText::class.java)).text = "test"
+        find(By.text("Test brunch"))
+        find(By.text(text(Res.string.show_all))).click()
+        assertGone(By.text(text(Res.string.show_all)))
+        find(By.clazz(EditText::class.java)).text = "walk"
+        find(By.text("Test walk"))
+        assertGone(place)
+        device.pressBack()
+        find(By.text(text(Res.string.next_events)))
+
+        // Only the search that led to a place is kept.
+        find(search).click()
+        find(By.text(text(Res.string.recent_searches)))
+        assertGone(By.text("walk"))
+        find(By.text("spandau")).click()
+        find(place)
+    }
+
+    @Test
+    fun searchesOnlyEvents() {
+        openSection(Res.string.tab_events)
+        find(By.desc(text(Res.string.search_events))).click()
+        // Finds words of the description as well.
+        enterSearch("bring")
+        find(By.text("Test brunch"))
+        find(By.clazz(EditText::class.java)).text = "spandau"
+        find(By.text(text(Res.string.nothing_found)))
+    }
+
+    @Test
+    fun showsTheVersionAndTheLicenses() {
+        openSection(Res.string.tab_more)
+        find(By.text(text(Res.string.link_report_event)))
+        scrollDown()
+        find(By.text(text(Res.string.about_app))).click()
+        find(By.textEndsWith(" 1.2.3"))
+        // The app shows the text of the website itself.
+        find(By.text(text(Res.string.link_privacy))).click()
+        find(By.text("What we ate"))
+        device.pressBack()
+        find(By.text(text(Res.string.map_sources))).click()
+        find(By.text("OpenFreeMap"))
+        device.pressBack()
+        find(By.text(text(Res.string.licenses))).click()
+        find(By.text("Activity")).click()
+        // The text of the license is part of the app.
+        find(By.textContains("TERMS AND CONDITIONS"))
     }
 
     @Test
@@ -241,6 +322,12 @@ class MainPathTest {
         find(event)
     }
 
+    /** The field is ready for the first letter without another tap. */
+    private fun enterSearch(query: String) {
+        find(By.clazz(EditText::class.java).focused(true)).text = query
+        device.pressEnter()
+    }
+
     /** A tap on the open section goes back to today. */
     private fun openEventsAgain() = openSection(Res.string.tab_events)
 
@@ -257,7 +344,11 @@ class MainPathTest {
 
     private fun swipeRight(y: Int) = swipe(device.displayWidth / 5, device.displayWidth * 4 / 5, y)
 
-    private fun swipe(fromX: Int, toX: Int, y: Int) = device.swipe(fromX, y, toX, y, 20)
+    /** Waits until nothing moves. Otherwise the pages that still move would take the swipe. */
+    private fun swipe(fromX: Int, toX: Int, y: Int) {
+        device.waitForIdle()
+        device.swipe(fromX, y, toX, y, 20)
+    }
 
     /** The finger rests at the end, so the list stands still. Otherwise the next touch would only stop it. */
     private fun scrollDown() {

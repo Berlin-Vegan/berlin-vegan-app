@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 class PlaceSearchTest {
@@ -41,6 +42,7 @@ class PlaceSearchTest {
                 categories = setOf(PlaceCategory.Bar),
                 features = setOf(PlaceFeature.Wifi, PlaceFeature.Organic),
                 openingHours = OpeningHours(List(7) { "10:00 - 20:00".toOpeningTime() }),
+                added = LocalDate(2026, 12, 4),
             )
         }
         val one = place("one") { copy(categories = setOf(PlaceCategory.Cafe), features = setOf(PlaceFeature.Wifi)) }
@@ -50,6 +52,7 @@ class PlaceSearchTest {
         assertEquals(listOf("both", "one"), matching(PlaceFilter()))
         assertEquals(listOf("one"), matching(PlaceFilter(favoritesOnly = true)))
         assertEquals(listOf("both"), matching(PlaceFilter(openNow = true)))
+        assertEquals(listOf("both"), matching(PlaceFilter(newOnly = true)))
         assertEquals(
             listOf("both", "one"),
             matching(PlaceFilter(categories = setOf(PlaceCategory.Bar, PlaceCategory.Cafe))),

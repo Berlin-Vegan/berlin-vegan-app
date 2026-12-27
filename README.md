@@ -2,19 +2,20 @@
 
 The next official version of the Berlin-Vegan app: vegan restaurants, shops,
 events and articles from [berlin-vegan.de](https://www.berlin-vegan.de).
-Android comes first. An iOS version may follow.
+Android comes first. An iOS version may follow, see [the notes for iOS](docs/ios.md).
+This is the fourth generation of the app, see [the earlier versions](docs/history.md).
 
 Status: the three milestones for the first release are built. The app shows restaurants and
 shops from the live data on a map and in a list, with search, filters, favorites and a
 detail page. It shows the events of the next 12 months as a list and by month, and can add
 them to the calendar of the phone. The magazine shows all articles and reviews, and the
-start screen has a selection from all sections. The app also works without a connection,
-with the last loaded data.
+start screen has a selection from all sections and one search for all of them. The app also
+works without a connection, with the last loaded data.
 
 <img src="docs/images/home.png" alt="Start screen with open places nearby" width="200"> <img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="200"> <img src="docs/images/list.png" alt="List of places sorted by distance" width="200"> <img src="docs/images/events.png" alt="List of events by day" width="200">
 
 - [Concept](docs/concept.md): scope, data sources, technology, open questions
-- [Design](docs/design/README.md): screens exported from Google Stitch
+- [Release plan](docs/release.md): what to do before a release
 
 ## Project structure
 
@@ -117,6 +118,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Run the UI tests on all connected devices | `make ui-test` |
 | Run Android lint | `make lint` |
 | Run unit tests, lint and build | `make check` |
+| Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
 `make` alone lists all commands. The Gradle commands behind them are in the
@@ -146,6 +148,21 @@ They are drawn as vectors in `PinIcon.kt`.
 ## Map style
 
 `composeApp/src/commonMain/composeResources/files/map-style-light.json` is the
-OpenFreeMap style "positron" with changed colors. `map-style-dark.json` next to it has
+OpenFreeMap style "positron" with changed colors, its license is in
+`composeApp/licenses`. `map-style-dark.json` next to it has
 the same layers in dark colors, so a change to the layers belongs in both files. The
-map must keep showing the attribution for OpenFreeMap, OpenMapTiles and OpenStreetMap.
+map must keep showing the attribution for OpenMapTiles and OpenStreetMap.
+
+## License
+
+The source code is licensed under the [GNU General Public License, version 3](LICENSE).
+
+The license does not cover these parts:
+
+- The name "Berlin-Vegan" and the logo belong to Berlin-Vegan. A changed app needs its own name
+  and logo.
+- The places, events, articles and photos that the app loads, and those in the screenshots,
+  belong to Berlin-Vegan or their authors. Using them needs a written permission, see the
+  [imprint](https://www.berlin-vegan.de/impressum/).
+- The icons from Google Material Symbols, the map style and the libraries keep their own
+  licenses. The app lists the libraries under "Open source licenses".

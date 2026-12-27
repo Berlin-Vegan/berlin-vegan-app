@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import org.berlinvegan.app.isDark
@@ -61,9 +64,11 @@ import org.maplibre.compose.map.LocalMapState
 import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
+import org.maplibre.compose.overlay.AttributionDefaults
 import org.maplibre.compose.overlay.DisappearingCompassButton
+import org.maplibre.compose.overlay.ExpandingAttributionButton
 import org.maplibre.compose.overlay.MapOverlay
-import org.maplibre.compose.overlay.include
+import org.maplibre.compose.overlay.MaplibreLogo
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.GeoJsonSource
 import org.maplibre.compose.sources.rememberGeoJsonSource
@@ -85,6 +90,12 @@ private const val USER_ZOOM = 14.0
 
 /** Smallest distance between a selected pin and the panel below it. */
 private val PinMargin = 24.dp
+
+/** OpenFreeMap leaves it to the app whether it appears here. The page about the map names it. */
+private val OptionalSource = Regex("""<a [^>]*>OpenFreeMap</a>\s*""")
+
+/** The shortest time that the guidelines of OpenStreetMap allow. */
+private val AttributionTime = 5.seconds
 private val UserLocationBlue = Color(0xFF1A73E8)
 
 /** MapLibre sets this property on a group of pins. It holds the number of places in the group. */
@@ -154,14 +165,41 @@ fun PlacesMap(
                 onPlaceSelected = onPlaceSelected,
                 onOpenPlace = onOpenPlace,
             )
-            Box(Modifier.fillMaxSize().padding(bottom = sheetHeight)) {
-                this@MaplibreMap.include(MapOverlay.AttributionOnly)
+            // The default controls would move up with the keyboard.
+            Box(Modifier.fillMaxSize().padding(contentPadding).padding(bottom = sheetHeight).padding(MapOverlay.Spacing)) {
+                MaplibreLogo(Modifier.align(Alignment.BottomStart))
+                MapAttribution(Modifier.align(Alignment.BottomEnd))
             }
             // Not part of the default controls, because the search would cover it there.
             Box(Modifier.fillMaxSize().padding(contentPadding).padding(top = headerHeight, end = 16.dp)) {
                 DisappearingCompassButton(Modifier.align(Alignment.TopEnd))
             }
         },
+    )
+}
+
+/** Names the sources of the map. After a few seconds or a move of the map, only the button to show them stays. */
+@Composable
+private fun MapAttribution(modifier: Modifier) {
+    var isTextVisible by remember { mutableStateOf(false) }
+    ExpandingAttributionButton(
+        modifier = modifier,
+        toggleButton = { toggle ->
+            LaunchedEffect(Unit) {
+                delay(AttributionTime)
+                if (isTextVisible) toggle()
+            }
+            AttributionDefaults.button(toggle)
+        },
+        expandedContent = { sources, textStyle ->
+            DisposableEffect(Unit) {
+                isTextVisible = true
+                onDispose { isTextVisible = false }
+            }
+            AttributionDefaults.content(sources.map { it.replace(OptionalSource, "") }, textStyle)
+        },
+        // Keeps the bright background, so the button is also visible on the dark map.
+        collapsedStyle = AttributionDefaults.expandedStyle(),
     )
 }
 

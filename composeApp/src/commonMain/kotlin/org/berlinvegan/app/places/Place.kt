@@ -1,6 +1,10 @@
 package org.berlinvegan.app.places
 
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
 import org.berlinvegan.app.Photo
+import org.berlinvegan.app.simplified
 
 enum class PlaceKind { Restaurant, Shop }
 
@@ -59,6 +63,13 @@ data class Place(
     val email: String? = null,
     val website: String? = null,
     val reviewUrl: String? = null,
+    /** The day it was added to the list. Only restaurants have one. */
+    val added: LocalDate? = null,
+    /** Null if the source does not name a number. */
+    val seatsIndoor: Int? = null,
+    val seatsOutdoor: Int? = null,
+    /** True only if the source says so. Without a statement the app says nothing about it. */
+    val isInaccessibleByWheelchair: Boolean = false,
 ) {
     /** Everything that the search looks at, see [matchesQuery]. */
     internal val searchText: String by lazy {
@@ -66,3 +77,6 @@ data class Place(
         (words.filterNotNull() + categories.map { it.searchWords }).joinToString("\n").simplified()
     }
 }
+
+/** True for the first six months after the place was added. */
+internal fun Place.isNew(today: LocalDate): Boolean = added != null && added > today.minus(DatePeriod(months = 6))

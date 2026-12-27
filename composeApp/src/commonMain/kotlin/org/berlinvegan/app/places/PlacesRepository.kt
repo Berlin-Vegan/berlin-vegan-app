@@ -9,6 +9,7 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.berlinvegan.app.FileStore
@@ -25,7 +26,10 @@ class PlacesRepository(private val files: FileStore, private val client: HttpCli
     private val copies = mutableMapOf<PlaceKind, Copy>()
 
     /** The places from the last successful download. Null if a file is missing. */
-    suspend fun storedPlaces(): List<Place>? = PlaceKind.entries.flatMap { copyOf(it)?.places ?: return null }
+    suspend fun storedPlaces(): List<Place>? = coroutineScope {
+        val places = PlaceKind.entries.map { kind -> async { copyOf(kind)?.places } }.awaitAll()
+        if (null in places) null else places.filterNotNull().flatten()
+    }
 
     /** Downloads what has changed. Fails as a whole if one of the two requests fails. */
     suspend fun loadPlaces(): List<Place> = coroutineScope {

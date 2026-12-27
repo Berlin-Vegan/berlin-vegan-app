@@ -17,6 +17,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -72,8 +73,11 @@ internal fun MonthGrid(
     onSelectDay: (LocalDate) -> Unit,
 ) {
     val thisMonth = today.firstOfMonth
-    val pager = rememberPagerState(thisMonth.monthsUntil(selectedDay.firstOfMonth)) {
-        thisMonth.monthsUntil(lastDay.firstOfMonth) + 1
+    // The saved page counts from this month, so in the next month it would be another one.
+    val pager = key(thisMonth) {
+        rememberPagerState(thisMonth.monthsUntil(selectedDay.firstOfMonth)) {
+            thisMonth.monthsUntil(lastDay.firstOfMonth) + 1
+        }
     }
     fun month(page: Int) = thisMonth.plus(DatePeriod(months = page))
 
@@ -110,10 +114,10 @@ internal fun MonthGrid(
 }
 
 /**
- * Whether a month is exactly in its place. The scroll of the pager also counts as finished for a moment when the finger
- * lets go and the month still moves on. Work at that moment would make the swipe stutter.
+ * Whether a page is exactly in its place. The scroll of the pager also counts as finished for a moment when the finger
+ * lets go and the page still moves on. Work at that moment would make the swipe stutter.
  */
-private val PagerState.isAtRest: Boolean get() = !isScrollInProgress && currentPageOffsetFraction == 0f
+internal val PagerState.isAtRest: Boolean get() = !isScrollInProgress && currentPageOffsetFraction == 0f
 
 /** Building a month takes several frames. One that is still out of sight waits until the swipe is over. */
 @Composable

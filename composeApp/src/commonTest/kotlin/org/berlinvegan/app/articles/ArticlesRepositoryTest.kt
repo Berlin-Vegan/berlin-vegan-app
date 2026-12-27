@@ -9,6 +9,7 @@ import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.test.runTest
@@ -94,6 +95,15 @@ class ArticlesRepositoryTest {
     }
 
     @Test
+    fun alwaysLoadsTheCurrentTextOfAPage() = runTest {
+        repeat(2) { assertEquals("<p>First</p>\n<p>Second</p>", repository.loadPage(5)) }
+        assertEquals(listOf("pages/5", "pages/5"), requests)
+
+        isOnline = false
+        assertFailsWith<IllegalStateException> { repository.loadPage(5) }
+    }
+
+    @Test
     fun keepsTheTextUntilTheArticleChanges() = runTest {
         val article = repository.loadArticles(Now).items.first()
         val text = "<p>First</p>\n<p>Second</p>"
@@ -111,6 +121,14 @@ class ArticlesRepositoryTest {
         isOnline = false
         assertEquals(text, repository.loadContent(edited.copy(modified = "2026-12-24T10:00:00")))
         assertFailsWith<IllegalStateException> { repository.loadContent(article.copy(id = 4)) }
+    }
+
+    @Test
+    fun findsAnArticleByItsTitleAndAuthor() = runTest {
+        val article = repository.loadArticles(Now).items.first().copy(title = "Veganes Café", author = "Kim")
+
+        assertTrue(article.matchesQuery("kim cafe"))
+        assertFalse(article.matchesQuery("kim sushi"))
     }
 
     @Test
