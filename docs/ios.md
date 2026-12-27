@@ -52,6 +52,7 @@ These functions are declared with `expect` in `commonMain` and need an `actual` 
 | `recurrences` | Dates of recurring events. lib-recur is a Java library, so iOS needs another one. |
 | `rememberAddToCalendar` | Opens a new calendar entry |
 | `rememberShareArticle` | Opens the share sheet. `null` hides the button |
+| `mapsUri` and `mapsSearchUri` | Links for the route button. iOS does not know `geo:`, so they are for Apple Maps |
 | `screenRotation` | Turns the viewing direction on the map |
 | `FullScreenDialog` | Shows photos on the full screen |
 
@@ -61,7 +62,6 @@ Other parts that need work:
 - An HTTP engine for Ktor, because OkHttp does not run on iOS, and the map engine for iOS.
 - A `FileStore` for the stored files, like `DirectoryStore` for Android. Favorites belong into the
   backup, the downloads do not. See `MainActivity.kt`.
-- The route button opens a `geo:` link, which iOS does not know. It needs a link for Apple Maps.
 - A text for the question about the location.
 - `make licenses` lists the libraries of the Android app. iOS needs its own list.
 - UI tests. The current ones use UI Automator, which only exists for Android.

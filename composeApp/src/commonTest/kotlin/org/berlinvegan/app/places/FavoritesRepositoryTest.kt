@@ -14,7 +14,7 @@ class FavoritesRepositoryTest {
         val repository = FavoritesRepository(files, previousFavorites = { setOf("old") })
         assertEquals(setOf("old"), repository.load())
 
-        repository.save(emptySet())
+        repository.save("old", isFavorite = false)
 
         assertEquals(emptySet(), FavoritesRepository(files, previousFavorites = { setOf("old") }).load())
     }

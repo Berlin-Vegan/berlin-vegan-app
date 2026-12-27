@@ -33,6 +33,7 @@ import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.mapsUri
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_call
@@ -148,7 +149,7 @@ private fun Actions(place: Place) {
     val links = LocalUriHandler.current
     Row {
         ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
-            links.openUri(place.mapsUri)
+            links.openUri(mapsUri(place.coordinates, place.name))
         }
         place.phone?.let {
             ActionButton(Res.drawable.call, Res.string.action_call) { links.openUri(phoneUri(it)) }

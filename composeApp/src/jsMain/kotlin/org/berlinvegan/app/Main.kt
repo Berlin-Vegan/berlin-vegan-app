@@ -1,7 +1,6 @@
 package org.berlinvegan.app
 
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.window.ComposeViewport
@@ -9,6 +8,7 @@ import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.setSingletonImageLoaderFactory
 import coil3.network.ktor3.KtorNetworkFetcherFactory
+import kotlinx.browser.document
 import org.berlinvegan.app.articles.ArticlesRepository
 import org.berlinvegan.app.events.EventsRepository
 import org.berlinvegan.app.places.FavoritesRepository
@@ -29,7 +29,7 @@ fun main() {
         val client = browserHttpClient()
         val places = PlacesRepository(files, client)
         val favorites = FavoritesRepository(files)
-        val events = EventsRepository(files, client)
+        val events = EventsRepository(files, client) { calendarUrl(it, document.baseURI) }
         val articles = ArticlesRepository(files, client)
         ComposeViewport(
             viewportContainerId = FRAME_ID,
@@ -40,8 +40,7 @@ fun main() {
                 ImageLoader.Builder(context).components { add(KtorNetworkFetcherFactory(client)) }.build()
             }
             BrowserBackHandler()
-            val browser = LocalUriHandler.current
-            CompositionLocalProvider(LocalUriHandler provides remember(browser) { MapLinks(browser) }) {
+            CompositionLocalProvider(LocalUriHandler provides BrowserLinks) {
                 App(
                     placesRepository = places,
                     favoritesRepository = favorites,

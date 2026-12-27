@@ -13,9 +13,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.berlinvegan.app.FileStore
+import org.berlinvegan.app.WEBSITE
 import org.berlinvegan.app.ignoringErrors
 
-private const val DATA_URL = "https://www.berlin-vegan.de/app/data"
+private const val DATA_URL = "$WEBSITE/app/data"
 
 /** Loads the places and keeps a copy in [files], so the app also works without a connection. */
 class PlacesRepository(private val files: FileStore, private val client: HttpClient) {

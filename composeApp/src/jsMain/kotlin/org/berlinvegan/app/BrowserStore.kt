@@ -7,14 +7,15 @@ import kotlinx.browser.localStorage
  */
 class BrowserStore(private val prefix: String) : FileStore {
 
-    override suspend fun read(name: String): String? = localStorage.getItem(prefix + name)
+    override suspend fun read(name: String): String? = withBrowserErrors { localStorage.getItem(prefix + name) }
 
-    override suspend fun write(name: String, text: String) {
-        try {
-            localStorage.setItem(prefix + name, text)
-        } catch (e: Throwable) {
-            // An error of the browser is no Exception in Kotlin. The usual reason is that the storage is full.
-            throw IllegalStateException("The browser cannot store $name", e)
-        }
+    override suspend fun write(name: String, text: String) =
+        withBrowserErrors { localStorage.setItem(prefix + name, text) }
+
+    /** An error of the browser is no Exception in Kotlin. The storage can be full, or the user has blocked it. */
+    private fun <T> withBrowserErrors(block: () -> T): T = try {
+        block()
+    } catch (e: Throwable) {
+        throw IllegalStateException("The browser does not store data", e)
     }
 }

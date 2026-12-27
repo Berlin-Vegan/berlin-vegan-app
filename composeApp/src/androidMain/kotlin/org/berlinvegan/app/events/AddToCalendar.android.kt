@@ -34,7 +34,7 @@ private fun Event.toIntent() = Intent(Intent.ACTION_INSERT, CalendarContract.Eve
     .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, isAllDay)
     .putExtra(CalendarContract.Events.TITLE, title)
     .putExtra(CalendarContract.Events.EVENT_LOCATION, location)
-    .putExtra(CalendarContract.Events.DESCRIPTION, listOfNotNull(website, description).joinToString("\n\n"))
+    .putExtra(CalendarContract.Events.DESCRIPTION, calendarText)
 
 private fun milliseconds(time: LocalDateTime, zone: TimeZone = BerlinTimeZone): Long =
     time.toInstant(zone, TransitionHandler.USE_OFFSET_BEFORE).toEpochMilliseconds()

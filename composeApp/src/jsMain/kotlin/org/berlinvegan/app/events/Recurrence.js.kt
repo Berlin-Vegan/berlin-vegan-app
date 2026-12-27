@@ -17,16 +17,14 @@ internal actual fun recurrences(
     start: LocalDateTime,
     isAllDay: Boolean,
     until: LocalDateTime,
-): List<LocalDateTime> {
-    val dates = try {
-        val parsedRule = Ical.Recur.fromString(rule)
-        parsedRule.until = parsedRule.until?.lastTimeInBerlin()?.toIcal()
-        parsedRule.iterator(if (isAllDay) Ical.Time.fromDateString("${start.date}") else start.toIcal())
-    } catch (e: Throwable) {
-        // An error of a JavaScript library is no Exception in Kotlin.
-        throw IllegalArgumentException("Invalid rule", e)
-    }
-    return generateSequence { dates.next()?.toLocalDateTime() }.takeWhile { it < until }.toList()
+): List<LocalDateTime> = try {
+    val parsedRule = Ical.Recur.fromString(rule)
+    parsedRule.until = parsedRule.until?.lastTimeInBerlin()?.toIcal()
+    val dates = parsedRule.iterator(if (isAllDay) Ical.Time.fromDateString("${start.date}") else start.toIcal())
+    generateSequence { dates.next()?.toLocalDateTime() }.takeWhile { it < until }.toList()
+} catch (e: Throwable) {
+    // An error of a JavaScript library is no Exception in Kotlin.
+    throw IllegalArgumentException("Invalid rule", e)
 }
 
 /** The end of a rule is usually in UTC. If it is only a day, the event still takes place on it. */

@@ -60,7 +60,6 @@ kotlin {
             implementation(libs.androidx.navigation.compose)
             implementation(libs.androidx.navigationevent.compose)
             implementation(libs.kotlinx.datetime)
-            implementation(libs.kotlinx.io.core)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
             // Reads the HTML of the articles.
@@ -78,6 +77,7 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
+            implementation(libs.kotlinx.io.core)
             implementation(libs.ktor.client.okhttp)
             // Calculates recurring events. It is a Java library, so the browser uses ical.js and iOS will need another one.
             implementation(libs.lib.recur)

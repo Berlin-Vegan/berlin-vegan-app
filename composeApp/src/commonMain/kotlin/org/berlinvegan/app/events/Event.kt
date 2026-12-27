@@ -39,6 +39,9 @@ data class Event(
 
     fun isOn(day: LocalDate): Boolean = day in start.date..lastDay
 
+    /** The text for an entry in the user's own calendar. */
+    internal val calendarText: String get() = listOfNotNull(website, description).joinToString("\n\n")
+
     /** Everything that the search looks at, see [matchesQuery]. */
     internal val searchText: String by lazy {
         listOfNotNull(title, location, description).joinToString("\n").simplified()

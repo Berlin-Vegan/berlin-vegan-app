@@ -18,11 +18,12 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import org.berlinvegan.app.Daily
 import org.berlinvegan.app.FileStore
 import org.berlinvegan.app.LenientJson
+import org.berlinvegan.app.WEBSITE
 import org.berlinvegan.app.ignoringErrors
 import org.berlinvegan.app.readJson
 import org.berlinvegan.app.writeJson
 
-private const val API_URL = "https://www.berlin-vegan.de/wp-json/wp/v2"
+private const val API_URL = "$WEBSITE/wp-json/wp/v2"
 
 /** The most that the server allows. */
 private const val PAGE_SIZE = 100

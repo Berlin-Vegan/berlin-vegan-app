@@ -24,7 +24,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.ktor.http.encodeURLParameter
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
@@ -34,6 +33,7 @@ import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.linkStyles
+import org.berlinvegan.app.mapsSearchUri
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_add_to_calendar
 import org.berlinvegan.app.resources.action_route
@@ -91,7 +91,7 @@ private fun EventDetails(
         Row {
             event.location?.let {
                 ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
-                    links.openUri("geo:0,0?q=${it.encodeURLParameter()}")
+                    links.openUri(mapsSearchUri(it))
                 }
             }
             event.website?.let {

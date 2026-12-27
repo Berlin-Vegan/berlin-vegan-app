@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -114,11 +115,12 @@ class PlacesViewModel(
     }
 
     fun onFavoriteToggled(placeId: String) {
-        _uiState.update { it.copy(favorites = it.favorites.toggle(placeId)) }
+        val state = _uiState.updateAndGet { it.copy(favorites = it.favorites.toggle(placeId)) }
+        val isFavorite = placeId in state.favorites
         viewModelScope.launch {
-            // One at a time and always the current state, so the last change wins.
+            // One at a time, so the last change wins.
             favoritesLock.withLock {
-                ignoringErrors("Saving favorites") { favoritesRepository.save(_uiState.value.favorites) }
+                ignoringErrors("Saving favorites") { favoritesRepository.save(placeId, isFavorite) }
             }
         }
     }

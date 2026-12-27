@@ -28,6 +28,9 @@ internal fun BrowserBackHandler() {
  * The browser only tells a page about its back button if it leaves an entry of the page in its history. So every step
  * into the app adds an entry. They are only counted, the app itself knows the way back. If there are too many, the last
  * step back leaves the page and skips them.
+ *
+ * The navigation library can do this too, but only for pages. It does not know that "back" also closes a photo, the
+ * filters or the list on the map.
  */
 private class BrowserBackInput : NavigationEventInput() {
 

@@ -18,5 +18,9 @@ class FavoritesRepository(
 
     suspend fun load(): Set<String> = files.readJson(FILE_NAME) ?: previousFavorites()
 
-    suspend fun save(placeIds: Set<String>) = files.writeJson(FILE_NAME, placeIds)
+    /** Changes only this place, because the app can be open in two tabs of a browser. */
+    suspend fun save(placeId: String, isFavorite: Boolean) {
+        val stored = load()
+        files.writeJson(FILE_NAME, if (isFavorite) stored + placeId else stored - placeId)
+    }
 }

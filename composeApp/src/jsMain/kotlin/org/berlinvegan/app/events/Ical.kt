@@ -2,6 +2,8 @@
 
 package org.berlinvegan.app.events
 
+import kotlin.js.Date
+
 /** The parts of the library ical.js that the app uses. */
 @JsName("default")
 internal external object Ical {
@@ -20,8 +22,11 @@ internal external object Ical {
             /** For example "2027-01-15". */
             fun fromDateString(text: String): Time
 
-            /** For example "2027-01-15T19:00:00". A "Z" at the end stands for UTC. */
+            /** For example "2027-01-15T19:00:00". */
             fun fromDateTimeString(text: String): Time
+
+            /** Without the parts of a second. */
+            fun fromJSDate(date: Date, useUTC: Boolean): Time
         }
     }
 

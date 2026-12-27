@@ -33,7 +33,6 @@ class PlaceDetailsTest {
         assertEquals(listOf(Photo("https://example.org/1.jpg", 500, 361)), place.photos)
         assertEquals(setOf(PlaceFeature.OutdoorSeats, PlaceFeature.Wifi), place.features)
         assertEquals("https://www.berlin-vegan.de/rezension/test-co/", place.reviewUrl)
-        assertEquals("geo:52.5,13.4?q=52.5,13.4(Test%20%26%20Co)", place.mapsUri)
     }
 
     @Test

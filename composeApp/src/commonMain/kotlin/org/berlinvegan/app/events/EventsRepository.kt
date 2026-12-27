@@ -30,11 +30,18 @@ private val PostalCode = Regex("""\b\d{5}\b""")
 /** Many recurring events have no end, so there has to be a limit. */
 private val ShownPeriod = DatePeriod(years = 1)
 
-private fun calendarUrl(calendarId: String) =
+private fun googleCalendarUrl(calendarId: String) =
     "https://calendar.google.com/calendar/ical/${calendarId.replace("@", "%40")}/public/basic.ics"
 
-/** Loads the current and future events and keeps them in [files], so the app also works without a connection. */
-class EventsRepository(private val files: FileStore, private val client: HttpClient) {
+/**
+ * Loads the current and future events and keeps them in [files], so the app also works without a connection.
+ * [calendarUrl] gets the ID of a calendar.
+ */
+class EventsRepository(
+    private val files: FileStore,
+    private val client: HttpClient,
+    private val calendarUrl: (String) -> String = ::googleCalendarUrl,
+) {
 
     /** The events from the last successful download. */
     suspend fun storedEvents(): Daily<Event>? = files.readJson(FILE_NAME)

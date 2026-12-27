@@ -156,7 +156,7 @@ The debug app has its own ID, `org.berlin_vegan.bvapp.debug`, and can be install
 next to the Play Store app. The UI tests are a separate app with fixed data and do not
 touch the installed one. Unlock the phone before you start them.
 
-[CI](.github/workflows/ci.yml) runs `make check` and the UI tests on Android 10 and
+[CI](.github/workflows/ci.yml) runs `make check`, `make web-test` and the UI tests on Android 10 and
 Android 17 for every pull request and every push to `main`.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).

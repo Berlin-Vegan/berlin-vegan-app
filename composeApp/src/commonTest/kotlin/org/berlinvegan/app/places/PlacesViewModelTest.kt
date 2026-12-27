@@ -103,6 +103,19 @@ class PlacesViewModelTest {
         assertEquals(2, state.places.size)
     }
 
+    /** The web version can be open in two tabs, which share the stored files. */
+    @Test
+    fun keepsFavoritesFromTwoOpenApps() = runTest {
+        val first = newViewModel().apply { awaitLoaded() }
+        val second = newViewModel().apply { awaitLoaded() }
+
+        first.onFavoriteToggled("shop")
+        while (FavoritesRepository(files).load() != setOf("shop")) yield()
+        second.onFavoriteToggled("restaurant")
+
+        while (FavoritesRepository(files).load() != setOf("shop", "restaurant")) yield()
+    }
+
     @Test
     fun keepsFavorites() = runTest {
         val viewModel = newViewModel()
