@@ -433,7 +433,7 @@ app still builds and passes the tests.
 
 - Website content belongs to the project owner. Photos from venues or volunteers
   need permission that covers the app.
-- The app is licensed under the GPL, version 3, and the repository will be public. The old apps are
+- The app is licensed under the GPL, version 3, and the repository is public. The old apps are
   licensed under the GPL too, the web map under the AGPL. The new app is written from scratch and
   copies no code from them. Version 2 of the GPL would not fit, because most libraries use Apache 2.0.
 - The name, the logo and the content are not part of that license. Berlin-Vegan has the rights to the logo.

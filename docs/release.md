@@ -70,8 +70,7 @@ For every release:
    `git tag -a v4.0.0-beta.1`, then `git push origin v4.0.0-beta.1`.
 3. Check that the workflow is green, and install the APK from the release.
 
-While the repository is private, only people with access to it can open the release. Testers have to allow their browser
-to install apps.
+Everyone can download the APK from the release. Testers have to allow their browser to install apps.
 
 ## Before every release
 
