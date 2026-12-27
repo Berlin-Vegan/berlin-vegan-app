@@ -26,6 +26,7 @@ import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.TitleBar
+import org.berlinvegan.app.cardArea
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.articles_load_failed
@@ -60,7 +61,7 @@ internal fun MagazineScreen(
                 onRefresh = { viewModel.load(force = true) },
             ) {
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize().cardArea(),
                     state = listState,
                     contentPadding = PagePadding,
                     verticalArrangement = Arrangement.spacedBy(12.dp),

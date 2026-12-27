@@ -334,6 +334,7 @@ five sections: home, map, events, magazine and more.
   All other links open in the browser. The app opens only addresses of websites, email addresses, phone numbers and
   places, because many people can write into the calendars.
 - The page of a place starts with one large photo, like an article. The other photos are in a row at the end.
+- The panel of the selected place on the map shows a small photo next to the text, so the panel stays low.
 - A tap on a photo of an article or a place shows it on the full screen, where the user can
   zoom in, swipe to the other photos and pull the photo down to close it. The app loads the larger version only then.
 - The link for a new place opens the form itself, not the page about it.
@@ -341,7 +342,8 @@ five sections: home, map, events, magazine and more.
   places, events and articles. The search button of the events opens the same page for events
   only. The search above the map only filters the places there. The search looks at title and
   author of an article, not at its text, which the app does not have yet.
-- Each search (start screen, events, map) offers its last four searches while the field is empty.
+- The search of the start screen and the one of the events offer their last four searches while the field is empty.
+  Without one, nothing is there. The search on the map offers none, because the list would cover the map.
   The app keeps a search when the user presses the search key or opens a result. The searches
   stay on the device, are not part of the backup, and the user can clear them.
 - AboutLibraries collects the licenses. `make licenses` writes them to a file in the
@@ -419,7 +421,7 @@ app still builds and passes the tests.
   new app as an update. The Play Store shows more than 10,000 downloads and the
   last update on 2024-06-09.
 - The version code must be higher than the highest one in the Play Store. The old
-  repository contains 37 (version 3.7.0). The new app is 4.0.0-beta until it is
+  repository contains 37 (version 3.7.0). The new app is 4.0.0-beta.1 and so on until it is
   finished, and the first release is 4.0.0. Every upload to the Play Store needs a higher version code,
   so a beta there uses one up.
 - Development does not depend on the handover of the account and the key. Test builds use a debug key.

@@ -21,9 +21,9 @@ private const val FILE_NAME = "searches.json"
 /** A short list that fits above the keyboard. */
 private const val MAX_SEARCHES = 4
 
-/** Each search has its own list, because a word for an event finds nothing on the map. */
+/** Each search has its own list, because a word for a place finds no event. */
 @Serializable
-enum class SearchKind { Everything, Events, Map }
+enum class SearchKind { Everything, Events }
 
 /** Remembers the last searches on the device, the newest first. */
 class RecentSearchesViewModel(private val files: FileStore) : ViewModel() {

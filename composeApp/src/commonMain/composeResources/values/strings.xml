@@ -239,5 +239,4 @@
     <string name="map_source_maplibre_text">The software: draws the map in the app from the tiles</string>
     <string name="recent_searches">Recent searches</string>
     <string name="clear_recent_searches">Clear</string>
-    <string name="no_recent_searches">Your last searches will appear here.</string>
 </resources>

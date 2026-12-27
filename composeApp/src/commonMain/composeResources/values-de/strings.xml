@@ -229,5 +229,4 @@
     <string name="map_source_maplibre_text">Die Software: zeichnet die Karte in der App aus den Kacheln</string>
     <string name="recent_searches">Letzte Suchen</string>
     <string name="clear_recent_searches">Löschen</string>
-    <string name="no_recent_searches">Hier erscheinen deine letzten Suchen.</string>
 </resources>

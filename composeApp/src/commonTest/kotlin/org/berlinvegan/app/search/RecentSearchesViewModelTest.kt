@@ -47,12 +47,12 @@ class RecentSearchesViewModelTest {
     fun clearsOnlyOneKind() = runTest {
         val viewModel = RecentSearchesViewModel(files)
         viewModel.add(SearchKind.Events, "brunch")
-        viewModel.add(SearchKind.Map, "pizza")
+        viewModel.add(SearchKind.Everything, "pizza")
         // The test dispatcher does not keep the order of changes that wait for the file. The main thread does.
         assertEquals(listOf("brunch"), viewModel.saved(SearchKind.Events))
         viewModel.clear(SearchKind.Events)
 
         assertEquals(emptyList(), viewModel.saved(SearchKind.Events))
-        assertEquals(listOf("pizza"), viewModel.saved(SearchKind.Map))
+        assertEquals(listOf("pizza"), viewModel.saved(SearchKind.Everything))
     }
 }

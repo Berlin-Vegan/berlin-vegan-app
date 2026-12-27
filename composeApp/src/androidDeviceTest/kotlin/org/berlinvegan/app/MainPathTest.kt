@@ -144,11 +144,8 @@ class MainPathTest {
         find(remove).click()
         assertGone(bistro)
 
-        // The empty field offers the last search.
         find(By.text(text(Res.string.reset))).click()
-        find(By.clazz(EditText::class.java)).click()
-        find(By.text("spandau")).click()
-        find(bistro)
+        find(By.text("Café Mitte"))
     }
 
     @Test

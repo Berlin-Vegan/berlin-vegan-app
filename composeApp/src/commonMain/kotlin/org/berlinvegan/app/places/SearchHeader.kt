@@ -22,13 +22,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.MessageCard
@@ -50,7 +47,6 @@ import org.berlinvegan.app.resources.search_hint
 import org.berlinvegan.app.resources.switch_restaurants
 import org.berlinvegan.app.resources.switch_shops
 import org.berlinvegan.app.resources.tune
-import org.berlinvegan.app.search.RecentSearches
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
@@ -64,12 +60,8 @@ internal fun SearchHeader(
     state: PlacesUiState,
     resultCount: Int,
     today: LocalDate,
-    recentSearches: List<String>,
-    onClearRecentSearches: () -> Unit,
     onSearch: () -> Unit,
 ) {
-    val focusManager = LocalFocusManager.current
-    var isSearching by remember { mutableStateOf(false) }
     var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -80,7 +72,7 @@ internal fun SearchHeader(
                 onSearch = onSearch,
                 sheetFilterCount = state.filter.sheetCount,
                 onOpenFilters = { isFilterSheetOpen = true },
-                modifier = fieldModifier.onFocusChanged { isSearching = it.hasFocus },
+                modifier = fieldModifier,
             )
         }
         BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
@@ -99,26 +91,6 @@ internal fun SearchHeader(
                     KindSwitch(state.kind, viewModel::onKindSelected, Modifier.weight(1f))
                 }
             }
-        }
-        if (isSearching && viewModel.query.isBlank() && recentSearches.isNotEmpty()) {
-            Surface(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                shape = MaterialTheme.shapes.large,
-                color = MaterialTheme.colorScheme.background,
-                shadowElevation = 2.dp,
-            ) {
-                RecentSearches(
-                    searches = recentSearches,
-                    onSelect = {
-                        viewModel.onQueryChanged(it)
-                        focusManager.clearFocus()
-                        onSearch()
-                    },
-                    onClear = onClearRecentSearches,
-                    modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
-                )
-            }
-            return@Column
         }
         QuickFilters(state.filter, state.hasNewPlaces(today), state.categories, viewModel::onFilterChanged)
         if (resultCount == 0 && state.places.isNotEmpty()) {

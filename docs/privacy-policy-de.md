@@ -55,7 +55,9 @@ Android-Einstellungen ausschalten.
 
 ### Letzte Suchen
 
-Die App merkt sich für jede Suche die letzten vier Suchbegriffe. Mit „Löschen“ entfernst du sie.
+Die App merkt sich für die Suche auf der Startseite und die Suche bei den Events jeweils die
+letzten vier Suchbegriffe. Für die Suche auf der Karte merkt sie sich nichts. Mit „Löschen“
+entfernst du sie.
 Sie werden nicht gesichert.
 
 ### Zwischengespeicherte Inhalte

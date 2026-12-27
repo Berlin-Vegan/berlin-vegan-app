@@ -57,6 +57,7 @@ import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlePlaceholder
 import org.berlinvegan.app.articles.ArticlesViewModel
+import org.berlinvegan.app.cardArea
 import org.berlinvegan.app.events.EventCard
 import org.berlinvegan.app.events.EventPlaceholder
 import org.berlinvegan.app.events.EventsViewModel
@@ -158,7 +159,7 @@ internal fun HomeScreen(
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
-            modifier = Modifier.padding(padding),
+            modifier = Modifier.padding(padding).cardArea(),
             state = listState,
             contentPadding = PagePaddingWithoutTop,
             verticalArrangement = Arrangement.spacedBy(12.dp),

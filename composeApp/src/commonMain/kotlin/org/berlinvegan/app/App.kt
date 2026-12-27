@@ -5,7 +5,6 @@ import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -167,7 +166,7 @@ private fun PageChange.stayBelow(): ExitTransition =
 private fun PageChange.appearBelow(): EnterTransition =
     if (initialState.isMap) fadeIn(SectionFade) else EnterTransition.None
 
-/** Of all places, because only the list on the map shows cards with a photo. */
+/** Of all places, because only the list and the panel on the map show a photo. */
 private const val PLACE_ORIGIN = "map"
 
 /** Lets the start screen appear without a stutter. */
@@ -255,7 +254,7 @@ fun App(
     BerlinVeganTheme(isDark) {
         CompositionLocalProvider(LocalUriHandler provides links) {
             Box(Modifier.fillMaxSize()) {
-                SharedTransitionLayout {
+                MovingPhotosLayout {
                     NavHost(
                         navController = navController,
                         startDestination = HomeRoute,
@@ -407,7 +406,6 @@ fun App(
                             MovingPhotos(mapPage, PLACE_ORIGIN) {
                                 MapScreen(
                                     viewModel = placesViewModel,
-                                    recentSearchesViewModel = recentSearchesViewModel,
                                     now = now,
                                     isCovered = isMapCovered,
                                     onOpenPlace = openPlace,

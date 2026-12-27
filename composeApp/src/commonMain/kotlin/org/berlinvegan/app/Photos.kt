@@ -52,6 +52,13 @@ private val PhotoRowHeight = 220.dp
 internal val PhotoCorner = 12.dp
 internal val PhotoShape = RoundedCornerShape(PhotoCorner)
 
+/** For a photo at the top of a [RaisedCard], which has the same corners and also clips the photo. */
+internal val CardPhotoShape = RoundedCornerShape(topStart = PhotoCorner, topEnd = PhotoCorner)
+
+/** For a photo next to the text. */
+internal val SmallImageSize = 80.dp
+internal val SmallImageShape = RoundedCornerShape(8.dp)
+
 /**
  * The photo at the top of an article or a place, the first of [count]. It is as wide as on the card in the list, so it
  * does not get smaller on the way here. The [id] belongs to the [movingPhoto].
@@ -62,7 +69,7 @@ internal fun MainPhoto(photo: Photo, id: Any, count: Int, onClick: (Photo, Rect)
         PhotoImage(
             photo = photo,
             contentDescription = stringResource(Res.string.photo_description, 1, count),
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9).movingPhoto(id),
+            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9).movingPhoto(id, cardShape = null),
             onClick = { area -> onClick(photo, area) },
         )
         PhotoCaption(photo)
@@ -100,9 +107,10 @@ internal fun PhotoImage(photo: Photo, contentDescription: String?, modifier: Mod
     WebImage(
         url = photo.url,
         contentDescription = contentDescription,
-        modifier = modifier
-            .onPlaced { coordinates = it }
+        modifier = Modifier
             .clip(PhotoShape)
+            .then(modifier)
+            .onPlaced { coordinates = it }
             .clickable(role = Role.Button) {
                 coordinates?.let { onClick(Rect(it.positionOnScreen(), it.size.toSize())) }
             },

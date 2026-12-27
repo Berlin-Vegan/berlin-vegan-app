@@ -1,9 +1,11 @@
 package org.berlinvegan.app.search
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.minus
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
@@ -11,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -38,6 +39,7 @@ import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlesViewModel
 import org.berlinvegan.app.articles.matchesQuery
+import org.berlinvegan.app.cardArea
 import org.berlinvegan.app.events.EventCard
 import org.berlinvegan.app.events.EventsViewModel
 import org.berlinvegan.app.events.matchesQuery
@@ -52,7 +54,6 @@ import org.berlinvegan.app.places.sortedFor
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.events_load_failed
 import org.berlinvegan.app.resources.home_load_failed
-import org.berlinvegan.app.resources.no_recent_searches
 import org.berlinvegan.app.resources.nothing_found
 import org.berlinvegan.app.resources.places
 import org.berlinvegan.app.resources.search_all_hint
@@ -155,22 +156,18 @@ internal fun SearchScreen(
             items(if (showsAll) found else found.take(FIRST_RESULTS), key = key, itemContent = card)
         }
 
+        // The list starts below the bar, but reaches behind the bar of the system.
+        val barPadding = PaddingValues(top = padding.calculateTopPadding())
         LazyColumn(
-            modifier = Modifier.imePadding().fillMaxSize(),
+            modifier = Modifier.padding(barPadding).imePadding().fillMaxSize().cardArea(),
             state = listState,
-            contentPadding = padding + PagePaddingWithoutTop,
+            contentPadding = padding - barPadding + PagePaddingWithoutTop,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (isBlank) {
-                item(key = "recent") {
-                    val searches = recentSearches[kind].orEmpty()
-                    if (searches.isEmpty()) {
-                        Text(
-                            text = stringResource(Res.string.no_recent_searches),
-                            modifier = Modifier.padding(top = 16.dp),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
+                val searches = recentSearches[kind].orEmpty()
+                if (searches.isNotEmpty()) {
+                    item(key = "recent") {
                         RecentSearches(
                             searches = searches,
                             onSelect = {

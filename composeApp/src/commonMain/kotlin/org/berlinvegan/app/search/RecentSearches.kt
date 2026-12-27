@@ -28,9 +28,8 @@ internal fun RecentSearches(
     searches: List<String>,
     onSelect: (String) -> Unit,
     onClear: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
-    Column(modifier) {
+    Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = stringResource(Res.string.recent_searches),

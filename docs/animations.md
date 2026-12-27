@@ -8,7 +8,7 @@ All animations of the app, and where to find them in the code. File names are in
 | Trigger | What moves | Code |
 |---|---|---|
 | Tap on a section in the bottom bar | The pages fade into each other in 200 ms | `SectionFade` in `App.kt` |
-| Tap on an article or a place | The page fades in. If the card has a photo, it grows to the top of the page | `PageMove` in `App.kt`, `MovingPhoto.kt` |
+| Tap on an article or a place | The page fades in. If the card has a photo, it grows to the top of the page, and its corners change from the ones on the card to the ones on the page. The bars around the list stay above it | `PageMove` in `App.kt`, `MovingPhoto.kt` |
 | Tap on a link to another page | The page slides in from the right | `PageMove` in `App.kt` |
 | Way back | The same in reverse, for the button and for the back gesture. With the gesture, the animation follows the finger | `PageMove` in `App.kt` |
 | Content scrolled below the title bar | The bar fades to its own color | `barBackground()` in `TitleBar.kt` |

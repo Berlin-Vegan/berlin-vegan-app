@@ -63,8 +63,6 @@ import org.berlinvegan.app.places.SelectedPlacePanel
 import org.berlinvegan.app.places.SheetHandle
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.places_load_failed
-import org.berlinvegan.app.search.RecentSearchesViewModel
-import org.berlinvegan.app.search.SearchKind
 import org.maplibre.compose.location.HeadingRequest
 import org.maplibre.compose.location.rememberDefaultHeadingProvider
 import org.maplibre.compose.location.rememberLocationState
@@ -88,7 +86,6 @@ internal val mapInsets: WindowInsets
 @Composable
 fun MapScreen(
     viewModel: PlacesViewModel,
-    recentSearchesViewModel: RecentSearchesViewModel,
     now: LocalDateTime,
     isCovered: Boolean,
     onOpenPlace: (String) -> Unit,
@@ -96,12 +93,6 @@ fun MapScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val visiblePlaces = remember(state, viewModel.query, now) { state.visiblePlaces(viewModel.query, now) }
-    val recentSearches by recentSearchesViewModel.searches.collectAsStateWithLifecycle()
-    val rememberSearch = { recentSearchesViewModel.add(SearchKind.Map, viewModel.query) }
-    val openPlace: (String) -> Unit = {
-        rememberSearch()
-        onOpenPlace(it)
-    }
     val locationState = rememberLocationState(
         headingProvider = rememberDefaultHeadingProvider(),
         headingRequest = HeadingRequest { minimumInterval = HeadingInterval },
@@ -174,7 +165,7 @@ fun MapScreen(
                     focusManager.clearFocus()
                     viewModel.onPlaceSelected(it)
                 },
-                onOpenPlace = openPlace,
+                onOpenPlace = onOpenPlace,
                 locationState = locationState,
                 centerOnUser = isLocating,
                 onCenteredOnUser = { isLocating = false },
@@ -209,12 +200,7 @@ fun MapScreen(
                     state = state,
                     resultCount = visiblePlaces.size,
                     today = now.date,
-                    recentSearches = recentSearches[SearchKind.Map].orEmpty(),
-                    onClearRecentSearches = { recentSearchesViewModel.clear(SearchKind.Map) },
-                    onSearch = {
-                        rememberSearch()
-                        scope.launch { sheetState.expand() }
-                    },
+                    onSearch = { scope.launch { sheetState.expand() } },
                 )
                 Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (state.loadState == LoadState.Failed && state.places.isEmpty()) {
@@ -268,7 +254,7 @@ fun MapScreen(
                             position = position,
                             now = now,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            onOpenPlace = openPlace,
+                            onOpenPlace = onOpenPlace,
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
                             // This also counts while the sheet still shrinks after a selected place.
                             modifier = Modifier
@@ -286,7 +272,7 @@ fun MapScreen(
                             now = now,
                             isFavorite = selectedPlace.id in state.favorites,
                             onToggleFavorite = { viewModel.onFavoriteToggled(selectedPlace.id) },
-                            onOpen = { openPlace(selectedPlace.id) },
+                            onOpen = { onOpenPlace(selectedPlace.id) },
                             onClose = { viewModel.onPlaceSelected(null) },
                             modifier = Modifier
                                 .onSizeChanged { panelHeight = with(density) { it.height.toDp() } },

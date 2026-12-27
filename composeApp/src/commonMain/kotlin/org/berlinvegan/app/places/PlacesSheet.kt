@@ -28,18 +28,23 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.CardPhotoShape
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.PlaceholderCard
 import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
+import org.berlinvegan.app.SmallImageShape
+import org.berlinvegan.app.SmallImageSize
 import org.berlinvegan.app.WebImage
+import org.berlinvegan.app.cardArea
 import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.all_places
@@ -78,7 +83,7 @@ internal fun PlacesList(
     ) { LazyListState() }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().cardArea(),
         state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -175,9 +180,23 @@ internal fun SelectedPlacePanel(
             }
             .clickable(onClickLabel = stringResource(Res.string.show_details), onClick = onOpen)
             .then(modifier)
+            .cardArea()
             .padding(vertical = 8.dp),
     ) {
-        PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            place.photos.firstOrNull()?.let {
+                WebImage(
+                    url = it.url,
+                    contentDescription = null,
+                    modifier = Modifier
+                        .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
+                        .size(SmallImageSize)
+                        .clip(SmallImageShape)
+                        .movingPhoto(place.id, SmallImageShape),
+                )
+            }
+            PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
+        }
     }
 }
 
@@ -193,7 +212,7 @@ internal fun PlaceListItem(
 ) {
     RaisedCard(onClick = onClick) {
         place.photos.firstOrNull()?.takeIf { showsPhoto }?.let { photo ->
-            val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id)
+            val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id, CardPhotoShape)
             WebImage(photo.url, contentDescription = null, modifier)
         }
         PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
