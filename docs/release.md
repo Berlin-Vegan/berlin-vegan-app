@@ -99,7 +99,7 @@ to install apps.
 
 ## Screenshots for the README
 
-The four images in `docs/images` show the start screen, the map with a selected place, the list and the
-events. Each exists twice, in the light theme and as `-dark` in the dark theme. GitHub shows the one that
+The five images in `docs/images` show the start screen, the map with a selected place, the events as a list
+and by month, and the magazine. Each exists twice, in the light theme and as `-dark` in the dark theme. GitHub shows the one that
 fits the theme of the reader. All come from an emulator with 1080 x 2400 pixels, in German with a position
 in the center of Berlin. They are scaled to a width of 540 pixels.

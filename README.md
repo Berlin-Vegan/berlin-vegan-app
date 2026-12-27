@@ -7,15 +7,17 @@ Android comes first. An iOS version may follow, see [the notes for iOS](docs/ios
 It would be the fourth generation of the app, see [the earlier versions](docs/history.md).
 
 The app shows restaurants and shops from the live data on a map and in a list, with
-search, filters, favorites and a detail page. It shows the events of the next 12 months as a list and by month, and can add
-them to the calendar of the phone. The magazine shows all articles and reviews, and the
-start screen has a selection from all sections and one search for all of them. The app also
-works without a connection, with the last loaded data.
+search, filters, favorites and a detail page. It shows the events of the next 12 months
+as a list and by month, and can add them to the calendar of the phone. The magazine
+shows all articles and reviews, and the start screen has a selection from all sections
+and one search for all of them. The app also works without a connection, with the last
+loaded data.
 
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/home-dark.png"><img src="docs/images/home.png" alt="Start screen with open places nearby" width="200"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/map-dark.png"><img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="200"></picture>
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/list-dark.png"><img src="docs/images/list.png" alt="List of places sorted by distance" width="200"></picture>
 <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/events-dark.png"><img src="docs/images/events.png" alt="List of events by day" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/events-month-dark.png"><img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events" width="200"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/magazine-dark.png"><img src="docs/images/magazine.png" alt="Magazine with the latest articles" width="200"></picture>
 
 - [Concept](docs/concept.md): scope, data sources, technology, open questions
 - [Animations](docs/animations.md): all animations and where to find them in the code
