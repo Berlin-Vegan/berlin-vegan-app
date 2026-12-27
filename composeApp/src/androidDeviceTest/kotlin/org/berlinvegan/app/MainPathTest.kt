@@ -100,6 +100,8 @@ class MainPathTest {
         } while (!device.wait(Until.gone(listHeading), 2_000) && System.currentTimeMillis() < end)
         find(By.text("Café Mitte")).click()
         find(address)
+        // On a slow device, the address is already there while the page still opens. A person would wait for it.
+        device.waitForIdle()
 
         device.pressBack()
         find(By.text("Café Mitte"))
@@ -126,13 +128,11 @@ class MainPathTest {
         // The search key of the keyboard opens the list.
         openSection(Res.string.tab_map)
         // While the pages fade, a tap still goes to the old one. On a slow device this can take longer.
-        val field = By.clazz(EditText::class.java)
-        val end = System.currentTimeMillis() + TIMEOUT
-        do {
-            find(field).click()
-        } while (!device.wait(Until.hasObject(field.focused(true)), 2_000) && System.currentTimeMillis() < end)
-        enterSearch("spandau")
-        find(bistro)
+        val focusedField = By.clazz(EditText::class.java).focused(true)
+        repeatUntilShown(focusedField) { find(By.clazz(EditText::class.java)).click() }
+        find(focusedField).text = "spandau"
+        // The key can get lost while the keyboard still starts.
+        repeatUntilShown(bistro) { device.pressEnter() }
         assertGone(By.text("Café Mitte"))
 
         find(By.desc(text(Res.string.add_favorite))).click()
@@ -222,10 +222,12 @@ class MainPathTest {
         find(By.text(text(Res.string.link_report_event)))
         assertTrue(device.findObject(developer) == null)
 
-        repeat(3) { device.click(button.x, button.y) }
-        // On a small screen the entry is below the visible part.
-        device.wait(Until.hasObject(developer), 2_000)
-        if (!device.hasObject(developer)) scrollDown()
+        // On a slow device, the taps can be too far apart to count as quick.
+        repeatUntilShown(developer) {
+            repeat(3) { device.click(button.x, button.y) }
+            // On a small screen the entry is below the visible part.
+            if (!device.wait(Until.hasObject(developer), 2_000)) scrollDown()
+        }
         find(developer).click()
         find(By.text(text(Res.string.developer_date_world_vegan_day))).click()
         find(By.text(text(Res.string.developer_night))).click()
@@ -411,6 +413,15 @@ class MainPathTest {
 
     private fun find(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT)) { "Not on the screen: $selector" }
+
+    /** For touches and keys that a slow device can miss. */
+    private fun repeatUntilShown(selector: BySelector, action: () -> Unit) {
+        val end = System.currentTimeMillis() + TIMEOUT
+        do {
+            action()
+        } while (!device.wait(Until.hasObject(selector), 2_000) && System.currentTimeMillis() < end)
+        find(selector)
+    }
 
     private fun assertGone(selector: BySelector) =
         assertTrue("Still on the screen: $selector", device.wait(Until.gone(selector), TIMEOUT))
