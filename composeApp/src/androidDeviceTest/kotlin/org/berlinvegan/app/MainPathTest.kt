@@ -111,6 +111,8 @@ class MainPathTest {
         // The pin is still at the same position, and another tap on it opens the place.
         tapCenterPin()
         find(address)
+        // While the page still moves, a tap would miss the button.
+        device.waitForIdle()
 
         // The review opens in the app, and the way back leads to the place again.
         find(By.text(text(Res.string.action_review))).click()
