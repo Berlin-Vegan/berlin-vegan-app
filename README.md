@@ -6,9 +6,8 @@ Whether it becomes the next official version is not decided yet.
 Android comes first. An iOS version may follow, see [the notes for iOS](docs/ios.md).
 It would be the fourth generation of the app, see [the earlier versions](docs/history.md).
 
-Status: the three milestones for the first release are built. The app shows restaurants and
-shops from the live data on a map and in a list, with search, filters, favorites and a
-detail page. It shows the events of the next 12 months as a list and by month, and can add
+The app shows restaurants and shops from the live data on a map and in a list, with
+search, filters, favorites and a detail page. It shows the events of the next 12 months as a list and by month, and can add
 them to the calendar of the phone. The magazine shows all articles and reviews, and the
 start screen has a selection from all sections and one search for all of them. The app also
 works without a connection, with the last loaded data.
