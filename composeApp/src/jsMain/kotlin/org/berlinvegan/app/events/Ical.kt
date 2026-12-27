@@ -1,0 +1,50 @@
+@file:JsModule("ical.js")
+
+package org.berlinvegan.app.events
+
+/** The parts of the library ical.js that the app uses. */
+@JsName("default")
+internal external object Ical {
+
+    class Time {
+        val year: Int
+        val month: Int
+        val day: Int
+        val hour: Int
+        val minute: Int
+        val second: Int
+        val isDate: Boolean
+        val zone: Zone?
+
+        companion object {
+            /** For example "2027-01-15". */
+            fun fromDateString(text: String): Time
+
+            /** For example "2027-01-15T19:00:00". A "Z" at the end stands for UTC. */
+            fun fromDateTimeString(text: String): Time
+        }
+    }
+
+    class Zone {
+        val tzid: String
+    }
+
+    class Recur {
+        var until: Time?
+        fun iterator(start: Time): RecurIterator
+
+        companion object {
+            fun fromString(text: String): Recur
+        }
+    }
+
+    class RecurIterator {
+        fun next(): Time?
+    }
+
+    class Component(name: String) {
+        fun addPropertyWithValue(name: String, value: Any)
+        fun addSubcomponent(component: Component)
+        override fun toString(): String
+    }
+}

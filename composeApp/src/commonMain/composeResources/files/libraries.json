@@ -2312,46 +2312,6 @@
             ]
         },
         {
-            "uniqueId": "org.jetbrains.compose.annotation-internal:annotation",
-            "name": "Annotation",
-            "description": "Provides source annotations for tooling and readability.",
-            "website": "https://github.com/JetBrains/compose-jb",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-jb.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-jb.git",
-                "url": "https://github.com/JetBrains/compose-jb"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.compose.collection-internal:collection",
-            "name": "collections",
-            "description": "Standalone efficient collections.",
-            "website": "https://github.com/JetBrains/compose-jb",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-jb.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-jb.git",
-                "url": "https://github.com/JetBrains/compose-jb"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "org.jetbrains.compose.components:components-resources",
             "name": "Resources for Compose JB",
             "description": "Resources for Compose JB",
@@ -2532,26 +2492,6 @@
             ]
         },
         {
-            "uniqueId": "org.jetbrains.compose.ui:ui-backhandler",
-            "name": "Compose BackHandler",
-            "description": "Provides BackHandler in Compose Multiplatform projects",
-            "website": "https://github.com/JetBrains/compose-multiplatform",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "url": "https://github.com/JetBrains/compose-multiplatform"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "org.jetbrains.compose.ui:ui-geometry",
             "name": "Compose Geometry",
             "description": "Compose classes related to dimensions without units",
@@ -2592,26 +2532,6 @@
             ]
         },
         {
-            "uniqueId": "org.jetbrains.compose.ui:ui-skiko",
-            "name": "Compose UI Skiko",
-            "description": "Skiko-backed runtime implementations for Compose UI",
-            "website": "https://github.com/JetBrains/compose-multiplatform",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "url": "https://github.com/JetBrains/compose-multiplatform"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "org.jetbrains.compose.ui:ui-text",
             "name": "Compose UI Text",
             "description": "Compose Text primitives and utilities",
@@ -2635,26 +2555,6 @@
             "uniqueId": "org.jetbrains.compose.ui:ui-tooling-preview",
             "name": "Compose UI Preview Tooling",
             "description": "Compose tooling library API. This library provides the API required to declare @Preview composables in user apps.",
-            "website": "https://github.com/JetBrains/compose-multiplatform",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "developerConnection": "scm:git:https://github.com/JetBrains/compose-multiplatform.git",
-                "url": "https://github.com/JetBrains/compose-multiplatform"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.compose.ui:ui-uikit",
-            "name": "Compose UIKit",
-            "description": "Internal iOS UIKit utilities including Objective-C library.",
             "website": "https://github.com/JetBrains/compose-multiplatform",
             "developers": [
                 {
@@ -2744,24 +2644,6 @@
             ],
             "scm": {
                 "url": "https://github.com/Kotlin/kotlinx.atomicfu"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.kotlinx:kotlinx-browser",
-            "name": "kotlinx-browser",
-            "description": "Kotlinx Browser",
-            "website": "https://github.com/Kotlin/kotlinx-browser",
-            "developers": [
-                {
-                    "name": "JetBrains Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "url": "https://github.com/Kotlin/kotlinx-browser"
             },
             "licenses": [
                 "Apache-2.0"
@@ -2894,24 +2776,6 @@
             ]
         },
         {
-            "uniqueId": "org.jetbrains.kotlinx:kotlinx-io-okio",
-            "name": "kotlinx-io-okio",
-            "description": "IO support for Kotlin",
-            "website": "https://github.com/Kotlin/kotlinx-io",
-            "developers": [
-                {
-                    "name": "JetBrains Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "url": "https://github.com/Kotlin/kotlinx-io"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
             "uniqueId": "org.jetbrains.kotlinx:kotlinx-serialization-bom",
             "name": "kotlinx-serialization-bom",
             "description": "Kotlin multiplatform serialization runtime library",
@@ -2960,26 +2824,6 @@
             ],
             "scm": {
                 "url": "https://github.com/Kotlin/kotlinx.serialization"
-            },
-            "licenses": [
-                "Apache-2.0"
-            ]
-        },
-        {
-            "uniqueId": "org.jetbrains.skiko:skiko",
-            "name": "Skiko KMP",
-            "description": "Kotlin Skia bindings",
-            "website": "https://www.github.com/JetBrains/skiko",
-            "developers": [
-                {
-                    "name": "Compose Multiplatform Team",
-                    "organisationUrl": "https://www.jetbrains.com"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://www.github.com/JetBrains/skiko.git",
-                "developerConnection": "scm:git:https://www.github.com/JetBrains/skiko.git",
-                "url": "https://www.github.com/JetBrains/skiko"
             },
             "licenses": [
                 "Apache-2.0"
@@ -3102,25 +2946,6 @@
             "uniqueId": "org.maplibre.nativeffi:maplibre-native-ffi",
             "name": "MapLibre Native FFI Kotlin binding",
             "description": "Low-level Kotlin Multiplatform bindings for the MapLibre Native C API.",
-            "website": "https://github.com/maplibre/maplibre-native-ffi",
-            "developers": [
-                {
-                    "name": "MapLibre contributors"
-                }
-            ],
-            "scm": {
-                "connection": "scm:git:https://github.com/maplibre/maplibre-native-ffi.git",
-                "developerConnection": "scm:git:ssh://git@github.com/maplibre/maplibre-native-ffi.git",
-                "url": "https://github.com/maplibre/maplibre-native-ffi"
-            },
-            "licenses": [
-                "BSD-2-Clause"
-            ]
-        },
-        {
-            "uniqueId": "org.maplibre.nativeffi:maplibre-native-ffi-runtime-metal",
-            "name": "MapLibre Native FFI Metal runtime",
-            "description": "Native Metal runtime for the MapLibre Native FFI Kotlin binding.",
             "website": "https://github.com/maplibre/maplibre-native-ffi",
             "developers": [
                 {

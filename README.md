@@ -41,7 +41,7 @@ loaded data.
 
 | Path | Content |
 |---|---|
-| `composeApp` | Shared Kotlin code: UI, map, data loading and tests |
+| `composeApp` | Shared Kotlin code: UI, map, data loading and tests. The web preview is in `src/jsMain` |
 | `androidApp` | Thin Android shell: manifest, application ID, version |
 | `gradle/libs.versions.toml` | All library versions |
 
@@ -139,12 +139,18 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Run Android lint | `make lint` |
 | Run unit tests, lint and build | `make check` |
 | Build the small and fast app for testers | `make beta` |
+| Start the web preview on <http://localhost:8080> | `make web` |
+| Run the unit tests in the browser | `make web-test` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
 `make` alone lists all commands. The Gradle commands behind them are in the
 [Makefile](Makefile). From another folder, add `-C` and the path, for example
 `make -C ~/dev/berlin-vegan-app install`.
+
+The [web preview](docs/concept.md#later-web-version) shows the app in a browser at the size of
+a phone. `make web` runs until you stop it with Ctrl+C. `make web-test` needs Chrome, or another
+Chromium with its path in `CHROME_BIN`.
 
 The debug app has its own ID, `org.berlin_vegan.bvapp.debug`, and can be installed
 next to the Play Store app. The UI tests are a separate app with fixed data and do not

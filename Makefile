@@ -3,7 +3,7 @@
 GRADLE := ./gradlew
 
 .DEFAULT_GOAL := help
-.PHONY: help install build beta test ui-test lint check licenses clean
+.PHONY: help install build beta test ui-test lint check web web-test licenses clean
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-9s %s\n", $$1, $$2}'
@@ -28,6 +28,12 @@ lint: ## Run Android lint
 
 check: ## Run tests and lint, and build the debug app
 	$(GRADLE) :composeApp:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug
+
+web: ## Start the web preview on http://localhost:8080
+	$(GRADLE) :composeApp:jsBrowserDevelopmentRun
+
+web-test: ## Run the unit tests in Chrome without a window
+	$(GRADLE) :composeApp:jsBrowserTest
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions

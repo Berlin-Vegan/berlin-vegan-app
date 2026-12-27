@@ -81,8 +81,9 @@ fun ArticleScreen(
         scrollState = listState,
         actions = {
             if (article != null) {
-                val share = rememberShareArticle()
-                TooltipIconButton(Res.drawable.share, Res.string.action_share, onClick = { share(article) })
+                rememberShareArticle()?.let { share ->
+                    TooltipIconButton(Res.drawable.share, Res.string.action_share, onClick = { share(article) })
+                }
             }
         },
     ) { padding, _ ->

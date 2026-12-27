@@ -69,7 +69,7 @@ internal fun LocationButton(isWaiting: Boolean, onClick: () -> Unit, modifier: M
     }
 }
 
-/** Explains why there is no position and leads to the right settings. Empty if nothing is wrong. */
+/** Explains why there is no position and leads to the right settings if it can. Empty if nothing is wrong. */
 @Composable
 internal fun LocationProblemCard(state: LocationState) {
     val settings = rememberSystemSettingsLauncher()
@@ -78,13 +78,13 @@ internal fun LocationProblemCard(state: LocationState) {
         state.isDeniedForGood ->
             MessageCard(
                 message = stringResource(Res.string.location_denied),
-                action = openSettings,
+                action = openSettings.takeIf { settings.canOpenApplicationSettings },
                 onAction = { settings.openApplicationSettings() },
             )
         state.isTurnedOff ->
             MessageCard(
                 message = stringResource(Res.string.location_off),
-                action = openSettings,
+                action = openSettings.takeIf { settings.canOpenLocationServicesSettings },
                 onAction = { settings.openLocationServicesSettings() },
             )
     }

@@ -27,8 +27,8 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         // Android backs up favorites. Places, events and articles can be downloaded again, searches stay private.
-        val favorites = FavoritesRepository(FileStore(filesDir.path), applicationContext::favoritesOfOldApps)
-        val localFiles = FileStore(noBackupFilesDir.path)
+        val favorites = FavoritesRepository(DirectoryStore(filesDir.path), applicationContext::favoritesOfOldApps)
+        val localFiles = DirectoryStore(noBackupFilesDir.path)
         val client = HttpClient()
         val places = PlacesRepository(localFiles, client)
         val events = EventsRepository(localFiles, client)

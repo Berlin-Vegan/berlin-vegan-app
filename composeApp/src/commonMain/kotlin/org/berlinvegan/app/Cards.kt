@@ -34,15 +34,16 @@ internal fun Hint(text: String, modifier: Modifier = Modifier) {
     Text(text, modifier, MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
 }
 
+/** Without an [action] there is only the message. */
 @Composable
-fun MessageCard(message: String, action: String, onAction: () -> Unit, modifier: Modifier = Modifier) {
+fun MessageCard(message: String, action: String?, onAction: () -> Unit, modifier: Modifier = Modifier) {
     RaisedCard(modifier) {
         Row(
             Modifier.padding(start = 16.dp, top = 8.dp, end = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(message, Modifier.weight(1f))
-            TextButton(onClick = onAction) { Text(action) }
+            if (action != null) TextButton(onClick = onAction) { Text(action) }
         }
     }
 }

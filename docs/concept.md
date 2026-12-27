@@ -77,14 +77,49 @@ the first release, as Material 3 recommends for wide screens:
 
 ### Later: web version
 
-- The app also runs in the browser, so people can try it without installing it. Like
-  Android, it gets a thin shell around the shared code.
-- All libraries used so far support Kotlin/JS. MapLibre Compose 0.20.0 does not
-  support Kotlin/Wasm, so the web version has to use Kotlin/JS for now.
-- The servers for the places and the map tiles allow requests from other websites.
-- The UI is drawn on a canvas. Search engines cannot read it, so it does not replace
-  the website.
-- Nothing has been built or tested for the web yet.
+The app also runs in the browser, so people can try it without installing it. A first preview exists.
+It is made for a computer and shows the app at the size of a phone, 412 x 900 px, in the middle of
+the window. In a narrow window it fills the window. It is not published yet. `make web` starts it on
+<http://localhost:8080>.
+
+How it works:
+
+- The thin shell is in `composeApp/src/jsMain`. It uses Kotlin/JS, because MapLibre Compose 0.20.0
+  does not support Kotlin/Wasm.
+- The map draws into the same canvas as the app. Dialogs and photos stay inside the frame.
+- A pressed mouse counts as a finger, so it can swipe. The back button of the browser and Escape go
+  back.
+- Downloads and favorites are kept in the local storage of the browser, about 0.8 MB.
+- [ical.js](https://github.com/kewisch/ical.js) calculates recurring events. On 2026-12-27 it gave the
+  same 1,272 events as the Android app. The calendar button downloads an `.ics` file.
+- The route button opens OpenStreetMap.
+
+What a server needs. The likely place is `www.berlin-vegan.de`:
+
+- `./gradlew :composeApp:jsBrowserDistribution` writes the files to
+  `composeApp/build/dist/js/productionExecutable`. The `.map` files are not needed.
+- Browsers do not load the photos of the website for a page on another server. The app asks the server
+  it comes from for `/app/data`, `/wp-json` and `/wp-content`.
+- Google does not allow browsers to load the calendars. The server has to keep a copy of both files next
+  to the page and renew it regularly: `calendars/berlin.vegan@googlemail.com.ics` and
+  `calendars/ep1jalcise1hi3bqses9hk23npgfcuce@import.calendar.google.com.ics`. For local tests,
+  `composeApp/webpack.config.d/local-server.js` passes these requests on.
+- Compression for `.js`, `.wasm`, `.json` and `.ics` files. With gzip, the first visit loads 5.9 MB for the
+  app and 2.4 MB for the calendars, plus places, articles and photos. Without it, the app has 17.8 MB.
+
+Open points:
+
+- Tested on Linux with Chromium and Firefox. With WebKit, the engine of Safari, only the start
+  screen and the map were tested. Safari on a Mac, Edge and phones are not tested.
+- Emojis in the texts of events show as boxes. The app has no font for them, and Compose would load one
+  from Google. A copy on our own server would solve it.
+- The UI is drawn on a canvas. Search engines cannot read it, so it does not replace the website.
+  Whether screen readers can use it is not tested.
+- There is no cone for the viewing direction on the map, and the share button is missing in browsers without a share
+  menu, for example Firefox on a computer.
+- The page with the licenses lists the libraries of the Android app, not ical.js, js-joda and the others
+  that only the web version uses. This has to change before it is published, and the privacy policy has to
+  cover the web version.
 
 ### Not planned
 

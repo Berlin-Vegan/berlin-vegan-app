@@ -92,7 +92,7 @@ class TestActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         val directory = File(cacheDir, UUID.randomUUID().toString()).apply { mkdirs() }
-        val files = FileStore(directory.path)
+        val files = DirectoryStore(directory.path)
         val client = HttpClient(
             MockEngine { request ->
                 val path = request.url.encodedPath
