@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
@@ -18,8 +16,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.clear_search
 import org.berlinvegan.app.resources.close
-import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.stringResource
 
 /** A text field without a background of its own. [actions] follow the button that clears it. */
 @Composable
@@ -42,9 +38,7 @@ internal fun SearchTextField(
         trailingIcon = {
             Row {
                 if (query.isNotEmpty()) {
-                    IconButton(onClick = { onQueryChanged("") }) {
-                        Icon(painterResource(Res.drawable.close), stringResource(Res.string.clear_search))
-                    }
+                    TooltipIconButton(Res.drawable.close, Res.string.clear_search, onClick = { onQueryChanged("") })
                 }
                 actions()
             }

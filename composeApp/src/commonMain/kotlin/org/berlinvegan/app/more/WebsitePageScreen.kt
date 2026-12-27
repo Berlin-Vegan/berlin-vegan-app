@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -49,7 +50,8 @@ internal enum class WebsitePage(val id: Int, val icon: DrawableResource, val lab
 @Composable
 internal fun WebsitePageScreen(page: WebsitePage, viewModel: ArticlesViewModel, onBack: () -> Unit) {
     val title = stringResource(page.label)
-    DetailScaffold(title, onBack) { padding, _ ->
+    val listState = rememberLazyListState()
+    DetailScaffold(title, onBack, listState) { padding, _ ->
         var attempt by remember { mutableIntStateOf(0) }
         val content by contentState(page, attempt, mainPhoto = null) { viewModel.contentOfPage(page.id) }
         when (val current = content) {
@@ -61,12 +63,13 @@ internal fun WebsitePageScreen(page: WebsitePage, viewModel: ArticlesViewModel, 
             }
             is Content.Loaded -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
+                state = listState,
                 contentPadding = padding + PaddingValues(bottom = ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // The bar already shows the title.
                 val blocks = current.article.blocks.dropWhile { it is ArticleBlock.Heading && it.text.text == title }
-                items(blocks) { Block(it, showPhoto = {}) }
+                items(blocks) { Block(it, showPhoto = { _, _ -> }) }
             }
         }
     }

@@ -85,7 +85,7 @@ internal fun FilterSheet(
                     Text(stringResource(Res.string.reset))
                 }
                 Button(onClick = { scope.launch { sheetState.hide() }.invokeOnCompletion { onDismiss() } }) {
-                    Text(pluralStringResource(Res.plurals.show_places, resultCount, resultCount))
+                    RollingCount(pluralStringResource(Res.plurals.show_places, resultCount, resultCount), resultCount)
                 }
             }
         }

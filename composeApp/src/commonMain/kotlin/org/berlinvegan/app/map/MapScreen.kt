@@ -81,7 +81,7 @@ internal val mapInsets: WindowInsets
 
 /**
  * The map with the search on top. The list of the same places is a sheet that can be pulled over the map.
- * [isCovered] is true while another screen lies on top.
+ * [isCovered] is true while another screen lies on top. [onOpenPlace] also gets whether the tapped card has a photo.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -90,7 +90,7 @@ fun MapScreen(
     recentSearchesViewModel: RecentSearchesViewModel,
     now: LocalDateTime,
     isCovered: Boolean,
-    onOpenPlace: (String) -> Unit,
+    onOpenPlace: (placeId: String, withPhoto: Boolean) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -99,7 +99,7 @@ fun MapScreen(
     val rememberSearch = { recentSearchesViewModel.add(SearchKind.Map, viewModel.query) }
     val openPlace: (String) -> Unit = {
         rememberSearch()
-        onOpenPlace(it)
+        onOpenPlace(it, false)
     }
     val locationState = rememberLocationState(
         headingProvider = rememberDefaultHeadingProvider(),
@@ -266,12 +266,17 @@ fun MapScreen(
                             position = position,
                             now = now,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                            onOpenPlace = openPlace,
+                            onOpenPlace = {
+                                rememberSearch()
+                                onOpenPlace(it.id, it.photos.isNotEmpty())
+                            },
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
+                            // This also counts while the sheet still shrinks after a selected place.
                             modifier = Modifier
                                 .onGloballyPositioned { listTop = it.positionInWindow().y }
                                 .graphicsLayer {
-                                    val pulled = sheetAreaBottom - listTop
+                                    val closedTop = sheetAreaBottom - (peekHeight - listHeaderHeight).toPx()
+                                    val pulled = closedTop - listTop
                                     alpha = (pulled / FadeDistance.toPx()).coerceIn(0f, 1f)
                                 },
                         )

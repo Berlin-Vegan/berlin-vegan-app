@@ -1,5 +1,6 @@
 package org.berlinvegan.app.places
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -31,6 +32,7 @@ import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_call
@@ -65,15 +67,17 @@ import org.jetbrains.compose.resources.stringResource
 fun PlaceScreen(viewModel: PlacesViewModel, placeId: String, now: LocalDateTime, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val place = state.places.find { it.id == placeId }
+    val scrollState = rememberScrollState()
     DetailScaffold(
         title = place?.name.orEmpty(),
         onBack = onBack,
+        scrollState = scrollState,
         actions = {
             if (place != null) FavoriteButton(placeId in state.favorites) { viewModel.onFavoriteToggled(placeId) }
         },
     ) { padding, _ ->
         if (place != null) {
-            PlaceDetails(place, now, padding)
+            PlaceDetails(place, now, scrollState, padding)
         } else {
             MissingContent(
                 loadState = state.loadState,
@@ -87,13 +91,23 @@ fun PlaceScreen(viewModel: PlacesViewModel, placeId: String, now: LocalDateTime,
 }
 
 @Composable
-private fun PlaceDetails(place: Place, now: LocalDateTime, contentPadding: PaddingValues) {
+private fun PlaceDetails(
+    place: Place,
+    now: LocalDateTime,
+    scrollState: ScrollState,
+    contentPadding: PaddingValues,
+) {
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(vertical = 8.dp),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(contentPadding).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         if (place.photos.isNotEmpty()) {
-            PhotoRow(place.photos, PaddingValues(horizontal = SidePadding), rememberPhotoViewer(place.photos))
+            PhotoRow(
+                photos = place.photos,
+                contentPadding = PaddingValues(horizontal = SidePadding),
+                onClick = rememberPhotoViewer(place.photos),
+                firstModifier = Modifier.movingPhoto(place.id),
+            )
         }
         Column(
             Modifier.padding(horizontal = SidePadding),

@@ -1,10 +1,12 @@
 package org.berlinvegan.app
 
+import android.graphics.Color
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewTreeObserver
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import io.ktor.client.HttpClient
@@ -33,10 +35,25 @@ class MainActivity : ComponentActivity() {
         val articles = ArticlesRepository(localFiles, client)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {
-            App(places, favorites, events, articles, searchFiles = localFiles, version, onReady = { isReady = true })
+            App(
+                placesRepository = places,
+                favoritesRepository = favorites,
+                eventsRepository = events,
+                articlesRepository = articles,
+                searchFiles = localFiles,
+                version = version,
+                onReady = { isReady = true },
+                onDesignChange = ::showSystemBars,
+            )
         }
         // After a return to the app, any screen can be the first one.
         if (savedInstanceState == null) keepSplashScreen()
+    }
+
+    /** Gives the bars of the system symbols that fit the design of the app, which can differ from the system. */
+    private fun showSystemBars(isDark: Boolean) {
+        val style = SystemBarStyle.auto(Color.TRANSPARENT, Color.TRANSPARENT) { isDark }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
     }
 
     /** Keeps the splash screen until the stored data is ready, so that the parts do not appear one by one. */

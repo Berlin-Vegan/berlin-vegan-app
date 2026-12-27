@@ -181,4 +181,23 @@ class CalendarReaderTest {
 
         assertEquals(mapOf(now.date to listOf(running), LocalDate(2027, 1, 3) to listOf(next)), byDay)
     }
+
+    @Test
+    fun keepsAnEventWithABrokenLink() {
+        val events = read(
+            """
+            UID:broken
+            SUMMARY:Broken
+            DTSTART:20270115T180000Z
+            DESCRIPTION:<a href="https://www.google.com/url?q=https://example.org/100%zz">Link</a>
+            """,
+            """
+            UID:good
+            SUMMARY:Good
+            DTSTART:20270116T180000Z
+            """,
+        )
+
+        assertEquals(listOf("Broken", "Good"), events.map { it.title })
+    }
 }

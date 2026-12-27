@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +43,7 @@ import kotlinx.datetime.monthsUntil
 import kotlinx.datetime.plus
 import org.berlinvegan.app.DateTexts
 import org.berlinvegan.app.RaisedCard
+import org.berlinvegan.app.TooltipIconButton
 import org.berlinvegan.app.rememberDateTexts
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.chevron_left
@@ -52,9 +51,7 @@ import org.berlinvegan.app.resources.chevron_right
 import org.berlinvegan.app.resources.next_month
 import org.berlinvegan.app.resources.previous_month
 import org.berlinvegan.app.resources.weekdays
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
-import org.jetbrains.compose.resources.stringResource
 
 private const val DAYS_PER_WEEK = 7
 
@@ -137,21 +134,24 @@ private fun MonthHeader(month: String, pager: PagerState) {
     // The target counts, so that quick taps skip several months.
     fun showPage(page: Int) = scope.launch { pager.animateScrollToPage(page) }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        IconButton(onClick = { showPage(pager.targetPage - 1) }, enabled = pager.targetPage > 0) {
-            Icon(painterResource(Res.drawable.chevron_left), stringResource(Res.string.previous_month))
-        }
+        TooltipIconButton(
+            icon = Res.drawable.chevron_left,
+            label = Res.string.previous_month,
+            onClick = { showPage(pager.targetPage - 1) },
+            enabled = pager.targetPage > 0,
+        )
         Text(
             text = month,
             modifier = Modifier.weight(1f).semantics { heading() },
             style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
-        IconButton(
+        TooltipIconButton(
+            icon = Res.drawable.chevron_right,
+            label = Res.string.next_month,
             onClick = { showPage(pager.targetPage + 1) },
             enabled = pager.targetPage < pager.pageCount - 1,
-        ) {
-            Icon(painterResource(Res.drawable.chevron_right), stringResource(Res.string.next_month))
-        }
+        )
     }
 }
 
@@ -193,7 +193,7 @@ private fun Weeks(
                                 eventCount = eventCounts[day] ?: 0,
                                 texts = texts,
                                 onSelect = { onSelectDay(day) },
-                                modifier = Modifier.fillMaxWidth().height(48.dp).padding(1.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(1.dp),
                             )
                         }
                     }

@@ -1,10 +1,18 @@
 package org.berlinvegan.app
 
+import androidx.compose.animation.AnimatedContentScope
+import androidx.compose.animation.AnimatedContentTransitionScope
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,6 +23,7 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.only
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,6 +41,7 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraphBuilder
@@ -56,6 +66,8 @@ import org.berlinvegan.app.events.EventsViewModel
 import org.berlinvegan.app.home.HomeScreen
 import org.berlinvegan.app.map.MapScreen
 import org.berlinvegan.app.more.AboutScreen
+import org.berlinvegan.app.more.DeveloperOptions
+import org.berlinvegan.app.more.DeveloperScreen
 import org.berlinvegan.app.more.LicensesScreen
 import org.berlinvegan.app.more.MapSourcesScreen
 import org.berlinvegan.app.more.MoreScreen
@@ -74,8 +86,9 @@ private object HomeRoute
 @Serializable
 private object MapRoute
 
+/** The [origin] is the page whose card was tapped. The photo of the card grows into this page, see [MovingPhotos]. */
 @Serializable
-private data class PlaceRoute(val placeId: String)
+private data class PlaceRoute(val placeId: String, val origin: String? = null)
 
 @Serializable
 private object EventsRoute
@@ -89,11 +102,15 @@ private data class SearchRoute(val eventsOnly: Boolean)
 @Serializable
 private object MagazineRoute
 
+/** The origin works as in [PlaceRoute]. */
 @Serializable
-private data class ArticleRoute(val articleId: Int)
+private data class ArticleRoute(val articleId: Int, val origin: String? = null)
 
 @Serializable
 private object MoreRoute
+
+@Serializable
+private object DeveloperRoute
 
 @Serializable
 private object AboutRoute
@@ -117,10 +134,49 @@ private val Section.route: Any
         Section.More -> MoreRoute
     }
 
+private typealias PageChange = AnimatedContentTransitionScope<NavBackStackEntry>
+
+private val SectionFade = tween<Float>(durationMillis = 200)
+
+/** How a page opens. It closes in the reverse way, also with the back gesture. */
+private enum class PageMove(val open: EnterTransition, val close: ExitTransition) {
+    Fade(fadeIn(SectionFade), fadeOut(SectionFade)),
+
+    /** The photo moves from the card, so the page itself must not. */
+    FadeWithPhoto(fadeIn(), fadeOut()),
+    None(EnterTransition.None, ExitTransition.None),
+    Slide(slideInHorizontally { it }, slideOutHorizontally { it }),
+}
+
+private val NavBackStackEntry.move: PageMove
+    get() = when {
+        Section.entries.any { destination.hasRoute(it.route::class) } -> PageMove.Fade
+        destination.hasRoute<SearchRoute>() -> PageMove.None
+        destination.hasRoute<ArticleRoute>() && toRoute<ArticleRoute>().origin != null -> PageMove.FadeWithPhoto
+        destination.hasRoute<PlaceRoute>() && toRoute<PlaceRoute>().origin != null -> PageMove.FadeWithPhoto
+        else -> PageMove.Slide
+    }
+
+// The page below stays as it is. Only next to the map it has to fade too: the page of the map is empty, because the map
+// lies below all pages.
+
+private val NavBackStackEntry.isMap get() = destination.hasRoute<MapRoute>()
+
+private fun PageChange.stayBelow(): ExitTransition =
+    if (targetState.isMap) fadeOut(SectionFade) else ExitTransition.KeepUntilTransitionsFinished
+
+private fun PageChange.appearBelow(): EnterTransition =
+    if (initialState.isMap) fadeIn(SectionFade) else EnterTransition.None
+
+private const val MAP_ORIGIN = "map"
+
 /** Lets the start screen appear without a stutter. */
 private val MapScreenDelay = 1.seconds
 
-/** Calls [onReady] when the start screen shows the stored data. */
+/**
+ * Calls [onReady] when the start screen shows the stored data, and [onDesignChange] at the start and whenever the app
+ * changes between light and dark. The bars of the system must follow it.
+ */
 @Composable
 fun App(
     placesRepository: PlacesRepository,
@@ -130,13 +186,18 @@ fun App(
     searchFiles: FileStore,
     version: String,
     onReady: () -> Unit = {},
+    onDesignChange: (isDark: Boolean) -> Unit = {},
 ) {
     // All screens use the same places and filters, events and articles.
     val placesViewModel = viewModel { PlacesViewModel(placesRepository, favoritesRepository) }
     val eventsViewModel = viewModel { EventsViewModel(eventsRepository) }
     val articlesViewModel = viewModel { ArticlesViewModel(articlesRepository) }
     val recentSearchesViewModel = viewModel { RecentSearchesViewModel(searchFiles) }
-    val now by currentBerlinTime()
+    val developerOptions = viewModel { DeveloperOptions() }
+    val time by currentBerlinTime()
+    val now = developerOptions.dateFor(time)
+    val isDark = developerOptions.isDark(isSystemInDarkTheme())
+    LaunchedEffect(isDark) { onDesignChange(isDark) }
     val loadAll = {
         placesViewModel.load()
         eventsViewModel.load()
@@ -159,7 +220,11 @@ fun App(
         isMapScreenBuilt = true
     }
 
+    // The map is not part of its page, but its photos move together with the page. Null while the page is not there.
+    var mapPage by remember { mutableStateOf<AnimatedVisibilityScope?>(null) }
+
     val openSection: (Section) -> Unit = { section ->
+        if (section == Section.More) developerOptions.onMoreTapped()
         navController.navigate(section.route) {
             popUpTo<HomeRoute> { saveState = true }
             launchSingleTop = true
@@ -169,10 +234,11 @@ fun App(
     val openPage: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
     val openPlace: (String) -> Unit = { openPage(PlaceRoute(it)) }
     val openEvent: (String) -> Unit = { openPage(EventRoute(it)) }
-    val openArticle: (Int) -> Unit = { articleId ->
+    fun openArticle(articleId: Int, origin: String? = null) {
         // An article can open another one, so launchSingleTop would replace it. This only ignores a second tap.
         val top = navController.currentBackStackEntry?.takeIf { it.destination.hasRoute<ArticleRoute>() }
-        if (top?.toRoute<ArticleRoute>()?.articleId != articleId) navController.navigate(ArticleRoute(articleId))
+        if (top?.toRoute<ArticleRoute>()?.articleId == articleId) return
+        navController.navigate(ArticleRoute(articleId, origin))
     }
 
     // Every link to an article of the website opens in the app.
@@ -186,144 +252,175 @@ fun App(
         }
     }
 
-    BerlinVeganTheme {
+    BerlinVeganTheme(isDark) {
         CompositionLocalProvider(LocalUriHandler provides links) {
             Box(Modifier.fillMaxSize()) {
-                NavHost(
-                    navController = navController,
-                    startDestination = HomeRoute,
-                    modifier = Modifier.fillMaxSize(),
-                    enterTransition = { EnterTransition.None },
-                    exitTransition = { ExitTransition.KeepUntilTransitionsFinished },
-                    popEnterTransition = { EnterTransition.None },
-                    popExitTransition = { ExitTransition.None },
-                ) {
-                    composable<HomeRoute> {
-                        HomeScreen(
-                            placesViewModel = placesViewModel,
-                            eventsViewModel = eventsViewModel,
-                            articlesViewModel = articlesViewModel,
-                            now = now,
-                            onSearch = { openPage(SearchRoute(eventsOnly = false)) },
-                            onOpenPlace = openPlace,
-                            onOpenEvent = openEvent,
-                            onOpenArticle = openArticle,
-                            onOpenSection = openSection,
-                            onRetry = loadAll,
-                            onReady = {
-                                isHomeReady = true
-                                onReady()
-                            },
-                        )
+                SharedTransitionLayout {
+                    NavHost(
+                        navController = navController,
+                        startDestination = HomeRoute,
+                        modifier = Modifier.fillMaxSize(),
+                        enterTransition = { targetState.move.open },
+                        exitTransition = { stayBelow() },
+                        popEnterTransition = { appearBelow() },
+                        popExitTransition = { initialState.move.close },
+                        // The page follows the back gesture in the same way. By default, it would get smaller.
+                        predictivePopEnterTransition = { appearBelow() },
+                        predictivePopExitTransition = { initialState.move.close },
+                    ) {
+                        composable<HomeRoute> { entry ->
+                            MovingPhotos(this, entry.id) {
+                                HomeScreen(
+                                    placesViewModel = placesViewModel,
+                                    eventsViewModel = eventsViewModel,
+                                    articlesViewModel = articlesViewModel,
+                                    now = now,
+                                    isNight = developerOptions.isNight(now),
+                                    onSearch = { openPage(SearchRoute(eventsOnly = false)) },
+                                    onOpenPlace = openPlace,
+                                    onOpenEvent = openEvent,
+                                    onOpenArticle = { openArticle(it, origin = entry.id) },
+                                    onOpenSection = openSection,
+                                    onRetry = loadAll,
+                                    onReady = {
+                                        isHomeReady = true
+                                        onReady()
+                                    },
+                                )
+                            }
+                        }
+                        composable<SearchRoute> { entry ->
+                            MovingPhotos(this, entry.id) {
+                                SearchScreen(
+                                    eventsOnly = entry.toRoute<SearchRoute>().eventsOnly,
+                                    placesViewModel = placesViewModel,
+                                    eventsViewModel = eventsViewModel,
+                                    articlesViewModel = articlesViewModel,
+                                    recentSearchesViewModel = recentSearchesViewModel,
+                                    now = now,
+                                    onOpenPlace = openPlace,
+                                    onOpenEvent = openEvent,
+                                    onOpenArticle = { openArticle(it, origin = entry.id) },
+                                    onRetry = loadAll,
+                                    onBack = { navController.popBackStack<SearchRoute>(inclusive = true) },
+                                )
+                            }
+                        }
+                        composable<MapRoute> {
+                            DisposableEffect(Unit) {
+                                mapPage = this@composable
+                                onDispose { if (mapPage === this@composable) mapPage = null }
+                            }
+                        }
+                        detailPage<PlaceRoute>(navController) { route, onBack ->
+                            MovingPhotos(this, route.origin) {
+                                PlaceScreen(
+                                    viewModel = placesViewModel,
+                                    placeId = route.placeId,
+                                    now = now,
+                                    onBack = onBack,
+                                )
+                            }
+                        }
+                        composable<EventsRoute> {
+                            EventsScreen(
+                                viewModel = eventsViewModel,
+                                now = now,
+                                onSearch = { openPage(SearchRoute(eventsOnly = true)) },
+                                onOpenEvent = openEvent,
+                                onOpenSection = openSection,
+                            )
+                        }
+                        detailPage<EventRoute>(navController) { route, onBack ->
+                            EventScreen(
+                                viewModel = eventsViewModel,
+                                eventId = route.eventId,
+                                now = now,
+                                onBack = onBack,
+                            )
+                        }
+                        composable<MagazineRoute> { entry ->
+                            MovingPhotos(this, entry.id) {
+                                MagazineScreen(
+                                    viewModel = articlesViewModel,
+                                    today = now.date,
+                                    onOpenArticle = { openArticle(it, origin = entry.id) },
+                                    onOpenSection = openSection,
+                                )
+                            }
+                        }
+                        detailPage<ArticleRoute>(navController) { route, onBack ->
+                            MovingPhotos(this, route.origin) {
+                                ArticleScreen(
+                                    viewModel = articlesViewModel,
+                                    articleId = route.articleId,
+                                    today = now.date,
+                                    onBack = onBack,
+                                )
+                            }
+                        }
+                        composable<MoreRoute> {
+                            MoreScreen(
+                                developerOptions = developerOptions,
+                                onOpenDeveloper = { openPage(DeveloperRoute) },
+                                onOpenAbout = { openPage(AboutRoute) },
+                                onOpenSection = openSection,
+                            )
+                        }
+                        detailPage<DeveloperRoute>(navController) { _, onBack ->
+                            DeveloperScreen(developerOptions, onBack)
+                        }
+                        detailPage<AboutRoute>(navController) { _, onBack ->
+                            AboutScreen(
+                                version = version,
+                                isNight = developerOptions.isNight(now),
+                                onOpenPage = { openPage(WebsitePageRoute(it.name)) },
+                                onOpenMapSources = { openPage(MapSourcesRoute) },
+                                onOpenLicenses = { openPage(LicensesRoute) },
+                                onBack = onBack,
+                            )
+                        }
+                        detailPage<WebsitePageRoute>(navController) { route, onBack ->
+                            WebsitePageScreen(
+                                page = WebsitePage.valueOf(route.name),
+                                viewModel = articlesViewModel,
+                                onBack = onBack,
+                            )
+                        }
+                        detailPage<MapSourcesRoute>(navController) { _, onBack ->
+                            MapSourcesScreen(onBack = onBack)
+                        }
+                        detailPage<LicensesRoute>(navController) { _, onBack ->
+                            LicensesScreen(onBack = onBack)
+                        }
                     }
-                    composable<SearchRoute> { entry ->
-                        SearchScreen(
-                            eventsOnly = entry.toRoute<SearchRoute>().eventsOnly,
-                            placesViewModel = placesViewModel,
-                            eventsViewModel = eventsViewModel,
-                            articlesViewModel = articlesViewModel,
-                            recentSearchesViewModel = recentSearchesViewModel,
-                            now = now,
-                            onOpenPlace = openPlace,
-                            onOpenEvent = openEvent,
-                            onOpenArticle = openArticle,
-                            onRetry = loadAll,
-                            onBack = { navController.popBackStack<SearchRoute>(inclusive = true) },
-                        )
-                    }
-                    composable<MapRoute> {}
-                    detailPage<PlaceRoute>(navController) { route, onBack ->
-                        PlaceScreen(
-                            viewModel = placesViewModel,
-                            placeId = route.placeId,
-                            now = now,
-                            onBack = onBack,
-                        )
-                    }
-                    composable<EventsRoute> {
-                        EventsScreen(
-                            viewModel = eventsViewModel,
-                            now = now,
-                            onSearch = { openPage(SearchRoute(eventsOnly = true)) },
-                            onOpenEvent = openEvent,
-                            onOpenSection = openSection,
-                        )
-                    }
-                    detailPage<EventRoute>(navController) { route, onBack ->
-                        EventScreen(
-                            viewModel = eventsViewModel,
-                            eventId = route.eventId,
-                            now = now,
-                            onBack = onBack,
-                        )
-                    }
-                    composable<MagazineRoute> {
-                        MagazineScreen(
-                            viewModel = articlesViewModel,
-                            today = now.date,
-                            onOpenArticle = openArticle,
-                            onOpenSection = openSection,
-                        )
-                    }
-                    detailPage<ArticleRoute>(navController) { route, onBack ->
-                        ArticleScreen(
-                            viewModel = articlesViewModel,
-                            articleId = route.articleId,
-                            today = now.date,
-                            onBack = onBack,
-                        )
-                    }
-                    composable<MoreRoute> {
-                        MoreScreen(
-                            onOpenAbout = { openPage(AboutRoute) },
-                            onOpenSection = openSection,
-                        )
-                    }
-                    detailPage<AboutRoute>(navController) { _, onBack ->
-                        AboutScreen(
-                            version = version,
-                            onOpenPage = { openPage(WebsitePageRoute(it.name)) },
-                            onOpenMapSources = { openPage(MapSourcesRoute) },
-                            onOpenLicenses = { openPage(LicensesRoute) },
-                            onBack = onBack,
-                        )
-                    }
-                    detailPage<WebsitePageRoute>(navController) { route, onBack ->
-                        WebsitePageScreen(
-                            page = WebsitePage.valueOf(route.name),
-                            viewModel = articlesViewModel,
-                            onBack = onBack,
-                        )
-                    }
-                    detailPage<MapSourcesRoute>(navController) { _, onBack ->
-                        MapSourcesScreen(onBack = onBack)
-                    }
-                    detailPage<LicensesRoute>(navController) { _, onBack ->
-                        LicensesScreen(onBack = onBack)
-                    }
-                }
-                if (isMapScreenBuilt) {
-                    // The map stays below all other screens. Inside the NavHost it would be removed and
-                    // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
-                    // It comes after the NavHost here, so its handling of the back gesture wins.
-                    val semantics = if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier
-                    // Otherwise the hidden search could take the focus and open the keyboard.
-                    val focus = Modifier
-                        .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
-                        .focusGroup()
-                    Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
-                        MapScreen(
-                            viewModel = placesViewModel,
-                            recentSearchesViewModel = recentSearchesViewModel,
-                            now = now,
-                            isCovered = isMapCovered,
-                            onOpenPlace = openPlace,
-                            // The bar below already keeps the distance to the buttons of the system.
-                            modifier = Modifier.weight(1f).consumeWindowInsets(
-                                WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
-                            ),
-                        )
-                        BottomBar(Section.Map, openSection)
+                    if (isMapScreenBuilt) {
+                        // The map stays below all other screens. Inside the NavHost it would be removed and
+                        // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
+                        // It comes after the NavHost here, so its handling of the back gesture wins.
+                        val semantics = if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier
+                        // Otherwise the hidden search could take the focus and open the keyboard.
+                        val focus = Modifier
+                            .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
+                            .focusGroup()
+                        Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
+                            MovingPhotos(mapPage, MAP_ORIGIN) {
+                                MapScreen(
+                                    viewModel = placesViewModel,
+                                    recentSearchesViewModel = recentSearchesViewModel,
+                                    now = now,
+                                    isCovered = isMapCovered,
+                                    onOpenPlace = { placeId, withPhoto ->
+                                        openPage(PlaceRoute(placeId, MAP_ORIGIN.takeIf { withPhoto }))
+                                    },
+                                    // The bar below already keeps the distance to the buttons of the system.
+                                    modifier = Modifier.weight(1f).consumeWindowInsets(
+                                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+                                    ),
+                                )
+                            }
+                            BottomBar(Section.Map, openSection)
+                        }
                     }
                 }
             }
@@ -331,16 +428,11 @@ fun App(
     }
 }
 
-/** A page that slides in from the side. On the way back, the page below it stays in place. */
+/** A page about one thing, with a way back. */
 private inline fun <reified T : Any> NavGraphBuilder.detailPage(
     navController: NavController,
-    noinline content: @Composable (route: T, onBack: () -> Unit) -> Unit,
-) = composable<T>(
-    enterTransition = { slideInHorizontally { it } },
-    // Without this, the page below would slide in too.
-    popEnterTransition = { EnterTransition.None },
-    popExitTransition = { slideOutHorizontally { it } },
-) { entry ->
+    noinline content: @Composable AnimatedContentScope.(route: T, onBack: () -> Unit) -> Unit,
+) = composable<T> { entry ->
     val route = entry.toRoute<T>()
     // Names the page to close: an article can lie on top of another one, and a second tap must not close more.
     content(route) { navController.popBackStack(route, inclusive = true) }

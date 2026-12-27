@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlin.time.Duration.Companion.seconds
 import org.berlinvegan.app.MessageCard
+import org.berlinvegan.app.WithTooltip
 import org.berlinvegan.app.places.Coordinates
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
@@ -53,16 +54,17 @@ internal fun LocationState.requestPermissionIfPossible() {
 
 @Composable
 internal fun LocationButton(isWaiting: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    SmallFloatingActionButton(
-        onClick = onClick,
-        modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.raised,
-        contentColor = MaterialTheme.colorScheme.primary,
-    ) {
-        if (isWaiting) {
-            CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
-        } else {
-            Icon(painterResource(Res.drawable.my_location), stringResource(Res.string.center_on_location))
+    WithTooltip(stringResource(Res.string.center_on_location), modifier) {
+        SmallFloatingActionButton(
+            onClick = onClick,
+            containerColor = MaterialTheme.colorScheme.raised,
+            contentColor = MaterialTheme.colorScheme.primary,
+        ) {
+            if (isWaiting) {
+                CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+            } else {
+                Icon(painterResource(Res.drawable.my_location), stringResource(Res.string.center_on_location))
+            }
         }
     }
 }

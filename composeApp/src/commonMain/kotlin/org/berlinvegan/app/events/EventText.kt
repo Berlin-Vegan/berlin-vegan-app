@@ -1,6 +1,8 @@
 package org.berlinvegan.app.events
 
 import com.fleeksoft.ksoup.parser.Parser
+import io.ktor.http.URLDecodeException
+import io.ktor.http.URLParserException
 import io.ktor.http.Url
 
 private val LineBreaks = Regex("""<br\s*/?>|</(?:p|div|li|h\d|tr)>""", RegexOption.IGNORE_CASE)
@@ -25,9 +27,17 @@ internal fun htmlToText(html: String): String = html
     .replace(BlankLines, "\n\n")
     .trim()
 
-/** Google sends clicks through its own server first. */
-private fun String.withoutGoogleRedirect(): String =
-    if (startsWith("https://www.google.com/url?")) Url(this).parameters["q"] ?: this else this
+/** Google sends clicks through its own server first. A broken address stays as it is. */
+private fun String.withoutGoogleRedirect(): String {
+    if (!startsWith("https://www.google.com/url?")) return this
+    return try {
+        Url(this).parameters["q"] ?: this
+    } catch (_: URLParserException) {
+        this
+    } catch (_: URLDecodeException) {
+        this
+    }
+}
 
 /** Reads them as in an attribute, so an address with "&copy=2" stays as it is. */
 private fun String.decodeEntities(): String =

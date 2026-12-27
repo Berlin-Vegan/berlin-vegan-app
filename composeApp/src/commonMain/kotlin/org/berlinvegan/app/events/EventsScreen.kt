@@ -1,5 +1,7 @@
 package org.berlinvegan.app.events
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableDefaults
@@ -22,11 +24,9 @@ import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,17 +34,23 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.GraphicsLayerScope
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -54,6 +60,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.launch
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -70,6 +77,9 @@ import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.TitleBar
+import org.berlinvegan.app.TooltipIconButton
+import org.berlinvegan.app.barBackground
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
@@ -108,23 +118,31 @@ internal fun EventsScreen(
         listState.jumpToTop()
     }
 
+    val viewSwitch = @Composable { modifier: Modifier ->
+        SegmentedSwitch(
+            options = listOf(false, true),
+            selected = state.showsMonth,
+            label = { showsMonth -> if (showsMonth) Res.string.view_month else Res.string.view_list },
+            onSelect = viewModel::onViewSelected,
+            modifier = modifier,
+        )
+    }
+    // Large text leaves no space for it next to the title.
+    val hasOwnRow = LocalWindowInfo.current.containerDpSize.width / LocalDensity.current.fontScale < WidthForOneRow
+
     Scaffold(
         topBar = {
-            TopAppBar(
-                title = { Text(stringResource(Res.string.tab_events)) },
-                actions = {
-                    IconButton(onClick = onSearch) {
-                        Icon(painterResource(Res.drawable.search), stringResource(Res.string.search_events))
-                    }
-                    SegmentedSwitch(
-                        options = listOf(false, true),
-                        selected = state.showsMonth,
-                        label = { showsMonth -> if (showsMonth) Res.string.view_month else Res.string.view_list },
-                        onSelect = viewModel::onViewSelected,
-                        modifier = Modifier.padding(end = 12.dp),
-                    )
-                },
-            )
+            Column(Modifier.barBackground(listState)) {
+                TitleBar(
+                    title = stringResource(Res.string.tab_events),
+                    content = listState,
+                    actions = {
+                        TooltipIconButton(Res.drawable.search, Res.string.search_events, onSearch)
+                        if (!hasOwnRow) viewSwitch(Modifier.padding(end = 12.dp))
+                    },
+                )
+                if (hasOwnRow) viewSwitch(Modifier.fillMaxWidth().padding(horizontal = SidePadding))
+            }
         },
         bottomBar = { BottomBar(Section.Events, onOpenSection, onSelectAgain = showToday) },
     ) { padding ->
@@ -150,6 +168,9 @@ internal fun EventsScreen(
     }
 }
 
+/** With the normal font size. */
+private val WidthForOneRow = 315.dp
+
 @Composable
 private fun ListView(
     state: EventsUiState,
@@ -167,8 +188,17 @@ private fun ListView(
     val currentDay by remember(headings) {
         derivedStateOf { headings.entries.lastOrNull { it.value <= listState.firstVisibleItemIndex }?.key }
     }
-    // Without an animation, which would stutter on the way to a day far away.
-    val showDay: (LocalDate) -> Unit = { day -> listState.requestScrollToItem(headings.getValue(day)) }
+    val scope = rememberCoroutineScope()
+    val change = remember { DayChange() }
+    // Without scrolling, which would stutter on the way to a day far away.
+    val showDay: (LocalDate) -> Unit = { day ->
+        val position = headings.getValue(day)
+        scope.launch {
+            change.run(isForward = position > listState.firstVisibleItemIndex) {
+                listState.requestScrollToItem(position)
+            }
+        }
+    }
     Column {
         currentDay?.let { day ->
             DayStrip(
@@ -177,9 +207,10 @@ private fun ListView(
                 lastDay = headings.keys.last(),
                 eventCount = { eventsByDay[it]?.size ?: 0 },
                 onSelectDay = showDay,
+                modifier = Modifier.barBackground(listState),
             )
         }
-        EventsColumn(PagePaddingWithoutTop, listState) {
+        EventsColumn(PagePaddingWithoutTop, listState, Modifier.clipToBounds().changing(change)) {
             loadFailedCard(state, viewModel)
             eventsByDay.forEach { (day, events) ->
                 stickyHeader(key = day.toString()) {
@@ -193,6 +224,30 @@ private fun ListView(
         }
     }
 }
+
+/** Fades the list out and in again at another day. A later day comes from below, an earlier one from above. */
+private class DayChange {
+    private val visibility = Animatable(1f)
+    private var side = 0
+
+    suspend fun run(isForward: Boolean, jump: () -> Unit) {
+        val origin = if (isForward) 1 else -1
+        side = -origin
+        visibility.animateTo(0f, tween(durationMillis = 90))
+        jump()
+        side = origin
+        visibility.animateTo(1f, tween(durationMillis = 220))
+    }
+
+    fun GraphicsLayerScope.apply() {
+        alpha = visibility.value
+        translationY = side * (1 - visibility.value) * ChangeDistance.toPx()
+    }
+}
+
+private val ChangeDistance = 32.dp
+
+private fun Modifier.changing(change: DayChange) = graphicsLayer { with(change) { apply() } }
 
 @Composable
 private fun MonthView(

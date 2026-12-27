@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -138,10 +139,12 @@ private enum class MapSource(
  */
 @Composable
 internal fun MapSourcesScreen(onBack: () -> Unit) {
-    DetailScaffold(stringResource(Res.string.map_sources), onBack) { padding, _ ->
+    val listState = rememberLazyListState()
+    DetailScaffold(stringResource(Res.string.map_sources), onBack, listState) { padding, _ ->
         val links = LocalUriHandler.current
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            state = listState,
             contentPadding = padding + PagePadding,
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

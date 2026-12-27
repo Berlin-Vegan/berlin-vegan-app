@@ -15,7 +15,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -24,7 +23,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -55,6 +53,7 @@ import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.Section
+import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlePlaceholder
 import org.berlinvegan.app.articles.ArticlesViewModel
@@ -111,13 +110,13 @@ private const val EVENT_COUNT = 3
 private val LocatingTime = 5.seconds
 
 /** A short selection from all sections. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeScreen(
     placesViewModel: PlacesViewModel,
     eventsViewModel: EventsViewModel,
     articlesViewModel: ArticlesViewModel,
     now: LocalDateTime,
+    isNight: Boolean,
     onSearch: () -> Unit,
     onOpenPlace: (String) -> Unit,
     onOpenEvent: (String) -> Unit,
@@ -154,7 +153,7 @@ internal fun HomeScreen(
     StoredDataMessage(parts.any { (state, items) -> state == LoadState.Failed && items.isNotEmpty() }, snackbar)
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(Res.string.app_title)) }) },
+        topBar = { TitleBar(stringResource(Res.string.app_title), listState) },
         bottomBar = { BottomBar(Section.Home, onOpenSection, onSelectAgain = listState::jumpToTop) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -169,8 +168,17 @@ internal fun HomeScreen(
             if (parts.any { (state, items) -> state == LoadState.Failed && items.isEmpty() }) {
                 item(key = "problem") { LoadFailedCard(Res.string.home_load_failed, onRetry) }
             }
-            item(key = "map") {
-                MapCard(places.places.size, places.places.count { it.isNew(now.date) }) { onOpenSection(Section.Map) }
+            // One large card is enough. The bar at the bottom also leads to the map.
+            if (now.date.isWorldVeganDay()) {
+                item(key = "world-vegan-day") { WorldVeganDayCard(isNight) }
+            } else {
+                item(key = "map") {
+                    MapCard(
+                        placeCount = places.places.size,
+                        newCount = places.places.count { it.isNew(now.date) },
+                        onClick = { onOpenSection(Section.Map) },
+                    )
+                }
             }
             if (nearby.isNotEmpty() && position != null) {
                 heading(Res.string.open_nearby)

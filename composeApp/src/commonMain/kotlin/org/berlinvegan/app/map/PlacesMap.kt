@@ -1,7 +1,9 @@
 package org.berlinvegan.app.map
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -24,18 +26,23 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
+import org.berlinvegan.app.WithTooltip
 import org.berlinvegan.app.isDark
+import org.berlinvegan.app.places.Bounce
 import org.berlinvegan.app.places.Place
 import org.berlinvegan.app.places.VeganStatus
 import org.berlinvegan.app.raised
@@ -70,6 +77,7 @@ import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.overlay.AttributionDefaults
+import org.maplibre.compose.overlay.CompassDefaults
 import org.maplibre.compose.overlay.DisappearingCompassButton
 import org.maplibre.compose.overlay.ExpandingAttributionButton
 import org.maplibre.compose.overlay.MapOverlay
@@ -92,6 +100,9 @@ private const val GROUPS_LAYER = "place-groups"
 private const val SELECTED_LAYER = "selected-place"
 private const val SELECTED_PIN_SCALE = 1.5f
 private const val USER_ZOOM = 14.0
+
+/** The map needs a bit less to show a new symbol. */
+private val SymbolFadeTime = 500.milliseconds
 
 /** Smallest distance between a selected pin and the panel below it. */
 private val PinMargin = 24.dp
@@ -126,7 +137,11 @@ fun PlacesMap(
     // Remembered, because getUri opens the file each time.
     val baseStyle = remember(style) { BaseStyle.Uri(Res.getUri("files/$style")) }
     val placesData = remember(places) { GeoJsonData.Features(places.toGeoJson()) }
-    val selectedData = remember(selectedPlace) { GeoJsonData.Features(listOfNotNull(selectedPlace).toGeoJson()) }
+    val growth = remember(selectedPlace?.id) { PinGrowth() }
+    if (selectedPlace != null) LaunchedEffect(growth) { growth.run() }
+    val selectedData = remember(selectedPlace, growth.isInMap) {
+        GeoJsonData.Features(listOfNotNull(selectedPlace.takeIf { growth.isInMap }).toGeoJson())
+    }
 
     // The map reports a tap about 300 ms late. If a pin was hit, the map may already have moved by then.
     var lastTapHitPin by remember { mutableStateOf(false) }
@@ -163,6 +178,13 @@ fun PlacesMap(
         },
         overlay = {
             MapCover(mapState)
+            if (selectedPlace != null && growth.isAboveMap) {
+                GrowingPin(
+                    status = selectedPlace.veganStatus,
+                    scale = { growth.scale.value },
+                    modifier = Modifier.placedAt(selectedPlace.coordinates.toPosition(), Alignment.BottomCenter),
+                )
+            }
             // Below the map controls, so a tap on a control does not reach a pin behind it.
             PlaceTapArea(
                 mapState = mapState,
@@ -185,8 +207,42 @@ fun PlacesMap(
             }
             // Not part of the default controls, because the search would cover it there.
             Box(Modifier.fillMaxSize().padding(contentPadding).padding(top = headerHeight, end = 16.dp)) {
-                DisappearingCompassButton(Modifier.align(Alignment.TopEnd))
+                WithTooltip(CompassDefaults.contentDescription(), Modifier.align(Alignment.TopEnd)) {
+                    DisappearingCompassButton()
+                }
             }
+        },
+    )
+}
+
+/**
+ * Lets a selected pin spring to its size. The map changes the size of its own symbols only a few times per second, so
+ * a picture above the map does it. Then the map takes over, because its pin sticks better to the ground while it moves.
+ */
+private class PinGrowth {
+    val scale = Animatable(1f)
+    var isInMap by mutableStateOf(false)
+        private set
+    var isAboveMap by mutableStateOf(true)
+        private set
+
+    suspend fun run() {
+        scale.animateTo(SELECTED_PIN_SCALE, Bounce)
+        isInMap = true
+        delay(SymbolFadeTime)
+        isAboveMap = false
+    }
+}
+
+@Composable
+private fun GrowingPin(status: VeganStatus, scale: () -> Float, modifier: Modifier) {
+    Image(
+        painter = rememberVectorPainter(remember(status) { pinIcon(status) }),
+        contentDescription = null,
+        modifier = modifier.graphicsLayer {
+            transformOrigin = TransformOrigin(0.5f, 1f)
+            scaleX = scale()
+            scaleY = scale()
         },
     )
 }
@@ -215,7 +271,7 @@ private fun MapAttribution(modifier: Modifier) {
                 delay(AttributionTime)
                 if (isTextVisible) toggle()
             }
-            AttributionDefaults.button(toggle)
+            WithTooltip(AttributionDefaults.contentDescription()) { AttributionDefaults.button(toggle) }
         },
         expandedContent = { sources, textStyle ->
             DisposableEffect(Unit) {
@@ -339,7 +395,7 @@ private fun UserLocationLayer(state: LocationState, center: Boolean, onCentered:
     val mapState = checkNotNull(LocalMapState.current)
     val scope = rememberCoroutineScope()
     val position = state.lastLocation?.position
-    val heading = state.lastHeading
+    val heading by state.visibleHeading()
 
     LocationIndicatorLayer(
         id = "user-location",

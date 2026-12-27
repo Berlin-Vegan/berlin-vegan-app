@@ -24,6 +24,8 @@ import org.berlinvegan.app.rememberNoAppMessage
 import org.berlinvegan.app.rememberUriHandler
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.about_app
+import org.berlinvegan.app.resources.code
+import org.berlinvegan.app.resources.developer
 import org.berlinvegan.app.resources.info
 import org.berlinvegan.app.resources.more_about
 import org.berlinvegan.app.resources.more_on_the_way
@@ -31,13 +33,27 @@ import org.berlinvegan.app.resources.more_take_part
 
 /** Everything around the app that has no section of its own. */
 @Composable
-internal fun MoreScreen(onOpenAbout: () -> Unit, onOpenSection: (Section) -> Unit) {
+internal fun MoreScreen(
+    developerOptions: DeveloperOptions,
+    onOpenDeveloper: () -> Unit,
+    onOpenAbout: () -> Unit,
+    onOpenSection: (Section) -> Unit,
+) {
     val snackbar = remember { SnackbarHostState() }
     val links = rememberUriHandler(rememberNoAppMessage(snackbar))
     val listState = rememberLazyListState()
 
     Scaffold(
-        bottomBar = { BottomBar(Section.More, onOpenSection, onSelectAgain = listState::jumpToTop) },
+        bottomBar = {
+            BottomBar(
+                current = Section.More,
+                onSelect = onOpenSection,
+                onSelectAgain = {
+                    developerOptions.onMoreTapped()
+                    listState.jumpToTop()
+                },
+            )
+        },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
         LazyColumn(
@@ -59,9 +75,13 @@ internal fun MoreScreen(onOpenAbout: () -> Unit, onOpenSection: (Section) -> Uni
             item { LinkGroup(links.item(Link.CityMap), links.item(Link.GoogleMaps)) }
             heading(Res.string.more_about)
             item {
+                val developer = LinkItem(Res.drawable.code, Res.string.developer, onClick = onOpenDeveloper)
                 LinkGroup(
-                    links.item(Link.Contact),
-                    LinkItem(Res.drawable.info, Res.string.about_app, onClick = onOpenAbout),
+                    listOfNotNull(
+                        links.item(Link.Contact),
+                        developer.takeIf { developerOptions.isUnlocked },
+                        LinkItem(Res.drawable.info, Res.string.about_app, onClick = onOpenAbout),
+                    ),
                 )
             }
         }

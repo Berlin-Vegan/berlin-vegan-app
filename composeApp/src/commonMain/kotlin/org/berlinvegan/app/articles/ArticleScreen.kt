@@ -13,8 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -26,6 +24,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,8 +44,10 @@ import org.berlinvegan.app.PhotoImage
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.TooltipIconButton
 import org.berlinvegan.app.dateText
 import org.berlinvegan.app.linkStyles
+import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_share
@@ -54,7 +55,6 @@ import org.berlinvegan.app.resources.article_load_failed
 import org.berlinvegan.app.resources.article_video
 import org.berlinvegan.app.resources.photo_description
 import org.berlinvegan.app.resources.share
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 internal sealed interface Content {
@@ -73,21 +73,21 @@ fun ArticleScreen(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val article = state.articles.find { it.id == articleId }
+    val listState = rememberLazyListState()
     // The title is in the page itself, because many are too long for the bar.
     DetailScaffold(
         title = "",
         onBack = onBack,
+        scrollState = listState,
         actions = {
             if (article != null) {
                 val share = rememberShareArticle()
-                IconButton(onClick = { share(article) }) {
-                    Icon(painterResource(Res.drawable.share), stringResource(Res.string.action_share))
-                }
+                TooltipIconButton(Res.drawable.share, Res.string.action_share, onClick = { share(article) })
             }
         },
     ) { padding, _ ->
         if (article != null) {
-            LoadedArticle(viewModel, article, today, padding)
+            LoadedArticle(viewModel, article, today, listState, padding)
         } else {
             MissingContent(
                 loadState = state.loadState,
@@ -105,6 +105,7 @@ private fun LoadedArticle(
     viewModel: ArticlesViewModel,
     article: Article,
     today: LocalDate,
+    listState: LazyListState,
     contentPadding: PaddingValues,
 ) {
     var attempt by remember { mutableIntStateOf(0) }
@@ -113,10 +114,10 @@ private fun LoadedArticle(
     val mainPhoto = if (loaded == null) article.mainPhoto else loaded.mainPhoto
     val showPhoto = rememberPhotoViewer(loaded?.photos ?: listOfNotNull(mainPhoto))
     // The scroll position can only be restored when the text is there.
-    val listState = if (loaded != null) rememberLazyListState() else remember { LazyListState() }
+    val listStateWhileLoading = remember { LazyListState() }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        state = listState,
+        state = if (loaded != null) listState else listStateWhileLoading,
         contentPadding = PaddingValues(
             top = contentPadding.calculateTopPadding(),
             bottom = contentPadding.calculateBottomPadding() + ScreenPadding,
@@ -128,7 +129,9 @@ private fun LoadedArticle(
                 Modifier.padding(horizontal = SidePadding),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                mainPhoto?.let { SinglePhoto(it, Modifier.padding(bottom = 8.dp), showPhoto) }
+                mainPhoto?.let {
+                    SinglePhoto(it, Modifier.padding(bottom = 8.dp), showPhoto, Modifier.movingPhoto(article.id))
+                }
                 Text(article.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
                 ArticleInfo(listOfNotNull(dateText(article.date, today), article.author).joinToString(" · "))
             }
@@ -164,20 +167,25 @@ private val Article.mainPhoto: Photo?
     get() = image?.let { Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl) }
 
 @Composable
-private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo) -> Unit) {
+private fun SinglePhoto(
+    photo: Photo,
+    modifier: Modifier,
+    onClick: (Photo, Rect) -> Unit,
+    photoModifier: Modifier = Modifier,
+) {
     Column(modifier) {
         PhotoImage(
             photo = photo,
             contentDescription = stringResource(Res.string.photo_description, 1, 1),
-            modifier = Modifier.fillMaxWidth().aspectRatio(photo.aspectRatio),
-            onClick = { onClick(photo) },
+            modifier = Modifier.fillMaxWidth().aspectRatio(photo.aspectRatio).then(photoModifier),
+            onClick = { area -> onClick(photo, area) },
         )
         PhotoCaption(photo)
     }
 }
 
 @Composable
-internal fun Block(block: ArticleBlock, showPhoto: (Photo) -> Unit) {
+internal fun Block(block: ArticleBlock, showPhoto: (Photo, Rect) -> Unit) {
     val modifier = Modifier.padding(horizontal = SidePadding)
     val typography = MaterialTheme.typography
     when (block) {

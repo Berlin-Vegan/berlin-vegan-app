@@ -34,6 +34,7 @@ import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.MessageCard
 import org.berlinvegan.app.SearchTextField
 import org.berlinvegan.app.SegmentedSwitch
+import org.berlinvegan.app.WithTooltip
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.favorite
@@ -158,9 +159,11 @@ private fun SearchField(
             onSearch = onSearch,
             leadingIcon = { Icon(painterResource(Res.drawable.search), contentDescription = null) },
         ) {
-            IconButton(onClick = onOpenFilters) {
-                BadgedBox(badge = { if (sheetFilterCount > 0) Badge { Text("$sheetFilterCount") } }) {
-                    Icon(painterResource(Res.drawable.tune), stringResource(Res.string.filter))
+            WithTooltip(stringResource(Res.string.filter)) {
+                IconButton(onClick = onOpenFilters) {
+                    BadgedBox(badge = { if (sheetFilterCount > 0) Badge { Text("$sheetFilterCount") } }) {
+                        Icon(painterResource(Res.drawable.tune), stringResource(Res.string.filter))
+                    }
                 }
             }
         }

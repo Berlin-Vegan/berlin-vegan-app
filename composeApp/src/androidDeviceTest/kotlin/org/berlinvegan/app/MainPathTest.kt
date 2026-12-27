@@ -27,6 +27,9 @@ import org.berlinvegan.app.resources.address
 import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.back
 import org.berlinvegan.app.resources.close_photo
+import org.berlinvegan.app.resources.developer
+import org.berlinvegan.app.resources.developer_date_world_vegan_day
+import org.berlinvegan.app.resources.developer_night
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.filter_favorites
 import org.berlinvegan.app.resources.licenses
@@ -50,6 +53,7 @@ import org.berlinvegan.app.resources.tab_map
 import org.berlinvegan.app.resources.tab_more
 import org.berlinvegan.app.resources.today
 import org.berlinvegan.app.resources.view_month
+import org.berlinvegan.app.resources.world_vegan_day_title_night
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.junit.After
@@ -204,6 +208,32 @@ class MainPathTest {
         find(By.text("Activity")).click()
         // The text of the license is part of the app.
         find(By.textContains("TERMS AND CONDITIONS"))
+    }
+
+    @Test
+    fun theDeveloperModeShowsWorldVeganDay() {
+        val developer = By.text(text(Res.string.developer))
+        val more = By.text(text(Res.string.tab_more))
+        // Only the position, because looking for the button again would take too long between the taps.
+        val button = find(more).visibleCenter
+        device.click(button.x, button.y)
+        find(By.text(text(Res.string.link_report_event)))
+        assertTrue(device.findObject(developer) == null)
+
+        repeat(3) { device.click(button.x, button.y) }
+        // On a small screen the entry is below the visible part.
+        device.wait(Until.hasObject(developer), 2_000)
+        if (!device.hasObject(developer)) scrollDown()
+        find(developer).click()
+        find(By.text(text(Res.string.developer_date_world_vegan_day))).click()
+        find(By.text(text(Res.string.developer_night))).click()
+        device.pressBack()
+
+        openSection(Res.string.tab_home)
+        find(By.text(text(Res.string.world_vegan_day_title_night)))
+        openSection(Res.string.tab_events)
+        find(By.text(text(Res.string.view_month))).click()
+        find(dayCell(LocalDate(berlinTime().year, 11, 1)).checked(true))
     }
 
     @Test

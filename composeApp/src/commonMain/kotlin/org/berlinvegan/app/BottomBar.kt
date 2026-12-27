@@ -6,6 +6,10 @@ import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.event
 import org.berlinvegan.app.resources.event_filled
@@ -52,11 +56,23 @@ internal fun BottomBar(current: Section, onSelect: (Section) -> Unit, onSelectAg
                         contentDescription = null,
                     )
                 },
-                label = { Text(stringResource(section.label)) },
+                label = { SectionLabel(section) },
             )
         }
     }
 }
+
+/** Grows only a little with the font size of the phone, because five labels share the width. */
+@Composable
+private fun SectionLabel(section: Section) {
+    val density = LocalDensity.current
+    val limited = if (density.fontScale > MAX_LABEL_SCALE) Density(density.density, MAX_LABEL_SCALE) else density
+    CompositionLocalProvider(LocalDensity provides limited) {
+        Text(stringResource(section.label), softWrap = false, overflow = TextOverflow.Visible)
+    }
+}
+
+private const val MAX_LABEL_SCALE = 1.3f
 
 /** For a tap on the section that is already open. Without an animation, which would stutter in a long list. */
 internal fun LazyListState.jumpToTop() = requestScrollToItem(0)

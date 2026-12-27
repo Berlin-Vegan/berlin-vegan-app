@@ -1,5 +1,6 @@
 package org.berlinvegan.app.events
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -50,10 +51,11 @@ import org.jetbrains.compose.resources.stringResource
 fun EventScreen(viewModel: EventsViewModel, eventId: String, now: LocalDateTime, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val event = state.events.find { it.id == eventId }
+    val scrollState = rememberScrollState()
     // The title is in the page itself, because many are too long for the bar.
-    DetailScaffold(title = "", onBack = onBack) { padding, showNoAppFound ->
+    DetailScaffold(title = "", onBack, scrollState) { padding, showNoAppFound ->
         if (event != null) {
-            EventDetails(event, now.date, showNoAppFound, padding)
+            EventDetails(event, now.date, showNoAppFound, scrollState, padding)
         } else {
             MissingContent(
                 loadState = state.loadState,
@@ -71,12 +73,13 @@ private fun EventDetails(
     event: Event,
     today: LocalDate,
     showNoAppFound: () -> Unit,
+    scrollState: ScrollState,
     contentPadding: PaddingValues,
 ) {
     val links = LocalUriHandler.current
     val addToCalendar = rememberAddToCalendar()
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(PagePadding),
+        Modifier.fillMaxSize().verticalScroll(scrollState).padding(contentPadding).padding(PagePadding),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
         Text(event.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)

@@ -52,7 +52,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.sin
-import kotlin.time.Clock
 import kotlinx.coroutines.launch
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.play_again
@@ -67,7 +66,7 @@ import org.jetbrains.compose.resources.stringResource
  * If the user has switched off animations, the finished picture appears at once.
  */
 @Composable
-internal fun Skyline() {
+internal fun Skyline(isNight: Boolean) {
     // It does not start again when the user comes back from another page.
     var isDone by rememberSaveable { mutableStateOf(false) }
     val seconds = remember { Animatable(if (isDone) DURATION else 0f) }
@@ -83,7 +82,6 @@ internal fun Skyline() {
         targetValue = 2 * PI.toFloat(),
         animationSpec = infiniteRepeatable(tween(durationMillis = 2400, easing = LinearEasing)),
     )
-    val isNight = remember { isNightInBerlin(Clock.System.now()) }
     val letters = rememberLetters()
     val drawing = remember { SkylineDrawing() }
     val description = stringResource(Res.string.skyline)
@@ -92,7 +90,7 @@ internal fun Skyline() {
             .fillMaxWidth()
             .aspectRatio(WIDTH / HEIGHT)
             .clip(MaterialTheme.shapes.medium)
-            .background(Background)
+            .background(SkylineBackground)
             .clickable(onClickLabel = stringResource(Res.string.play_again)) {
                 scope.launch {
                     seconds.snapTo(0f)
@@ -113,7 +111,7 @@ internal fun Skyline() {
 
 /** The letters of the name in the units of the drawing, so the font size of the phone does not change them. */
 @Composable
-private fun rememberLetters(): List<TextLayoutResult> {
+internal fun rememberLetters(): List<TextLayoutResult> {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     return remember(measurer, density) {
@@ -122,7 +120,11 @@ private fun rememberLetters(): List<TextLayoutResult> {
     }
 }
 
-private class SkylineDrawing {
+/** How far a part of an animation is, from 0 to 1. It runs for the [duration] from the [start] on. */
+internal fun part(seconds: Float, start: Float, duration: Float, easing: Easing = EaseOut) =
+    easing.transform(((seconds - start) / duration).coerceIn(0f, 1f))
+
+internal class SkylineDrawing {
     private val city = Line(CITY)
     private val gate = GateOpenings.map { (left, right) -> Line("M$left,411V385H${right}V411") }
     private val moon = Line(MOON)
@@ -130,21 +132,37 @@ private class SkylineDrawing {
     private val leaf = path(LEAF)
 
     fun DrawScope.draw(seconds: Float, shimmer: Float, isNight: Boolean, letters: List<TextLayoutResult>) {
-        fun part(start: Float, duration: Float, easing: Easing = EaseOut) =
-            easing.transform(((seconds - start) / duration).coerceIn(0f, 1f))
+        fun part(start: Float, duration: Float, easing: Easing = EaseOut) = part(seconds, start, duration, easing)
         // Each ray and each star shimmers at another time than the one next to it.
         val wave = { i: Int -> part(3f, 0.7f) * sin(shimmer + i * 2.1f) }
 
-        drawLine(city, LineColor, part(0f, 2f, EaseInOut))
+        drawLine(city, SkylineLight, part(0f, 2f, EaseInOut))
         if (isNight) {
             drawLine(moon, SunColor, part(1.8f, 0.6f))
             drawStars(size = { part(2.2f + it * 0.08f, 0.3f) }, wave)
         } else {
             drawSun(circle = part(1.8f, 0.5f), rays = { part(2.2f + it * 0.04f, 0.3f) }, wave)
         }
-        gate.forEachIndexed { i, line -> drawLine(line, LineColor, part(2.4f + i * 0.1f, 0.3f)) }
+        gate.forEachIndexed { i, line -> drawLine(line, SkylineLight, part(2.4f + i * 0.1f, 0.3f)) }
         drawApple(fall = part(2.95f, 0.55f, Overshoot), leafSize = part(3.35f, 0.4f, Overshoot))
         drawName(letters) { part(3.5f + it * 0.06f, 0.3f, Overshoot) }
+    }
+
+    /** The city at night with the logo, filled with a [color]. It is as wide as [width] and stands on [ground]. */
+    fun DrawScope.drawAbove(
+        ground: Float,
+        width: Float,
+        seconds: Float,
+        color: Color,
+        letters: List<TextLayoutResult>,
+    ) = withTransform({
+        translate(0f, ground)
+        scale(width / WIDTH, pivot = Offset.Zero)
+        translate(-LEFT, -GROUND)
+    }) {
+        drawRect(color, Offset(LEFT, GROUND), Size(WIDTH, HEIGHT))
+        drawPath(city.whole, color)
+        draw(seconds, seconds * 2.6f, isNight = true, letters)
     }
 
     /** The first [part] of the line, as if a pen had come that far. */
@@ -178,7 +196,7 @@ private class SkylineDrawing {
             val wave = waves(i)
             val radius = (7 + 2 * wave) * part
             for (arm in listOf(Offset(radius, 0f), Offset(0f, radius))) {
-                drawLine(LineColor, star - arm, star + arm, strokeWidth = 4f, Pen.cap, alpha = 0.75f + 0.25f * wave)
+                drawLine(SkylineLight, star - arm, star + arm, strokeWidth = 4f, Pen.cap, alpha = 0.75f + 0.25f * wave)
             }
         }
     }
@@ -221,7 +239,7 @@ private class SkylineDrawing {
 
 /** A line that can also be drawn in part. */
 private class Line(data: String) {
-    private val whole = path(data)
+    val whole = path(data)
     private val measure = PathMeasure().apply { setPath(whole, forceClosed = false) }
     private val start = Path()
 
@@ -233,7 +251,7 @@ private class Line(data: String) {
     }
 }
 
-private fun path(data: String) = PathParser().parsePathString(data).toPath()
+internal fun path(data: String) = PathParser().parsePathString(data).toPath()
 
 /** The time until the last letter is there. */
 private const val DURATION = 4.5f
@@ -244,8 +262,11 @@ private const val TOP = 20f
 private const val WIDTH = 1260f
 private const val HEIGHT = 430f
 
-private val Background = Color(0xFF426600)
-private val LineColor = Color(0xFFFAFFE9)
+/** The line on which the city stands. */
+private const val GROUND = 411f
+
+internal val SkylineBackground = Color(0xFF426600)
+internal val SkylineLight = Color(0xFFFAFFE9)
 private val SunColor = Color(0xFFFABC4D)
 private val LeafColor = Color(0xFFC2F27D)
 

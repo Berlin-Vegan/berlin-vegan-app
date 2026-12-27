@@ -10,6 +10,7 @@ that iOS has to solve in another way. The basics are in [concept.md](concept.md)
 |---|---|---|
 | Rows with links ("More", "About the app") | Segmented list from Material 3 with small gaps, no arrow (`SegmentedRow` in `ListItems.kt`) | Grouped list with thin lines and a chevron at the end of rows that lead to another page |
 | Bar at the bottom | Navigation bar of Material 3, filled icon on the active item, color only behind the icon | Tab bar of iOS, see [Liquid Glass](#liquid-glass). Apple prefers filled icons there |
+| Change between sections | The pages fade softly (`SectionFade` in `App.kt`) | To check: what is usual on iOS, and whether the bar of the system already does it |
 | Way back | Button, or the back gesture of the system | Button at the top left and swipe from the left edge |
 | Share button | Share sheet of Android | Share sheet of iOS with its own icon |
 | Switches such as list and month | Segmented buttons of Material 3 | Segmented control of iOS |

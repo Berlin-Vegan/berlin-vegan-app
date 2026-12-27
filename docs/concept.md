@@ -259,6 +259,11 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - Places and favorites are two small files, written with kotlinx-io. That library was
   already part of the app through Ktor, a database or DataStore would be a new one.
 - Photos and map sections that were already shown also work without a connection.
+- A few animations show what belongs together, for example the photo of an article that grows from its card into the
+  page. See [animations.md](animations.md) for all of them.
+- A long press on a button that has only an icon shows its name (`TooltipIconButton.kt`).
+- The app follows the font size of the phone, up to 200 %. Only the labels of the bottom bar stop at 130 %, because five
+  of them share the width. The switch between list and month gets its own row if large text leaves no space for it.
 - The app stays in portrait. In landscape the header and the sheet cover most of
   the map, so rotation needs its own layout first. Android 16 and newer ignore the lock
   on tablets, there the search and the switch are next to each other.
@@ -276,6 +281,7 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - The viewing direction comes from the compass of the phone and needs no extra
   permission. The cone gets wider when the compass is less accurate. The app adds
   5 degrees, the difference between magnetic and true north in Berlin.
+  Turns of less than 3 degrees do not count. A compass is never quite still, so the map would draw all the time.
 - A tap on a pin selects it right away. The click callbacks of MapLibre Compose wait
   about 300 ms for a double tap, so the app detects taps on pins itself. A double tap
   still zooms in.
@@ -325,7 +331,8 @@ five sections: home, map, events, magazine and more.
 - The text of every article that was open before stays on the device and also works without a
   connection. The app loads it again only after somebody has edited the article.
 - Links to articles of the website open in the app, also from an event or the review button.
-  All other links open in the browser.
+  All other links open in the browser. The app opens only addresses of websites, email addresses, phone numbers and
+  places, because many people can write into the calendars.
 - A tap on a photo of an article or a place shows it on the full screen, where the user can
   zoom in, swipe to the other photos and pull the photo down to close it. The app loads the larger version only then.
 - The link for a new place opens the form itself, not the page about it.
@@ -358,6 +365,13 @@ five sections: home, map, events, magazine and more.
   take its place. The app calculates this from the date and the time (`BerlinNight.kt`), without a connection or the
   position of the phone. If animations are switched off in Android, the finished picture appears at once. It is drawn
   in code (`Skyline.kt`), without another library.
+- Three quick taps on "More" show the entry "Developer options" above "About the app". There, the app can be set to 1
+  November of the current year (World Vegan Day), the animations to day or night, and the design to light or dark.
+  This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.
+- On World Vegan Day (1 November), a card with a greeting takes the place of the map card. By day, animals walk on a
+  blooming earth. After sunset, vegetables light up as fireworks above the skyline from "About the app". A tap starts
+  it again.
+  If animations are switched off in Android, it is a still picture. It is drawn in code (`WorldVeganDayCard.kt`).
 - "About the app" leads to a page about the map data. It names everything that the map consists of, sorted by where
   the app gets it. The provider is OpenFreeMap. From there, the app loads the data (OpenStreetMap, Natural Earth and
   Wikidata) in the format OpenMapTiles, the symbols (OSM Bright) and the font (Noto Sans). The style (Positron) and

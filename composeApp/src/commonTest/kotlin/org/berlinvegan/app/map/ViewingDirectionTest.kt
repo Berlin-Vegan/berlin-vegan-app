@@ -2,6 +2,8 @@ package org.berlinvegan.app.map
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.time.Instant
 import org.maplibre.compose.location.HeadingMeasurement
 import org.maplibre.compose.location.HeadingReference
@@ -39,5 +41,15 @@ class ViewingDirectionTest {
         assertEquals(20.0, cone(3.degrees), absoluteTolerance = 0.001)
         assertEquals(45.0, cone(45.degrees), absoluteTolerance = 0.001)
         assertEquals(60.0, cone(180.degrees), absoluteTolerance = 0.001)
+    }
+
+    @Test
+    fun ignoresTurnsThatNobodySees() {
+        fun north(degrees: Int, accuracy: Rotation? = null) = heading(degrees, HeadingReference.TrueNorth, accuracy)
+        assertTrue(north(1).looksLike(north(359)))
+        assertFalse(north(2).looksLike(north(358)))
+        assertTrue(north(0, 40.degrees).looksLike(north(0, 41.degrees)))
+        assertFalse(north(0, 30.degrees).looksLike(north(0, 50.degrees)))
+        assertFalse(north(0).looksLike(null))
     }
 }

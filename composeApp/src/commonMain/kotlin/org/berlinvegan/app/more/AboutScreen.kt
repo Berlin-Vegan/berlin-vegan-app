@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ListItemDefaults
@@ -54,19 +55,21 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun AboutScreen(
     version: String,
+    isNight: Boolean,
     onOpenPage: (WebsitePage) -> Unit,
     onOpenMapSources: () -> Unit,
     onOpenLicenses: () -> Unit,
     onBack: () -> Unit,
 ) {
-    DetailScaffold(stringResource(Res.string.about_app), onBack) { padding, _ ->
+    val scrollState = rememberScrollState()
+    DetailScaffold(stringResource(Res.string.about_app), onBack, scrollState) { padding, _ ->
         val links = LocalUriHandler.current
         fun pageItem(page: WebsitePage) = LinkItem(page.icon, page.label) { onOpenPage(page) }
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(PagePadding),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(scrollState).padding(PagePadding),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Skyline()
+            Skyline(isNight)
             Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp), Alignment.CenterHorizontally) {
                 Text(
                     text = stringResource(Res.string.app_title),
@@ -92,12 +95,14 @@ internal fun AboutScreen(
 /** The libraries in the app with their licenses. "make licenses" writes the file. */
 @Composable
 internal fun LicensesScreen(onBack: () -> Unit) {
-    DetailScaffold(stringResource(Res.string.licenses), onBack) { padding, _ ->
+    val listState = rememberLazyListState()
+    DetailScaffold(stringResource(Res.string.licenses), onBack, listState) { padding, _ ->
         val allLibraries by produceLibraries { Res.readBytes("files/libraries.json").decodeToString() }
         val libraries = remember(allLibraries) { allLibraries?.withoutRepetition() }
         LibrariesContainer(
             libraries = libraries,
             modifier = Modifier.fillMaxSize(),
+            lazyListState = listState,
             contentPadding = padding + PaddingValues(bottom = ScreenPadding),
             actionLabels = LibraryActionBadges(
                 source = stringResource(Res.string.source_code),

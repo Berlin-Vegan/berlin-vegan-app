@@ -40,6 +40,7 @@ import org.berlinvegan.app.PlaceholderCard
 import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.WebImage
+import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.holiday_hint
@@ -66,7 +67,7 @@ internal fun PlacesList(
     position: Coordinates?,
     now: LocalDateTime,
     contentPadding: PaddingValues,
-    onOpenPlace: (String) -> Unit,
+    onOpenPlace: (Place) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val places = remember(visiblePlaces, position) { visiblePlaces.sortedFor(position) }
@@ -93,7 +94,7 @@ internal fun PlacesList(
                 now = now,
                 isFavorite = place.id in state.favorites,
                 onToggleFavorite = { viewModel.onFavoriteToggled(place.id) },
-                onClick = { onOpenPlace(place.id) },
+                onClick = { onOpenPlace(place) },
             )
         }
     }
@@ -128,8 +129,9 @@ internal fun PlacesListHeading(
             val order = stringResource(
                 if (isSortedByDistance) Res.string.sorted_by_distance else Res.string.sorted_by_name,
             )
-            Text(
+            RollingCount(
                 text = "${pluralStringResource(Res.plurals.place_count, count, count)}, $order",
+                count = count,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -191,7 +193,8 @@ internal fun PlaceListItem(
 ) {
     RaisedCard(onClick = onClick) {
         place.photos.firstOrNull()?.takeIf { showsPhoto }?.let { photo ->
-            WebImage(photo.url, contentDescription = null, Modifier.fillMaxWidth().height(160.dp))
+            val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id)
+            WebImage(photo.url, contentDescription = null, modifier)
         }
         PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
     }

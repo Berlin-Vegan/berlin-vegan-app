@@ -9,8 +9,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -27,6 +25,7 @@ import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.articles_load_failed
@@ -48,7 +47,7 @@ internal fun MagazineScreen(
     val listState = rememberLazyListState()
 
     Scaffold(
-        topBar = { TopAppBar(title = { Text(stringResource(Res.string.tab_magazine)) }) },
+        topBar = { TitleBar(stringResource(Res.string.tab_magazine), listState) },
         bottomBar = { BottomBar(Section.Magazine, onOpenSection, onSelectAgain = listState::jumpToTop) },
     ) { padding ->
         Column(Modifier.padding(padding)) {

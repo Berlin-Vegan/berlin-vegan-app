@@ -11,11 +11,9 @@ import androidx.compose.foundation.lazy.LazyItemScope
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -36,6 +34,7 @@ import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.LoadingCircle
 import org.berlinvegan.app.PagePaddingWithoutTop
 import org.berlinvegan.app.SearchTextField
+import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.articles.ArticleCard
 import org.berlinvegan.app.articles.ArticlesViewModel
 import org.berlinvegan.app.articles.matchesQuery
@@ -68,7 +67,6 @@ import org.jetbrains.compose.resources.stringResource
 private const val FIRST_RESULTS = 5
 
 /** Searches the places, events and articles, or [eventsOnly]. The results stay on this page. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun SearchScreen(
     eventsOnly: Boolean,
@@ -121,7 +119,7 @@ internal fun SearchScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(
+            TitleBar(
                 title = {
                     SearchTextField(
                         query = query,
@@ -137,6 +135,7 @@ internal fun SearchScreen(
                         onSearch = { recentSearchesViewModel.add(kind, query) },
                     )
                 },
+                content = listState,
                 navigationIcon = { BackButton(onBack) },
             )
         },

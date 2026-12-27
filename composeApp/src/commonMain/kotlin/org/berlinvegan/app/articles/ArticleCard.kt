@@ -14,6 +14,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
@@ -23,6 +25,7 @@ import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.WebImage
 import org.berlinvegan.app.dateText
+import org.berlinvegan.app.movingPhoto
 
 private val LargeImageHeight = 180.dp
 private val SmallImageSize = 80.dp
@@ -33,7 +36,7 @@ private val SmallImageShape = RoundedCornerShape(8.dp)
 internal fun ArticleCard(article: Article, today: LocalDate, isLarge: Boolean, onOpen: (Int) -> Unit) {
     RaisedCard(onClick = { onOpen(article.id) }) {
         if (isLarge) {
-            ArticleImage(article, Modifier.fillMaxWidth().height(LargeImageHeight))
+            ArticleImage(article, Modifier.fillMaxWidth().height(LargeImageHeight), RectangleShape)
             ArticleSummary(article, today, Modifier.padding(16.dp))
         } else {
             Row(
@@ -41,7 +44,7 @@ internal fun ArticleCard(article: Article, today: LocalDate, isLarge: Boolean, o
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ArticleImage(article, Modifier.size(SmallImageSize).clip(SmallImageShape))
+                ArticleImage(article, Modifier.size(SmallImageSize), SmallImageShape)
                 ArticleSummary(article, today, Modifier.weight(1f))
             }
         }
@@ -74,8 +77,10 @@ private fun SummaryPlaceholder(modifier: Modifier) {
 }
 
 @Composable
-private fun ArticleImage(article: Article, modifier: Modifier) {
-    article.image?.let { WebImage(it.url, contentDescription = null, modifier) }
+private fun ArticleImage(article: Article, modifier: Modifier, shape: Shape) {
+    article.image?.let {
+        WebImage(it.url, contentDescription = null, modifier.movingPhoto(article.id).clip(shape))
+    }
 }
 
 @Composable

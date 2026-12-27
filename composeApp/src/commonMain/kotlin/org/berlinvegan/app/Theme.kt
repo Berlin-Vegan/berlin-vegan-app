@@ -1,6 +1,5 @@
 package org.berlinvegan.app
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
@@ -93,6 +92,6 @@ val ColorScheme.isDark: Boolean get() = surface.luminance() < 0.5f
 val ColorScheme.raised: Color get() = if (isDark) surfaceContainerHigh else surfaceContainerLowest
 
 @Composable
-fun BerlinVeganTheme(content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (isSystemInDarkTheme()) DarkColors else LightColors, content = content)
+fun BerlinVeganTheme(isDark: Boolean, content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = if (isDark) DarkColors else LightColors, content = content)
 }
