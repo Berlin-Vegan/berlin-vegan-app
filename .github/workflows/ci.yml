@@ -85,7 +85,10 @@ jobs:
           emulator-options: >-
             -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
             ${{ matrix.emulator-features }}
-          script: make ui-test
+          # On a slow runner, other apps can stop responding. The message about it would cover the app in all tests.
+          script: |
+            adb shell settings put global hide_error_dialogs 1
+            make ui-test
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
