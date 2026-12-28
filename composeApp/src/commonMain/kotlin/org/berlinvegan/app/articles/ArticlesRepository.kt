@@ -38,11 +38,23 @@ class ArticlesRepository(private val files: FileStore, private val client: HttpC
     /** The articles from the last successful download. */
     suspend fun storedArticles(): Daily<Article>? = files.readJson(FILE_NAME)
 
+    /** If only the images or the authors fail, the articles keep those that are already known. */
     suspend fun loadArticles(now: LocalDateTime): Daily<Article> = withContext(Dispatchers.Default) {
         val posts = loadPosts()
-        val images = loadImages(posts.mapNotNull { it.imageId }.toSet())
+        val stored = storedArticles()?.items.orEmpty()
+        val storedImages = stored.mapNotNull { it.image }.associateBy { it.id }
+        // The answer of the server is large, so the app asks only for images that it does not know yet.
+        val newImages = (posts.mapNotNull { it.imageId }.toSet() - storedImages.keys)
+            .chunked(PAGE_SIZE)
+            .map { loadImages(it) }
+        val images = storedImages + newImages.filterNotNull().flatten().associateBy { it.id }
         val authors = loadAuthors()
-        val loaded = Daily(now.date, posts.map { it.toArticle(authors[it.author], images[it.imageId]) })
+        val storedAuthors = stored.associate { it.id to it.author }
+        val articles = posts.map { post ->
+            post.toArticle(if (authors == null) storedAuthors[post.id] else authors[post.author], images[post.imageId])
+        }
+        val isComplete = null !in newImages && authors != null
+        val loaded = Daily(now.date.takeIf { isComplete }, articles)
         ignoringErrors("Storing articles") { files.writeJson(FILE_NAME, loaded) }
         loaded
     }
@@ -81,29 +93,23 @@ class ArticlesRepository(private val files: FileStore, private val client: HttpC
         } while (page++ < pageCount)
     }.distinctBy { it.id }
 
-    /** The public names by ID. Without them the articles only have no author. */
-    private suspend fun loadAuthors(): Map<Int, String> = ignoringErrors("Loading authors") {
+    /** The public names by ID, or null if they are not available. */
+    private suspend fun loadAuthors(): Map<Int, String>? = ignoringErrors("Loading authors") {
         val response = client.get("$API_URL/users") {
             parameter("_fields", "id,name")
             parameter("per_page", PAGE_SIZE)
         }
         response.decoded<List<Author>>().associate { it.id to it.name }
-    }.orEmpty()
+    }
 
-    /** The answer of the server is large, so the app asks only for images that it does not know yet. */
-    private suspend fun loadImages(ids: Set<Int>): Map<Int, ArticleImage> {
-        val known = storedArticles()?.items.orEmpty().mapNotNull { it.image }.associateBy { it.id }
-        val loaded = (ids - known.keys).chunked(PAGE_SIZE).flatMap { missing ->
-            ignoringErrors("Loading images") {
-                val response = client.get("$API_URL/media") {
-                    parameter("_fields", "id,source_url,media_details")
-                    parameter("per_page", PAGE_SIZE)
-                    parameter("include", missing.joinToString(","))
-                }
-                response.decoded<List<Image>>().map { it.toArticleImage() }
-            }.orEmpty()
+    /** At most [PAGE_SIZE] images, or null if they are not available. */
+    private suspend fun loadImages(ids: List<Int>): List<ArticleImage>? = ignoringErrors("Loading images") {
+        val response = client.get("$API_URL/media") {
+            parameter("_fields", "id,source_url,media_details")
+            parameter("per_page", PAGE_SIZE)
+            parameter("include", ids.joinToString(","))
         }
-        return known + loaded.associateBy { it.id }
+        response.decoded<List<Image>>().map { it.toArticleImage() }
     }
 
     private suspend inline fun <reified T> HttpResponse.decoded(): T {

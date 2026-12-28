@@ -1697,8 +1697,8 @@
             ]
         },
         {
-            "uniqueId": "io.coil-kt.coil3:coil-network-ktor3",
-            "name": "coil-network-ktor3",
+            "uniqueId": "io.coil-kt.coil3:coil-network-okhttp",
+            "name": "coil-network-okhttp",
             "description": "An image loading library for Android and Compose Multiplatform.",
             "website": "https://github.com/coil-kt/coil",
             "developers": [

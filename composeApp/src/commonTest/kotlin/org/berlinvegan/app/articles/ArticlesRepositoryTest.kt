@@ -23,6 +23,7 @@ class ArticlesRepositoryTest {
 
     private var isOnline = true
     private var areImagesOnline = true
+    private var areAuthorsOnline = true
     private var newestImage = 8
 
     /** The part of each request that matters here. */
@@ -40,7 +41,8 @@ class ArticlesRepositoryTest {
             val path = request.url.encodedPath.substringAfter("/wp/v2/")
             requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim()
             when {
-                !isOnline || (path == "media" && !areImagesOnline) -> respondError(HttpStatusCode.ServiceUnavailable)
+                !isOnline || (path == "media" && !areImagesOnline) || (path == "users" && !areAuthorsOnline) ->
+                    respondError(HttpStatusCode.ServiceUnavailable)
                 path == "media" -> respond(
                     """[{"id":7,"source_url":"original-7","media_details":{"sizes":{"medium":{"source_url":"medium-7"}}}},
                         {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]""",
@@ -88,10 +90,26 @@ class ArticlesRepositoryTest {
     @Test
     fun showsArticlesWithoutImagesIfOnlyTheseFail() = runTest {
         areImagesOnline = false
-        assertEquals(listOf<String?>(null, null, null), repository.loadArticles(Now).items.map { it.image?.url })
+        val incomplete = repository.loadArticles(Now)
+        assertEquals(listOf<String?>(null, null, null), incomplete.items.map { it.image?.url })
+        // Otherwise the images would be missing until the next day.
+        assertNull(incomplete.loadedOn)
+        assertEquals(incomplete, repository.storedArticles())
 
         areImagesOnline = true
-        assertEquals("medium-7", repository.loadArticles(Now).items.first().image?.url)
+        val complete = repository.loadArticles(Now)
+        assertEquals("medium-7", complete.items.first().image?.url)
+        assertEquals(Now.date, complete.loadedOn)
+    }
+
+    @Test
+    fun keepsTheKnownAuthorsIfOnlyTheseFail() = runTest {
+        repository.loadArticles(Now)
+        areAuthorsOnline = false
+
+        val incomplete = repository.loadArticles(Now)
+        assertEquals(listOf("Alex", "Kim", null), incomplete.items.map { it.author })
+        assertNull(incomplete.loadedOn)
     }
 
     @Test

@@ -9,6 +9,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import coil3.compose.setSingletonImageLoaderFactory
 import io.ktor.client.HttpClient
 import org.berlinvegan.app.articles.ArticlesRepository
 import org.berlinvegan.app.events.EventsRepository
@@ -35,6 +36,7 @@ class MainActivity : ComponentActivity() {
         val articles = ArticlesRepository(localFiles, client)
         val version = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         setContent {
+            setSingletonImageLoaderFactory(::photoLoader)
             App(
                 placesRepository = places,
                 favoritesRepository = favorites,

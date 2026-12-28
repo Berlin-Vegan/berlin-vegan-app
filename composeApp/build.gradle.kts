@@ -65,7 +65,6 @@ kotlin {
             // Reads the HTML of the articles.
             implementation(libs.ksoup)
             implementation(libs.coil.compose)
-            implementation(libs.coil.network.ktor)
             implementation(libs.zoomable)
             implementation(libs.aboutlibraries.compose)
             implementation(libs.maplibre.compose)
@@ -77,8 +76,10 @@ kotlin {
         }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
-            implementation(libs.kotlinx.io.core)
             implementation(libs.ktor.client.okhttp)
+            // Loads the photos. With Ktor, Coil would sometimes keep a photo in its cache that was only loaded in part,
+            // because the user left the page. It would then stay gray.
+            implementation(libs.coil.network.okhttp)
             // Calculates recurring events. It is a Java library, so the browser uses ical.js and iOS will need another one.
             implementation(libs.lib.recur)
             // The map engine. OpenGL also runs on older phones without usable Vulkan drivers.
@@ -86,6 +87,8 @@ kotlin {
         }
         jsMain.dependencies {
             implementation(libs.ktor.client.js)
+            // Loads the photos. The browser has its own cache, so Ktor is fine here.
+            implementation(libs.coil.network.ktor)
             // Calculates recurring events and writes calendar files. Thunderbird uses it too.
             npm("ical.js", libs.versions.ical.js.get())
             // The time zones for kotlinx-datetime.

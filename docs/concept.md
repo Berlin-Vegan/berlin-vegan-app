@@ -193,6 +193,7 @@ The JSON fields are specified in
   article. 94 of them repeat it in the text, where the app leaves it out. The picture behind the
   title on the website is another one. Only some posts have it, and the interface lacks it.
 - The app loads the list of all posts at most once a day and on manual refresh, about 48 KB.
+  If only the photos or the authors fail, it shows the known ones and loads the list again on the next visit.
   It asks for the addresses of the images only once, because that answer is larger, 209 KB
   for 100 images. It loads the text of a post, about 6 KB, when the user opens it.
 - 15 restaurants have a review, and all 15 are among the posts.
@@ -243,7 +244,7 @@ The JSON fields are specified in
 | Modules | `composeApp` for shared code, `androidApp` as a thin Android shell. iOS gets its own shell later |
 | Structure | UI, logic and data are separate, so iOS can reuse the Compose UI or get a SwiftUI one |
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
-| Network and JSON | Ktor client, kotlinx.serialization |
+| Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos, on Android directly with OkHttp |
 | Local storage | SQLite through Room or SQLDelight |
 | iCal | A small reader of our own for the file, lib-recur for recurring events |
 | Tests | Unit tests for parsing, opening hours, recurring events and duplicates |
@@ -284,9 +285,10 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
   `BerlinVeganDB` as the file name. On 2026-12-27 an update from version 3.6 to this app kept both
   test favorites on Android 10. Version 3.7.0 from the Play Store was not tested, because
   there is no file to download. Its source code uses the same database.
-- Places and favorites are two small files, written with kotlinx-io. That library was
-  already part of the app through Ktor, a database or DataStore would be a new one.
+- Places and favorites are small files. A database or DataStore would be a new library. The app writes a file under
+  another name first and waits until it is on the storage, so it survives if the phone turns off.
 - Photos and map sections that were already shown also work without a connection.
+  If the server does not have a photo, the app asks for it again the next time.
 - A few animations show what belongs together, for example the photo of an article that grows from its card into the
   page. See [animations.md](animations.md) for all of them.
 - A long press on a button that has only an icon shows its name (`TooltipIconButton.kt`).
