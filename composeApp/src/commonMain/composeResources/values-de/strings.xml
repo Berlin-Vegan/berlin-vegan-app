@@ -158,6 +158,9 @@
     <string name="link_city_map">Berlin-Vegan-Stadtplan</string>
     <string name="link_google_maps">Liste für Google Maps</string>
     <string name="link_report_place">Neue Lokalität melden</string>
+    <string name="suggest_place_title">Fehlt dein Lieblingsort?</string>
+    <string name="suggest_place_text">Hilf der Berliner Community und trage neue Lokale ein.</string>
+    <string name="suggest_place_action">Neuen veganen Ort vorschlagen</string>
     <string name="donation_title">Unabhängig und ehrenamtlich</string>
     <string name="donation_text">Wir haben keine regelmäßigen Einnahmen. Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden. Du kannst uns dabei unterstützen.</string>
     <string name="donate">Spenden</string>
@@ -207,10 +210,12 @@
     <string name="play_again">Animation noch einmal abspielen</string>
     <string name="licenses">Open-Source-Lizenzen</string>
     <string name="place_new">Neu</string>
-    <string name="seats">Sitzplätze: %1$s</string>
+    <string name="seats">Sitzplätze</string>
     <string name="seats_indoor">%1$d innen</string>
     <string name="seats_outdoor">%1$d draußen</string>
+    <string name="accessibility">Barrierefreiheit</string>
     <string name="no_wheelchair">Nicht rollstuhlgerecht</string>
+    <string name="no_accessible_toilet">Kein barrierefreies WC</string>
     <string name="source_code">Quellcode</string>
     <string name="map_sources">Kartenmaterial</string>
     <string name="map_sources_text">Die App lädt die Karte von OpenFreeMap und zeichnet sie selbst. Die Orte darauf kommen von Berlin-Vegan.</string>

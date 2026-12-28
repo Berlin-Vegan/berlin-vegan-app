@@ -53,14 +53,18 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.Link
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.open
 import org.berlinvegan.app.places.PlacesList
 import org.berlinvegan.app.places.PlacesListHeading
 import org.berlinvegan.app.places.PlacesViewModel
 import org.berlinvegan.app.places.SearchHeader
 import org.berlinvegan.app.places.SelectedPlacePanel
 import org.berlinvegan.app.places.SheetHandle
+import org.berlinvegan.app.rememberNoAppMessage
+import org.berlinvegan.app.rememberUriHandler
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.places_load_failed
 import org.maplibre.compose.location.HeadingRequest
@@ -114,6 +118,7 @@ fun MapScreen(
 
     val scaffoldState = rememberBottomSheetScaffoldState()
     val sheetState = scaffoldState.bottomSheetState
+    val links = rememberUriHandler(rememberNoAppMessage(scaffoldState.snackbarHostState))
     val isListOpen = sheetState.targetValue == SheetValue.Expanded
     var headerHeight by remember { mutableStateOf(0.dp) }
     var handleHeight by remember { mutableStateOf(0.dp) }
@@ -255,6 +260,7 @@ fun MapScreen(
                             now = now,
                             contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
                             onOpenPlace = onOpenPlace,
+                            onSuggestPlace = { links.open(Link.ReportPlace) },
                             // Invisible while the list is closed, otherwise a cut line of text shows at the bottom.
                             // This also counts while the sheet still shrinks after a selected place.
                             modifier = Modifier

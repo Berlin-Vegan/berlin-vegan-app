@@ -125,7 +125,10 @@ private fun PlaceJson.toPlace(kind: PlaceKind) = Place(
     reviewUrl = reviewURL.orNull()?.let { "$REVIEW_URL/$it/" },
     seatsIndoor = seatsIndoor.takeIf { it > 0 },
     seatsOutdoor = seatsOutdoor.takeIf { it > 0 },
-    isInaccessibleByWheelchair = handicappedAccessible == NO,
+    missingFeatures = buildSet {
+        if (handicappedAccessible == NO) add(PlaceFeature.WheelchairAccessible)
+        if (handicappedAccessibleWc == NO) add(PlaceFeature.AccessibleToilet)
+    },
     added = created?.let { LocalDate.Formats.ISO.parseOrNull(it) },
 )
 

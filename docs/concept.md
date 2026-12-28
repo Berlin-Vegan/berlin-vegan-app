@@ -139,7 +139,8 @@ The JSON fields are specified in
   with declared vegan options. All restaurants are 5. Shops are split 30, 26
   and 31, so only shops need a vegan filter. Pin colors follow
   the website: green with a V, orange and red. Orange and red differ only in color,
-  so the card and the detail page also show the status as text.
+  so the card and the detail page also show the status as text. On the card of a restaurant it is missing,
+  because it would be the same for all.
 - 122 restaurants and 23 shops have photos. Entries without one use the compact
   card from the design.
 - Opening hours can be missing completely. The app then shows `openComment` if it is
@@ -147,9 +148,10 @@ The JSON fields are specified in
   place is closed on these days.
 - The detail page lists features with the value 1 (yes). 0 (no) and -1 (unknown) are not
   shown, except that the app says if a place is not wheelchair accessible, because this
-  matters before a visit.
+  matters before a visit. If only the toilet is not accessible, it says that instead. All this has a section of its own.
 - `seatsIndoor` and `seatsOutdoor` are 0 for places without seats and also if nobody has
-  entered a number, so the app shows only numbers above 0.
+  entered a number, so the app shows only numbers above 0. They also have a section of their own,
+  so there is no label for seats outside on this page.
 - `created` is the day of the entry and only restaurants have it. The app marks a place as new
   for six months, has a filter for new places and shows their number on the start screen.
 - `district` is "Berlin" for every restaurant and empty for every shop. A
@@ -269,6 +271,13 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - The search looks at name, address, category, description and directions. Every word
   has to match. Case and accents do not matter.
 - The list is sorted by distance if the location is known, otherwise by name.
+- The card of a place follows the design: name, category and heart on top, below them the street with the
+  distance. The last line is the opening status, and its green dot means that the place is open. In the design the
+  status is next to the street, but on a phone there is no space for both. In its own line on the left, it is in the
+  same place on every card. If the category does not fit next to the name, it is below. For a shop it is always there,
+  because the vegan status follows it.
+- Below the last restaurant, also after a search, a tile asks for missing places. Its button opens the form of the
+  website, which only takes places to eat and drink. So the list of the shops does not have the tile.
 - "Open now" uses the time in Berlin. The data has no opening times for public
   holidays except in some comments. On holidays the app uses the times of Sunday, as
   the old app did, and shows a hint that they may differ.

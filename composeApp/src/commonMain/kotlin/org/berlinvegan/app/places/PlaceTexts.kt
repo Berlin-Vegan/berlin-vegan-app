@@ -43,12 +43,13 @@ import org.jetbrains.compose.resources.stringResource
 
 internal val Place.address: String get() = "$street, $postalCode $city"
 
+@Composable
+internal fun Place.categoryText(): String =
+    categories.map { stringResource(it.label) }.ifEmpty { listOf(stringResource(kind.label)) }.joinToString()
+
 /** Category and vegan status in one line. */
 @Composable
-internal fun Place.summary(): String {
-    val types = categories.map { stringResource(it.label) }.ifEmpty { listOf(stringResource(kind.label)) }
-    return "${types.joinToString()} · ${stringResource(veganStatus.label)}"
-}
+internal fun Place.summary(): String = "${categoryText()} · ${stringResource(veganStatus.label)}"
 
 @Composable
 internal fun distanceText(meters: Double): String {

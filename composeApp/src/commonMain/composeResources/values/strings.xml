@@ -159,6 +159,9 @@
     <string name="link_city_map">Berlin-Vegan city map</string>
     <string name="link_google_maps">List for Google Maps</string>
     <string name="link_report_place">Report a new place</string>
+    <string name="suggest_place_title">Is your favorite place missing?</string>
+    <string name="suggest_place_text">Help the community in Berlin and add new vegan places.</string>
+    <string name="suggest_place_action">Suggest a new vegan place</string>
     <string name="donation_title">Independent and run by volunteers</string>
     <string name="donation_text">We have no regular income. Private donations pay for the server, information stands and printing the city map. You can help us with that.</string>
     <string name="donate">Donate</string>
@@ -208,10 +211,12 @@
     <string name="play_again">Play the animation again</string>
     <string name="licenses">Open source licenses</string>
     <string name="place_new">New</string>
-    <string name="seats">Seats: %1$s</string>
+    <string name="seats">Seats</string>
     <string name="seats_indoor">%1$d inside</string>
     <string name="seats_outdoor">%1$d outside</string>
+    <string name="accessibility">Accessibility</string>
     <string name="no_wheelchair">Not wheelchair accessible</string>
+    <string name="no_accessible_toilet">No accessible toilet</string>
     <string name="source_code">Source code</string>
     <string name="map_sources">Map data</string>
     <string name="map_sources_text">The app loads the map from OpenFreeMap and draws it itself. The places on it come from Berlin-Vegan.</string>

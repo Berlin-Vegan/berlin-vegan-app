@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalTime
 import org.berlinvegan.app.Photo
@@ -56,15 +55,17 @@ class PlaceDetailsTest {
 
     @Test
     fun namesSeatsAndObstaclesOnlyIfTheyAreKnown() {
-        val known = parse(""","seatsIndoor":40,"seatsOutdoor":0,"handicappedAccessible":0""")
+        val known = parse(
+            ""","seatsIndoor":40,"seatsOutdoor":0,"handicappedAccessible":0,"handicappedAccessibleWc":0""",
+        )
         assertEquals(40, known.seatsIndoor)
         assertNull(known.seatsOutdoor)
-        assertTrue(known.isInaccessibleByWheelchair)
+        assertEquals(setOf(PlaceFeature.WheelchairAccessible, PlaceFeature.AccessibleToilet), known.missingFeatures)
 
-        val unknown = parse(""","handicappedAccessible":-1""")
+        val unknown = parse(""","handicappedAccessible":-1,"handicappedAccessibleWc":-1""")
         assertNull(unknown.seatsIndoor)
-        assertFalse(unknown.isInaccessibleByWheelchair)
-        assertFalse(parse("").isInaccessibleByWheelchair)
+        assertEquals(emptySet(), unknown.missingFeatures)
+        assertEquals(emptySet(), parse("").missingFeatures)
     }
 
     @Test

@@ -57,6 +57,8 @@ data class Place(
     val openingHours: OpeningHours = OpeningHours(),
     /** Only features that the source confirms. A missing one can also mean "unknown". */
     val features: Set<PlaceFeature> = emptySet(),
+    /** Features that the place does not have for sure, but only those that matter before a visit. */
+    val missingFeatures: Set<PlaceFeature> = emptySet(),
     val photos: List<Photo> = emptyList(),
     val publicTransport: String? = null,
     val phone: String? = null,
@@ -68,8 +70,6 @@ data class Place(
     /** Null if the source does not name a number. */
     val seatsIndoor: Int? = null,
     val seatsOutdoor: Int? = null,
-    /** True only if the source says so. Without a statement the app says nothing about it. */
-    val isInaccessibleByWheelchair: Boolean = false,
 ) {
     /** Everything that the search looks at, see [matchesQuery]. */
     internal val searchText: String by lazy {

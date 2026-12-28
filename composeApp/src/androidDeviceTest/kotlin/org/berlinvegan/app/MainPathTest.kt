@@ -46,6 +46,7 @@ import org.berlinvegan.app.resources.reset
 import org.berlinvegan.app.resources.search_all_hint
 import org.berlinvegan.app.resources.search_events
 import org.berlinvegan.app.resources.show_all
+import org.berlinvegan.app.resources.suggest_place_action
 import org.berlinvegan.app.resources.tab_events
 import org.berlinvegan.app.resources.tab_home
 import org.berlinvegan.app.resources.tab_magazine
@@ -98,13 +99,13 @@ class MainPathTest {
         do {
             tapCenterPin()
         } while (!device.wait(Until.gone(listHeading), 2_000) && System.currentTimeMillis() < end)
-        find(By.text("Café Mitte")).click()
+        find(placeNamed("Café Mitte")).click()
         find(address)
         // On a slow device, the address is already there while the page still opens. A person would wait for it.
         device.waitForIdle()
 
         device.pressBack()
-        find(By.text("Café Mitte"))
+        find(placeNamed("Café Mitte"))
         assertGone(address)
         assertGone(listHeading)
 
@@ -125,7 +126,7 @@ class MainPathTest {
 
     @Test
     fun findsAPlaceInTheListAndKeepsItAsFavorite() {
-        val bistro = By.text("Bistro Spandau")
+        val bistro = placeNamed("Bistro Spandau")
 
         // The search key of the keyboard opens the list.
         openSection(Res.string.tab_map)
@@ -135,7 +136,9 @@ class MainPathTest {
         find(focusedField).text = "spandau"
         // The key can get lost while the keyboard still starts.
         repeatUntilShown(bistro) { device.pressEnter() }
-        assertGone(By.text("Café Mitte"))
+        assertGone(placeNamed("Café Mitte"))
+        // The end of the list, also after a search.
+        find(By.text(text(Res.string.suggest_place_action)))
 
         find(By.desc(text(Res.string.add_favorite))).click()
         val remove = By.desc(text(Res.string.remove_favorite))
@@ -147,13 +150,13 @@ class MainPathTest {
         assertGone(bistro)
 
         find(By.text(text(Res.string.reset))).click()
-        find(By.text("Café Mitte"))
+        find(placeNamed("Café Mitte"))
     }
 
     @Test
     fun searchesEverythingFromTheStartScreen() {
         val search = By.text(text(Res.string.search_all_hint))
-        val place = By.text("Bistro Spandau")
+        val place = placeNamed("Bistro Spandau")
         val address = By.text(text(Res.string.address))
 
         find(search).click()
@@ -427,6 +430,9 @@ class MainPathTest {
 
     private fun assertGone(selector: BySelector) =
         assertTrue("Still on the screen: $selector", device.wait(Until.gone(selector), TIMEOUT))
+
+    /** On its page, or on its card, where the category follows. */
+    private fun placeNamed(name: String) = By.textStartsWith(name)
 
     private fun text(resource: StringResource) = runBlocking { getString(resource) }
 }
