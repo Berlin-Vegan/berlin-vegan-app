@@ -342,7 +342,7 @@ between the map and the events.
   below the month, with a photo from the website and a fixed text. The app knows it by its exact title,
   because the calendars announce in the title if an event is canceled. The start screen
   and the search show it like any other event. Its page has the photo on top, which grows out of the card. "Website"
-  leads to the page about the Stammtisch on the website, and the link from the calendar has the button "Facebook event".
+  leads to the page about the Stammtisch on the website, and the link from the calendar has the button "FB event".
 - The button "Calendar" opens the calendar app with a filled entry, so the app needs no
   permission. For a recurring event it adds only the chosen date.
 - The user swipes from month to month. Another month selects its first day.

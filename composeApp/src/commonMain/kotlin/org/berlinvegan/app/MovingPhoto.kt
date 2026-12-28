@@ -43,10 +43,10 @@ private class PhotoMoves {
     /** The shape of each photo on its card. */
     val cardShapes = mutableMapOf<String, RoundedCornerShape>()
 
-    /** For each photo on the page of its article or place, see [opennessOf]. */
+    /** For each photo on the page that its card opens, see [opennessOf]. */
     val openness = mutableStateMapOf<String, State<Float>>()
 
-    /** 1 while the page of the article or place is open, 0 while it is not. */
+    /** 1 while the page that the card opens is open, 0 while it is not. */
     fun opennessOf(key: String): Float = openness[key]?.value ?: 0f
 }
 
@@ -70,7 +70,7 @@ internal fun MovingPhotosLayout(content: @Composable SharedTransitionScope.() ->
 }
 
 /**
- * Lets photos with a [movingPhoto] grow from the page with the cards into the page of the article or place, and back.
+ * Lets photos with a [movingPhoto] grow from the page with the cards into the page that a card opens, and back.
  * Both pages name the same [origin], so photos do not move between two pages with cards. Without an [origin] or
  * [visibility], nothing moves. The list with the cards needs a [cardArea].
  */
@@ -98,8 +98,8 @@ internal fun Modifier.cardArea(): Modifier {
 }
 
 /**
- * The [id] is the one of the article or place. The [cardShape] is the one that the photo has on its card, null on the
- * page of the article or place. Belongs after the size of the photo and after its own clip. On the way it gets its
+ * The [id] is the one of what the card shows. The [cardShape] is the one that the photo has on its card, null on the
+ * page that the card opens. Belongs after the size of the photo and after its own clip. On the way it gets its
  * corners here, which change from the ones on the card to the [PhotoShape] of the page.
  */
 @Composable

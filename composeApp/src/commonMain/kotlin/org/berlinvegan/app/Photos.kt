@@ -60,7 +60,7 @@ internal val SmallImageSize = 80.dp
 internal val SmallImageShape = RoundedCornerShape(8.dp)
 
 /**
- * The photo at the top of an article or a place, the first of [count]. It is as wide as on the card in the list, so it
+ * The photo at the top of a page, the first of [count]. It is as wide as on the card in the list, so it
  * does not get smaller on the way here. The [id] belongs to the [movingPhoto].
  */
 @Composable

@@ -251,7 +251,9 @@ private fun Accessibility(place: Place) {
             add(Res.drawable.wc to PlaceFeature.AccessibleToilet.label)
         }
         // Nobody needs to know this about a place without a way in.
-        if (place.missingFeatures == setOf(PlaceFeature.AccessibleToilet)) {
+        if (PlaceFeature.AccessibleToilet in place.missingFeatures &&
+            PlaceFeature.WheelchairAccessible !in place.missingFeatures
+        ) {
             add(Res.drawable.wc to Res.string.no_accessible_toilet)
         }
     }

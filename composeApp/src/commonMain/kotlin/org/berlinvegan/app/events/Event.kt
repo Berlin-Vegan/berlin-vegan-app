@@ -45,6 +45,8 @@ data class Event(
      */
     val isOwnStammtisch: Boolean get() = title.trim().equals("Berlin-Vegan Stammtisch", ignoreCase = true)
 
+    internal val websitePage: String? get() = if (isOwnStammtisch) STAMMTISCH_PAGE else website
+
     /** The Stammtisch has a page of its own on the website, so the calendar names the one on Facebook. */
     internal val facebookPage: String? get() = website?.takeIf { isOwnStammtisch && "facebook.com/" in it }
 

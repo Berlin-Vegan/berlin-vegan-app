@@ -22,6 +22,14 @@ class EventTest {
     }
 
     @Test
+    fun leadsToThePageAboutTheStammtischOnTheWebsite() {
+        val stammtisch = event("Berlin-Vegan Stammtisch", "https://www.facebook.com/events/1/")
+        assertEquals(STAMMTISCH_PAGE, stammtisch.websitePage)
+        assertEquals("https://example.org/", event("Picnic", "https://example.org/").websitePage)
+        assertNull(event("Picnic").websitePage)
+    }
+
+    @Test
     fun namesTheFacebookPageOfTheStammtischOnly() {
         val page = "https://www.facebook.com/events/1/"
         assertEquals(page, event("Berlin-Vegan Stammtisch", page).facebookPage)

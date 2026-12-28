@@ -104,7 +104,7 @@ private fun EventDetails(
                     links.openUri(mapsSearchUri(it))
                 }
             }
-            (if (event.isOwnStammtisch) STAMMTISCH_PAGE else event.website)?.let {
+            event.websitePage?.let {
                 ActionButton(Res.drawable.language, Res.string.action_website) { links.openUri(it) }
             }
             event.facebookPage?.let {

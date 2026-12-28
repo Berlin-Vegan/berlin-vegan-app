@@ -120,7 +120,7 @@
     <string name="event_has_description">Has a description</string>
     <string name="stammtisch_label">By Berlin-Vegan</string>
     <string name="stammtisch_text">Eat vegan food together and meet new people. Vegan or just curious, everyone is welcome. Just drop by!</string>
-    <string name="action_facebook_event">Facebook event</string>
+    <string name="action_facebook_event">FB event</string>
     <string name="action_add_to_calendar">Calendar</string>
     <string name="day_with_events">%1$s, events: %2$d</string>
     <string-array name="weekdays_long">
