@@ -73,6 +73,7 @@ import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.TooltipIconButton
 import org.berlinvegan.app.barBackground
+import org.berlinvegan.app.cardArea
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.resources.Res
@@ -99,7 +100,7 @@ internal fun EventsScreen(
     viewModel: EventsViewModel,
     now: LocalDateTime,
     onSearch: () -> Unit,
-    onOpenEvent: (String) -> Unit,
+    onOpenEvent: (Event) -> Unit,
     onOpenSection: (Section) -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -170,7 +171,7 @@ private fun ListView(
     now: LocalDateTime,
     viewModel: EventsViewModel,
     listState: LazyListState,
-    onOpenEvent: (String) -> Unit,
+    onOpenEvent: (Event) -> Unit,
 ) {
     val eventsByDay = remember(state.events, now) { state.events.upcomingByDay(now) }
     // Each day takes one position in the list for its heading and one for each event.
@@ -200,7 +201,7 @@ private fun ListView(
                 stickyHeader(key = day.toString()) {
                     DayHeading(day, now.date, Modifier.background(MaterialTheme.colorScheme.background))
                 }
-                items(events, key = { it.id }) { EventCard(it, now.date, onOpenEvent) }
+                items(events, key = { it.id }) { EventInList(it, now.date, onOpenEvent) }
             }
             if (eventsByDay.isEmpty() && state.loadState == LoadState.Ready) {
                 item { Text(stringResource(Res.string.no_events), Modifier.padding(top = 16.dp)) }
@@ -215,7 +216,7 @@ private fun MonthView(
     now: LocalDateTime,
     viewModel: EventsViewModel,
     listState: LazyListState,
-    onOpenEvent: (String) -> Unit,
+    onOpenEvent: (Event) -> Unit,
 ) {
     val upcoming = remember(state.events, now) { state.events.filter { it.end > now } }
     val eventCounts = remember(upcoming) {
@@ -263,7 +264,7 @@ private fun MonthView(
                 val events = remember(upcoming, day) { upcoming.filter { it.isOn(day) } }
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     DayHeading(day, now.date)
-                    events.forEach { EventCard(it, now.date, onOpenEvent) }
+                    events.forEach { EventInList(it, now.date, onOpenEvent) }
                     if (events.isEmpty() && (state.loadState == LoadState.Ready || state.events.isNotEmpty())) {
                         Text(stringResource(Res.string.no_events_on_day))
                     }
@@ -313,7 +314,7 @@ private fun EventsColumn(
     content: LazyListScope.() -> Unit,
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxSize().cardArea(),
         state = state,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -352,31 +353,27 @@ internal fun EventPlaceholder() = PlaceholderCard {
     }
 }
 
+@Composable
+private fun EventInList(event: Event, today: LocalDate, onOpen: (Event) -> Unit) =
+    if (event.isOwnStammtisch) {
+        StammtischCard(event, today, onOpen = { onOpen(event) })
+    } else {
+        EventCard(event, today, onOpen = { onOpen(event) })
+    }
+
 /** Shows only the time, or also the [day] if no heading above the card names it. */
 @Composable
 internal fun EventCard(event: Event, today: LocalDate, onOpen: (String) -> Unit, day: LocalDate? = null) {
     RaisedCard(onClick = { onOpen(event.id) }) {
         Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(event.title, style = MaterialTheme.typography.titleMedium)
-                val dayText = day?.let {
-                    if (it == today) stringResource(Res.string.today_short) else dateWithWeekday(it, today)
-                }
-                Text(
-                    text = listOfNotNull(dayText, event.timeText(today)).joinToString(" · "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.primary,
-                )
-                event.location?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
+            val dayText = day?.let {
+                if (it == today) stringResource(Res.string.today_short) else dateWithWeekday(it, today)
             }
+            EventSummary(
+                event = event,
+                time = listOfNotNull(dayText, event.timeText(today)).joinToString(" · "),
+                modifier = Modifier.weight(1f),
+            )
             // Most events have none, so there is little more to see on their page.
             if (event.description != null) {
                 Icon(
@@ -385,6 +382,23 @@ internal fun EventCard(event: Event, today: LocalDate, onOpen: (String) -> Unit,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+        }
+    }
+}
+
+@Composable
+internal fun EventSummary(event: Event, time: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Text(event.title, style = MaterialTheme.typography.titleMedium)
+        Text(time, color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.bodyMedium)
+        event.location?.let {
+            Text(
+                text = it,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
         }
     }
 }

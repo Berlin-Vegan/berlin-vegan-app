@@ -338,6 +338,11 @@ between the map and the events.
   events as a separate calculation with python-dateutil.
 - An event with a mistake is skipped. If a download breaks off, the app keeps the old
   events.
+- The "Berlin-Vegan Stammtisch" is an event of Berlin-Vegan itself, so it has a card of its own in the list and
+  below the month, with a photo from the website and a fixed text. The app knows it by its exact title,
+  because the calendars announce in the title if an event is canceled. The start screen
+  and the search show it like any other event. Its page has the photo on top, which grows out of the card. "Website"
+  leads to the page about the Stammtisch on the website, and the link from the calendar has the button "Facebook event".
 - The button "Calendar" opens the calendar app with a filled entry, so the app needs no
   permission. For a recurring event it adds only the chosen date.
 - The user swipes from month to month. Another month selects its first day.

@@ -91,8 +91,9 @@ private data class PlaceRoute(val placeId: String)
 @Serializable
 private object EventsRoute
 
+/** Only the page of the Stammtisch has an [origin], see [ArticleRoute]. Other events have no photo. */
 @Serializable
-private data class EventRoute(val eventId: String)
+private data class EventRoute(val eventId: String, val origin: String? = null)
 
 @Serializable
 private data class SearchRoute(val eventsOnly: Boolean)
@@ -151,6 +152,7 @@ private val NavBackStackEntry.move: PageMove
         Section.entries.any { destination.hasRoute(it.route::class) } -> PageMove.Fade
         destination.hasRoute<SearchRoute>() -> PageMove.None
         destination.hasRoute<ArticleRoute>() && toRoute<ArticleRoute>().origin != null -> PageMove.FadeSlowly
+        destination.hasRoute<EventRoute>() && toRoute<EventRoute>().origin != null -> PageMove.FadeSlowly
         destination.hasRoute<PlaceRoute>() -> PageMove.FadeSlowly
         else -> PageMove.Slide
     }
@@ -321,22 +323,28 @@ fun App(
                                 )
                             }
                         }
-                        composable<EventsRoute> {
-                            EventsScreen(
-                                viewModel = eventsViewModel,
-                                now = now,
-                                onSearch = { openPage(SearchRoute(eventsOnly = true)) },
-                                onOpenEvent = openEvent,
-                                onOpenSection = openSection,
-                            )
+                        composable<EventsRoute> { entry ->
+                            MovingPhotos(this, entry.id) {
+                                EventsScreen(
+                                    viewModel = eventsViewModel,
+                                    now = now,
+                                    onSearch = { openPage(SearchRoute(eventsOnly = true)) },
+                                    onOpenEvent = { event ->
+                                        openPage(EventRoute(event.id, entry.id.takeIf { event.isOwnStammtisch }))
+                                    },
+                                    onOpenSection = openSection,
+                                )
+                            }
                         }
                         detailPage<EventRoute>(navController) { route, onBack ->
-                            EventScreen(
-                                viewModel = eventsViewModel,
-                                eventId = route.eventId,
-                                now = now,
-                                onBack = onBack,
-                            )
+                            MovingPhotos(this, route.origin) {
+                                EventScreen(
+                                    viewModel = eventsViewModel,
+                                    eventId = route.eventId,
+                                    now = now,
+                                    onBack = onBack,
+                                )
+                            }
                         }
                         composable<MagazineRoute> { entry ->
                             MovingPhotos(this, entry.id) {

@@ -28,14 +28,17 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
+import org.berlinvegan.app.MainPhoto
 import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.dateWithWeekday
 import org.berlinvegan.app.linkStyles
 import org.berlinvegan.app.mapsSearchUri
+import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_add_to_calendar
+import org.berlinvegan.app.resources.action_facebook_event
 import org.berlinvegan.app.resources.action_route
 import org.berlinvegan.app.resources.action_website
 import org.berlinvegan.app.resources.calendar_add_on
@@ -43,6 +46,7 @@ import org.berlinvegan.app.resources.directions
 import org.berlinvegan.app.resources.event_location
 import org.berlinvegan.app.resources.event_time
 import org.berlinvegan.app.resources.events_load_failed
+import org.berlinvegan.app.resources.facebook
 import org.berlinvegan.app.resources.language
 import org.jetbrains.compose.resources.stringResource
 
@@ -82,7 +86,13 @@ private fun EventDetails(
         Modifier.fillMaxSize().verticalScroll(scrollState).padding(contentPadding).padding(PagePadding),
         verticalArrangement = Arrangement.spacedBy(20.dp),
     ) {
-        Text(event.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        if (event.isOwnStammtisch) {
+            MainPhoto(StammtischPhoto, event.id, count = 1, rememberPhotoViewer(listOf(StammtischPhoto)), Modifier)
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (event.isOwnStammtisch) StammtischLabel()
+            Text(event.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
+        }
         Section(stringResource(Res.string.event_time)) {
             Text(dateWithWeekday(event.start.date, today))
             Text(event.timeText(today))
@@ -94,8 +104,11 @@ private fun EventDetails(
                     links.openUri(mapsSearchUri(it))
                 }
             }
-            event.website?.let {
+            (if (event.isOwnStammtisch) STAMMTISCH_PAGE else event.website)?.let {
                 ActionButton(Res.drawable.language, Res.string.action_website) { links.openUri(it) }
+            }
+            event.facebookPage?.let {
+                ActionButton(Res.drawable.facebook, Res.string.action_facebook_event) { links.openUri(it) }
             }
             ActionButton(Res.drawable.calendar_add_on, Res.string.action_add_to_calendar) {
                 if (!addToCalendar(event)) showNoAppFound()

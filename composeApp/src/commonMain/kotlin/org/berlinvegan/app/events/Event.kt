@@ -39,6 +39,15 @@ data class Event(
 
     fun isOn(day: LocalDate): Boolean = day in start.date..lastDay
 
+    /**
+     * True for the regular meeting of Berlin-Vegan itself. Others also have a "Stammtisch". With anything else in the
+     * title it can be canceled, so the app must not invite people to it.
+     */
+    val isOwnStammtisch: Boolean get() = title.trim().equals("Berlin-Vegan Stammtisch", ignoreCase = true)
+
+    /** The Stammtisch has a page of its own on the website, so the calendar names the one on Facebook. */
+    internal val facebookPage: String? get() = website?.takeIf { isOwnStammtisch && "facebook.com/" in it }
+
     /** The text for an entry in the user's own calendar. */
     internal val calendarText: String get() = listOfNotNull(website, description).joinToString("\n\n")
 
