@@ -130,8 +130,10 @@ class EventsViewModelTest {
         isOnline = false
         assertEquals(LoadState.Failed, viewModel.loadAndWait(force = true).loadState)
 
+        // The failed attempt does not always count: if the other calendar fails first, this download never starts.
+        downloads = 0
         isOnline = true
         assertEquals(LoadState.Ready, viewModel.loadAndWait().loadState)
-        assertEquals(3, downloads)
+        assertEquals(1, downloads)
     }
 }
