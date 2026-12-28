@@ -220,7 +220,7 @@ The JSON fields are specified in
   a filled icon on the active item. The other icons are outlined. Items appear with their milestone.
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: left out, because the app follows the language of the phone. Android 13
-  and newer can also set the language for a single app.
+  and newer can also set the language for a single app. Only the developer options have one, for tests.
 - List and month switch: Material segmented buttons next to the title, which saves a row
 - Map: teardrop pins in the colors of the website map. The user's location is a blue
   dot instead of a green one, as in most map apps and easy to tell from the pins.
@@ -415,7 +415,8 @@ five sections: home, map, events, magazine and more.
   position of the phone. If animations are switched off in Android, the finished picture appears at once. It is drawn
   in code (`Skyline.kt`), without another library.
 - Three quick taps on "More" show the entry "Developer options" above "About the app". There, the app can be set to 1
-  November of the current year (World Vegan Day), the animations to day or night, and the design to light or dark.
+  November of the current year (World Vegan Day), the animations to day or night, the design to light or dark, and the
+  language to German or English.
   This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.
 - On World Vegan Day (1 November), a card with a greeting takes the place of the map card. By day, animals walk on a
   blooming earth. After sunset, vegetables light up as fireworks above the skyline from "About the app". A tap starts

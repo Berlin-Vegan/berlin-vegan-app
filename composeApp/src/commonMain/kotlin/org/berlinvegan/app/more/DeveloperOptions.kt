@@ -13,33 +13,48 @@ import kotlinx.datetime.toInstant
 import org.berlinvegan.app.BerlinTimeZone
 import org.berlinvegan.app.home.worldVeganDay
 import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.dark_mode
 import org.berlinvegan.app.resources.developer_automatic
 import org.berlinvegan.app.resources.developer_day
 import org.berlinvegan.app.resources.developer_design_dark
 import org.berlinvegan.app.resources.developer_design_light
 import org.berlinvegan.app.resources.developer_design_system
+import org.berlinvegan.app.resources.developer_language_english
+import org.berlinvegan.app.resources.developer_language_german
+import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
+import org.berlinvegan.app.resources.light_mode
+import org.berlinvegan.app.resources.schedule
+import org.berlinvegan.app.resources.smartphone
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
 private const val TAPS_TO_UNLOCK = 3
 private val LongestPause = 1.seconds
 
 /** Which version of an animation to show. */
-internal enum class TimeOfDay(val label: StringResource) {
-    Automatic(Res.string.developer_automatic),
-    Day(Res.string.developer_day),
-    Night(Res.string.developer_night),
+internal enum class TimeOfDay(val label: StringResource, val icon: DrawableResource) {
+    Automatic(Res.string.developer_automatic, Res.drawable.schedule),
+    Day(Res.string.developer_day, Res.drawable.light_mode),
+    Night(Res.string.developer_night, Res.drawable.dark_mode),
 }
 
-internal enum class Design(val label: StringResource) {
-    System(Res.string.developer_design_system),
-    Light(Res.string.developer_design_light),
-    Dark(Res.string.developer_design_dark),
+internal enum class Design(val label: StringResource, val icon: DrawableResource) {
+    System(Res.string.developer_design_system, Res.drawable.smartphone),
+    Light(Res.string.developer_design_light, Res.drawable.light_mode),
+    Dark(Res.string.developer_design_dark, Res.drawable.dark_mode),
+}
+
+/** The [code] is null for the language of the system. */
+internal enum class Language(val label: StringResource, val code: String?) {
+    System(Res.string.developer_language_system, null),
+    German(Res.string.developer_language_german, "de"),
+    English(Res.string.developer_language_english, "en"),
 }
 
 /**
- * Shows parts of the app that otherwise appear only at certain times. Three quick taps on "More" unlock them. Nothing
- * is stored, so a restart of the app resets everything.
+ * Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Three quick
+ * taps on "More" unlock them. Nothing is stored, so a restart of the app resets everything.
  */
 internal class DeveloperOptions(private val timeSource: TimeSource = TimeSource.Monotonic) : ViewModel() {
     var isUnlocked by mutableStateOf(false)
@@ -47,6 +62,7 @@ internal class DeveloperOptions(private val timeSource: TimeSource = TimeSource.
     var timeOfDay by mutableStateOf(TimeOfDay.Automatic)
     var isWorldVeganDay by mutableStateOf(false)
     var design by mutableStateOf(Design.System)
+    var language by mutableStateOf(Language.System)
 
     private var tapCount = 0
     private var lastTap: TimeMark? = null

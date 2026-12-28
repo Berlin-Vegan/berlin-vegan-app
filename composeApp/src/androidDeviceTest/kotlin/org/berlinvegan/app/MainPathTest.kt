@@ -29,6 +29,7 @@ import org.berlinvegan.app.resources.back
 import org.berlinvegan.app.resources.close_photo
 import org.berlinvegan.app.resources.developer
 import org.berlinvegan.app.resources.developer_date_world_vegan_day
+import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.filter_favorites
@@ -219,6 +220,38 @@ class MainPathTest {
 
     @Test
     fun theDeveloperModeShowsWorldVeganDay() {
+        openDeveloperOptions()
+        find(By.desc(text(Res.string.developer_date_world_vegan_day))).click()
+        find(By.desc(text(Res.string.developer_night))).click()
+        device.pressBack()
+
+        openSection(Res.string.tab_home)
+        find(By.text(text(Res.string.world_vegan_day_title_night)))
+        openSection(Res.string.tab_events)
+        find(By.text(text(Res.string.view_month))).click()
+        find(dayCell(LocalDate(berlinTime().year, 11, 1)).checked(true))
+    }
+
+    @Test
+    fun theDeveloperModeChangesTheLanguage() {
+        // Read before the change, because the language belongs to the process that also runs this test.
+        val title = text(Res.string.developer)
+        val system = text(Res.string.developer_language_system)
+        openDeveloperOptions()
+        // The design has a choice with the same name, but the language comes first.
+        val systemButton = find(By.desc(system)).visibleCenter
+        try {
+            find(By.desc("Deutsch")).click()
+            find(By.text("Entwickleroptionen"))
+            find(By.desc("English")).click()
+            find(By.text("Developer options"))
+        } finally {
+            device.click(systemButton.x, systemButton.y)
+        }
+        find(By.text(title))
+    }
+
+    private fun openDeveloperOptions() {
         val developer = By.text(text(Res.string.developer))
         val more = By.text(text(Res.string.tab_more))
         // Only the position, because looking for the button again would take too long between the taps.
@@ -234,15 +267,6 @@ class MainPathTest {
             if (!device.wait(Until.hasObject(developer), 2_000)) scrollDown()
         }
         find(developer).click()
-        find(By.text(text(Res.string.developer_date_world_vegan_day))).click()
-        find(By.text(text(Res.string.developer_night))).click()
-        device.pressBack()
-
-        openSection(Res.string.tab_home)
-        find(By.text(text(Res.string.world_vegan_day_title_night)))
-        openSection(Res.string.tab_events)
-        find(By.text(text(Res.string.view_month))).click()
-        find(dayCell(LocalDate(berlinTime().year, 11, 1)).checked(true))
     }
 
     @Test

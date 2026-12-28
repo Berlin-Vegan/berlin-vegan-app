@@ -253,177 +253,179 @@ fun App(
         }
     }
 
-    BerlinVeganTheme(isDark) {
-        CompositionLocalProvider(LocalUriHandler provides links) {
-            Box(Modifier.fillMaxSize()) {
-                MovingPhotosLayout {
-                    NavHost(
-                        navController = navController,
-                        startDestination = HomeRoute,
-                        modifier = Modifier.fillMaxSize(),
-                        enterTransition = { targetState.move.open },
-                        exitTransition = { stayBelow() },
-                        popEnterTransition = { appearBelow() },
-                        popExitTransition = { initialState.move.close },
-                        // The page follows the back gesture in the same way. By default, it would get smaller.
-                        predictivePopEnterTransition = { appearBelow() },
-                        predictivePopExitTransition = { initialState.move.close },
-                    ) {
-                        composable<HomeRoute> { entry ->
-                            MovingPhotos(this, entry.id) {
-                                HomeScreen(
-                                    placesViewModel = placesViewModel,
-                                    eventsViewModel = eventsViewModel,
-                                    articlesViewModel = articlesViewModel,
-                                    now = now,
+    LanguageOverride(developerOptions.language.code) {
+        BerlinVeganTheme(isDark) {
+            CompositionLocalProvider(LocalUriHandler provides links) {
+                Box(Modifier.fillMaxSize()) {
+                    MovingPhotosLayout {
+                        NavHost(
+                            navController = navController,
+                            startDestination = HomeRoute,
+                            modifier = Modifier.fillMaxSize(),
+                            enterTransition = { targetState.move.open },
+                            exitTransition = { stayBelow() },
+                            popEnterTransition = { appearBelow() },
+                            popExitTransition = { initialState.move.close },
+                            // The page follows the back gesture in the same way. By default, it would get smaller.
+                            predictivePopEnterTransition = { appearBelow() },
+                            predictivePopExitTransition = { initialState.move.close },
+                        ) {
+                            composable<HomeRoute> { entry ->
+                                MovingPhotos(this, entry.id) {
+                                    HomeScreen(
+                                        placesViewModel = placesViewModel,
+                                        eventsViewModel = eventsViewModel,
+                                        articlesViewModel = articlesViewModel,
+                                        now = now,
+                                        isNight = developerOptions.isNight(now),
+                                        onSearch = { openPage(SearchRoute(eventsOnly = false)) },
+                                        onOpenPlace = { openPlace(it, origin = entry.id) },
+                                        onOpenEvent = openEvent,
+                                        onOpenArticle = { openArticle(it, origin = entry.id) },
+                                        onOpenSection = openSection,
+                                        onRetry = loadAll,
+                                        onReady = {
+                                            isHomeReady = true
+                                            onReady()
+                                        },
+                                    )
+                                }
+                            }
+                            composable<SearchRoute> { entry ->
+                                MovingPhotos(this, entry.id) {
+                                    SearchScreen(
+                                        eventsOnly = entry.toRoute<SearchRoute>().eventsOnly,
+                                        placesViewModel = placesViewModel,
+                                        eventsViewModel = eventsViewModel,
+                                        articlesViewModel = articlesViewModel,
+                                        recentSearchesViewModel = recentSearchesViewModel,
+                                        now = now,
+                                        onOpenPlace = { openPlace(it, origin = entry.id) },
+                                        onOpenEvent = openEvent,
+                                        onOpenArticle = { openArticle(it, origin = entry.id) },
+                                        onRetry = loadAll,
+                                        onBack = { navController.popBackStack<SearchRoute>(inclusive = true) },
+                                    )
+                                }
+                            }
+                            composable<MapRoute> {
+                                DisposableEffect(Unit) {
+                                    mapPage = this@composable
+                                    onDispose { if (mapPage === this@composable) mapPage = null }
+                                }
+                            }
+                            detailPage<PlaceRoute>(navController) { route, onBack ->
+                                MovingPhotos(this, route.origin) {
+                                    PlaceScreen(
+                                        viewModel = placesViewModel,
+                                        placeId = route.placeId,
+                                        now = now,
+                                        onBack = onBack,
+                                    )
+                                }
+                            }
+                            composable<EventsRoute> { entry ->
+                                MovingPhotos(this, entry.id) {
+                                    EventsScreen(
+                                        viewModel = eventsViewModel,
+                                        now = now,
+                                        onSearch = { openPage(SearchRoute(eventsOnly = true)) },
+                                        onOpenEvent = { event ->
+                                            openPage(EventRoute(event.id, entry.id.takeIf { event.isOwnStammtisch }))
+                                        },
+                                        onOpenSection = openSection,
+                                    )
+                                }
+                            }
+                            detailPage<EventRoute>(navController) { route, onBack ->
+                                MovingPhotos(this, route.origin) {
+                                    EventScreen(
+                                        viewModel = eventsViewModel,
+                                        eventId = route.eventId,
+                                        now = now,
+                                        onBack = onBack,
+                                    )
+                                }
+                            }
+                            composable<MagazineRoute> { entry ->
+                                MovingPhotos(this, entry.id) {
+                                    MagazineScreen(
+                                        viewModel = articlesViewModel,
+                                        today = now.date,
+                                        onOpenArticle = { openArticle(it, origin = entry.id) },
+                                        onOpenSection = openSection,
+                                    )
+                                }
+                            }
+                            detailPage<ArticleRoute>(navController) { route, onBack ->
+                                MovingPhotos(this, route.origin) {
+                                    ArticleScreen(
+                                        viewModel = articlesViewModel,
+                                        articleId = route.articleId,
+                                        today = now.date,
+                                        onBack = onBack,
+                                    )
+                                }
+                            }
+                            composable<MoreRoute> {
+                                MoreScreen(
+                                    developerOptions = developerOptions,
+                                    onOpenDeveloper = { openPage(DeveloperRoute) },
+                                    onOpenAbout = { openPage(AboutRoute) },
+                                    onOpenSection = openSection,
+                                )
+                            }
+                            detailPage<DeveloperRoute>(navController) { _, onBack ->
+                                DeveloperScreen(developerOptions, onBack)
+                            }
+                            detailPage<AboutRoute>(navController) { _, onBack ->
+                                AboutScreen(
+                                    version = version,
                                     isNight = developerOptions.isNight(now),
-                                    onSearch = { openPage(SearchRoute(eventsOnly = false)) },
-                                    onOpenPlace = { openPlace(it, origin = entry.id) },
-                                    onOpenEvent = openEvent,
-                                    onOpenArticle = { openArticle(it, origin = entry.id) },
-                                    onOpenSection = openSection,
-                                    onRetry = loadAll,
-                                    onReady = {
-                                        isHomeReady = true
-                                        onReady()
-                                    },
-                                )
-                            }
-                        }
-                        composable<SearchRoute> { entry ->
-                            MovingPhotos(this, entry.id) {
-                                SearchScreen(
-                                    eventsOnly = entry.toRoute<SearchRoute>().eventsOnly,
-                                    placesViewModel = placesViewModel,
-                                    eventsViewModel = eventsViewModel,
-                                    articlesViewModel = articlesViewModel,
-                                    recentSearchesViewModel = recentSearchesViewModel,
-                                    now = now,
-                                    onOpenPlace = { openPlace(it, origin = entry.id) },
-                                    onOpenEvent = openEvent,
-                                    onOpenArticle = { openArticle(it, origin = entry.id) },
-                                    onRetry = loadAll,
-                                    onBack = { navController.popBackStack<SearchRoute>(inclusive = true) },
-                                )
-                            }
-                        }
-                        composable<MapRoute> {
-                            DisposableEffect(Unit) {
-                                mapPage = this@composable
-                                onDispose { if (mapPage === this@composable) mapPage = null }
-                            }
-                        }
-                        detailPage<PlaceRoute>(navController) { route, onBack ->
-                            MovingPhotos(this, route.origin) {
-                                PlaceScreen(
-                                    viewModel = placesViewModel,
-                                    placeId = route.placeId,
-                                    now = now,
+                                    onOpenPage = { openPage(WebsitePageRoute(it.name)) },
+                                    onOpenMapSources = { openPage(MapSourcesRoute) },
+                                    onOpenLicenses = { openPage(LicensesRoute) },
                                     onBack = onBack,
                                 )
                             }
-                        }
-                        composable<EventsRoute> { entry ->
-                            MovingPhotos(this, entry.id) {
-                                EventsScreen(
-                                    viewModel = eventsViewModel,
-                                    now = now,
-                                    onSearch = { openPage(SearchRoute(eventsOnly = true)) },
-                                    onOpenEvent = { event ->
-                                        openPage(EventRoute(event.id, entry.id.takeIf { event.isOwnStammtisch }))
-                                    },
-                                    onOpenSection = openSection,
-                                )
-                            }
-                        }
-                        detailPage<EventRoute>(navController) { route, onBack ->
-                            MovingPhotos(this, route.origin) {
-                                EventScreen(
-                                    viewModel = eventsViewModel,
-                                    eventId = route.eventId,
-                                    now = now,
-                                    onBack = onBack,
-                                )
-                            }
-                        }
-                        composable<MagazineRoute> { entry ->
-                            MovingPhotos(this, entry.id) {
-                                MagazineScreen(
+                            detailPage<WebsitePageRoute>(navController) { route, onBack ->
+                                WebsitePageScreen(
+                                    page = WebsitePage.valueOf(route.name),
                                     viewModel = articlesViewModel,
-                                    today = now.date,
-                                    onOpenArticle = { openArticle(it, origin = entry.id) },
-                                    onOpenSection = openSection,
-                                )
-                            }
-                        }
-                        detailPage<ArticleRoute>(navController) { route, onBack ->
-                            MovingPhotos(this, route.origin) {
-                                ArticleScreen(
-                                    viewModel = articlesViewModel,
-                                    articleId = route.articleId,
-                                    today = now.date,
                                     onBack = onBack,
                                 )
                             }
-                        }
-                        composable<MoreRoute> {
-                            MoreScreen(
-                                developerOptions = developerOptions,
-                                onOpenDeveloper = { openPage(DeveloperRoute) },
-                                onOpenAbout = { openPage(AboutRoute) },
-                                onOpenSection = openSection,
-                            )
-                        }
-                        detailPage<DeveloperRoute>(navController) { _, onBack ->
-                            DeveloperScreen(developerOptions, onBack)
-                        }
-                        detailPage<AboutRoute>(navController) { _, onBack ->
-                            AboutScreen(
-                                version = version,
-                                isNight = developerOptions.isNight(now),
-                                onOpenPage = { openPage(WebsitePageRoute(it.name)) },
-                                onOpenMapSources = { openPage(MapSourcesRoute) },
-                                onOpenLicenses = { openPage(LicensesRoute) },
-                                onBack = onBack,
-                            )
-                        }
-                        detailPage<WebsitePageRoute>(navController) { route, onBack ->
-                            WebsitePageScreen(
-                                page = WebsitePage.valueOf(route.name),
-                                viewModel = articlesViewModel,
-                                onBack = onBack,
-                            )
-                        }
-                        detailPage<MapSourcesRoute>(navController) { _, onBack ->
-                            MapSourcesScreen(onBack = onBack)
-                        }
-                        detailPage<LicensesRoute>(navController) { _, onBack ->
-                            LicensesScreen(onBack = onBack)
-                        }
-                    }
-                    if (isMapScreenBuilt) {
-                        // The map stays below all other screens. Inside the NavHost it would be removed and
-                        // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
-                        // It comes after the NavHost here, so its handling of the back gesture wins.
-                        val semantics = if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier
-                        // Otherwise the hidden search could take the focus and open the keyboard.
-                        val focus = Modifier
-                            .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
-                            .focusGroup()
-                        Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
-                            MovingPhotos(mapPage, MAP_ORIGIN) {
-                                MapScreen(
-                                    viewModel = placesViewModel,
-                                    now = now,
-                                    isCovered = isMapCovered,
-                                    onOpenPlace = { openPlace(it, MAP_ORIGIN) },
-                                    // The bar below already keeps the distance to the buttons of the system.
-                                    modifier = Modifier.weight(1f).consumeWindowInsets(
-                                        WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
-                                    ),
-                                )
+                            detailPage<MapSourcesRoute>(navController) { _, onBack ->
+                                MapSourcesScreen(onBack = onBack)
                             }
-                            BottomBar(Section.Map, openSection)
+                            detailPage<LicensesRoute>(navController) { _, onBack ->
+                                LicensesScreen(onBack = onBack)
+                            }
+                        }
+                        if (isMapScreenBuilt) {
+                            // The map stays below all other screens. Inside the NavHost it would be removed and
+                            // drawn again on the way back, which flickers. Screen readers skip it while it is covered.
+                            // It comes after the NavHost here, so its handling of the back gesture wins.
+                            val semantics = if (isMapCovered) Modifier.clearAndSetSemantics {} else Modifier
+                            // Otherwise the hidden search could take the focus and open the keyboard.
+                            val focus = Modifier
+                                .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
+                                .focusGroup()
+                            Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
+                                MovingPhotos(mapPage, MAP_ORIGIN) {
+                                    MapScreen(
+                                        viewModel = placesViewModel,
+                                        now = now,
+                                        isCovered = isMapCovered,
+                                        onOpenPlace = { openPlace(it, MAP_ORIGIN) },
+                                        // The bar below already keeps the distance to the buttons of the system.
+                                        modifier = Modifier.weight(1f).consumeWindowInsets(
+                                            WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),
+                                        ),
+                                    )
+                                }
+                                BottomBar(Section.Map, openSection)
+                            }
                         }
                     }
                 }

@@ -23,7 +23,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -36,6 +35,7 @@ import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.Section
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.currentLanguage
 import org.berlinvegan.app.mapsUri
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
@@ -276,10 +276,10 @@ private fun IconText(icon: DrawableResource, text: String) {
     }
 }
 
-/** The description in the system language, or in the other one if it is missing. */
+/** The description in the language of the app, or in the other one if it is missing. */
 @Composable
 private fun Place.description(): String? =
-    if (LocalLocale.current.language == "de") {
+    if (currentLanguage == "de") {
         descriptionGerman ?: descriptionEnglish
     } else {
         descriptionEnglish ?: descriptionGerman

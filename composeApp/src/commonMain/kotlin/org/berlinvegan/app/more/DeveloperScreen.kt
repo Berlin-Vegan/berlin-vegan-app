@@ -3,31 +3,49 @@ package org.berlinvegan.app.more
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ListItem
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.PagePadding
-import org.berlinvegan.app.Section
 import org.berlinvegan.app.SegmentedSwitch
+import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
+import org.berlinvegan.app.resources.animation
 import org.berlinvegan.app.resources.developer
 import org.berlinvegan.app.resources.developer_date
-import org.berlinvegan.app.resources.developer_date_text
 import org.berlinvegan.app.resources.developer_date_today
 import org.berlinvegan.app.resources.developer_date_world_vegan_day
 import org.berlinvegan.app.resources.developer_design
-import org.berlinvegan.app.resources.developer_design_text
+import org.berlinvegan.app.resources.developer_language
+import org.berlinvegan.app.resources.developer_text
 import org.berlinvegan.app.resources.developer_time_of_day
-import org.berlinvegan.app.resources.developer_time_of_day_text
+import org.berlinvegan.app.resources.eco
+import org.berlinvegan.app.resources.event
+import org.berlinvegan.app.resources.palette
+import org.berlinvegan.app.resources.smartphone
+import org.berlinvegan.app.resources.today
+import org.berlinvegan.app.resources.translate
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+
+private const val SETTING_COUNT = 4
+private val ChoiceWidth = 48.dp
 
 @Composable
 internal fun DeveloperScreen(options: DeveloperOptions, onBack: () -> Unit) {
@@ -35,52 +53,93 @@ internal fun DeveloperScreen(options: DeveloperOptions, onBack: () -> Unit) {
     DetailScaffold(stringResource(Res.string.developer), onBack, scrollState) { padding, _ ->
         Column(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scrollState).padding(PagePadding),
-            verticalArrangement = Arrangement.spacedBy(20.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
-            Setting(
-                title = Res.string.developer_date,
-                text = Res.string.developer_date_text,
-                options = listOf(false, true),
-                selected = options.isWorldVeganDay,
-                label = { if (it) Res.string.developer_date_world_vegan_day else Res.string.developer_date_today },
-                onSelect = { options.isWorldVeganDay = it },
-            )
-            Setting(
-                title = Res.string.developer_time_of_day,
-                text = Res.string.developer_time_of_day_text,
-                options = TimeOfDay.entries,
-                selected = options.timeOfDay,
-                label = { it.label },
-                onSelect = { options.timeOfDay = it },
-            )
-            Setting(
-                title = Res.string.developer_design,
-                text = Res.string.developer_design_text,
-                options = Design.entries,
-                selected = options.design,
-                label = { it.label },
-                onSelect = { options.design = it },
+            Column(verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+                Setting(
+                    index = 0,
+                    icon = Res.drawable.translate,
+                    title = Res.string.developer_language,
+                    choices = Language.entries.map {
+                        if (it.code == null) iconChoice(it, it.label, Res.drawable.smartphone)
+                        else textChoice(it, it.label, it.code.uppercase())
+                    },
+                    selected = options.language,
+                    onSelect = { options.language = it },
+                )
+                Setting(
+                    index = 1,
+                    icon = Res.drawable.event,
+                    title = Res.string.developer_date,
+                    choices = listOf(
+                        iconChoice(false, Res.string.developer_date_today, Res.drawable.today),
+                        iconChoice(true, Res.string.developer_date_world_vegan_day, Res.drawable.eco),
+                    ),
+                    selected = options.isWorldVeganDay,
+                    onSelect = { options.isWorldVeganDay = it },
+                )
+                Setting(
+                    index = 2,
+                    icon = Res.drawable.animation,
+                    title = Res.string.developer_time_of_day,
+                    choices = TimeOfDay.entries.map { iconChoice(it, it.label, it.icon) },
+                    selected = options.timeOfDay,
+                    onSelect = { options.timeOfDay = it },
+                )
+                Setting(
+                    index = 3,
+                    icon = Res.drawable.palette,
+                    title = Res.string.developer_design,
+                    choices = Design.entries.map { iconChoice(it, it.label, it.icon) },
+                    selected = options.design,
+                    onSelect = { options.design = it },
+                )
+            }
+            Text(
+                text = stringResource(Res.string.developer_text),
+                modifier = Modifier.padding(horizontal = 16.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodySmall,
             )
         }
     }
 }
 
-/** A switch with a [text] below it that says what it changes. */
+/** The button shows only the [symbol], which gets the text of the [label] for screen readers. */
+private class Choice<T>(val value: T, val label: StringResource, val symbol: @Composable (label: String) -> Unit)
+
+private fun <T> iconChoice(value: T, label: StringResource, icon: DrawableResource) =
+    Choice(value, label) { Icon(painterResource(icon), contentDescription = it, Modifier.size(20.dp)) }
+
+private fun <T> textChoice(value: T, label: StringResource, text: String) =
+    Choice(value, label) { Text(text, Modifier.clearAndSetSemantics { contentDescription = it }) }
+
+/** One row with small buttons. The name of the selected choice is below the [title], so the buttons need no text. */
 @Composable
 private fun <T> Setting(
+    index: Int,
+    icon: DrawableResource,
     title: StringResource,
-    text: StringResource,
-    options: List<T>,
+    choices: List<Choice<T>>,
     selected: T,
-    label: (T) -> StringResource,
     onSelect: (T) -> Unit,
 ) {
-    Section(stringResource(title)) {
-        SegmentedSwitch(options, selected, label, onSelect, Modifier.fillMaxWidth())
-        Text(
-            stringResource(text),
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-    }
+    val current = choices.first { it.value == selected }
+    ListItem(
+        modifier = Modifier.clip(ListItemDefaults.segmentedShapes(index, SETTING_COUNT).shape),
+        supportingContent = { Text(stringResource(current.label)) },
+        leadingContent = {
+            Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        },
+        trailingContent = {
+            SegmentedSwitch(
+                options = choices,
+                selected = current,
+                onSelect = { onSelect(it.value) },
+                modifier = Modifier.width(ChoiceWidth * choices.size),
+                isCompact = true,
+            ) { it.symbol(stringResource(it.label)) }
+        },
+        colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.raised),
+    ) { Text(stringResource(title)) }
 }
