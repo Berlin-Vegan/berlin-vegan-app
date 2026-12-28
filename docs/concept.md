@@ -143,6 +143,8 @@ The JSON fields are specified in
   because it would be the same for all.
 - 122 restaurants and 23 shops have photos. Entries without one use the compact
   card from the design.
+- The list on the map shows the photo large above the text. The start screen and the search show it small next to the
+  text and use the same font for the name as events and articles, so all their cards look alike and stay low.
 - Opening hours can be missing completely. The app then shows `openComment` if it is
   set and never claims that the place is closed. If only some days are missing, the
   place is closed on these days.

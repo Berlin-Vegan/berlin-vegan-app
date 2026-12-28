@@ -86,7 +86,7 @@ private object HomeRoute
 private object MapRoute
 
 @Serializable
-private data class PlaceRoute(val placeId: String)
+private data class PlaceRoute(val placeId: String, val origin: String)
 
 @Serializable
 private object EventsRoute
@@ -168,8 +168,8 @@ private fun PageChange.stayBelow(): ExitTransition =
 private fun PageChange.appearBelow(): EnterTransition =
     if (initialState.isMap) fadeIn(SectionFade) else EnterTransition.None
 
-/** Of all places, because only the list and the panel on the map show a photo. */
-private const val PLACE_ORIGIN = "map"
+/** Of the places in the list and the panel on the map. */
+private const val MAP_ORIGIN = "map"
 
 /** Lets the start screen appear without a stutter. */
 private val MapScreenDelay = 1.seconds
@@ -233,7 +233,7 @@ fun App(
         }
     }
     val openPage: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
-    val openPlace: (String) -> Unit = { openPage(PlaceRoute(it)) }
+    fun openPlace(placeId: String, origin: String) = openPage(PlaceRoute(placeId, origin))
     val openEvent: (String) -> Unit = { openPage(EventRoute(it)) }
     fun openArticle(articleId: Int, origin: String? = null) {
         // An article can open another one, so launchSingleTop would replace it. This only ignores a second tap.
@@ -278,7 +278,7 @@ fun App(
                                     now = now,
                                     isNight = developerOptions.isNight(now),
                                     onSearch = { openPage(SearchRoute(eventsOnly = false)) },
-                                    onOpenPlace = openPlace,
+                                    onOpenPlace = { openPlace(it, origin = entry.id) },
                                     onOpenEvent = openEvent,
                                     onOpenArticle = { openArticle(it, origin = entry.id) },
                                     onOpenSection = openSection,
@@ -299,7 +299,7 @@ fun App(
                                     articlesViewModel = articlesViewModel,
                                     recentSearchesViewModel = recentSearchesViewModel,
                                     now = now,
-                                    onOpenPlace = openPlace,
+                                    onOpenPlace = { openPlace(it, origin = entry.id) },
                                     onOpenEvent = openEvent,
                                     onOpenArticle = { openArticle(it, origin = entry.id) },
                                     onRetry = loadAll,
@@ -314,7 +314,7 @@ fun App(
                             }
                         }
                         detailPage<PlaceRoute>(navController) { route, onBack ->
-                            MovingPhotos(this, PLACE_ORIGIN) {
+                            MovingPhotos(this, route.origin) {
                                 PlaceScreen(
                                     viewModel = placesViewModel,
                                     placeId = route.placeId,
@@ -411,12 +411,12 @@ fun App(
                             .focusProperties { onEnter = { if (isMapCovered) cancelFocusChange() } }
                             .focusGroup()
                         Column(Modifier.zIndex(-1f).then(semantics).then(focus)) {
-                            MovingPhotos(mapPage, PLACE_ORIGIN) {
+                            MovingPhotos(mapPage, MAP_ORIGIN) {
                                 MapScreen(
                                     viewModel = placesViewModel,
                                     now = now,
                                     isCovered = isMapCovered,
-                                    onOpenPlace = openPlace,
+                                    onOpenPlace = { openPlace(it, MAP_ORIGIN) },
                                     // The bar below already keeps the distance to the buttons of the system.
                                     modifier = Modifier.weight(1f).consumeWindowInsets(
                                         WindowInsets.navigationBars.only(WindowInsetsSides.Bottom),

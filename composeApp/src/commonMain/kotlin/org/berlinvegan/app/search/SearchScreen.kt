@@ -201,7 +201,7 @@ internal fun SearchScreen(
                     isFavorite = place.id in places.favorites,
                     onToggleFavorite = { placesViewModel.onFavoriteToggled(place.id) },
                     onClick = { remembering(onOpenPlace)(place.id) },
-                    showsPhoto = false,
+                    isCompact = true,
                 )
             }
             results(Res.string.tab_events, foundEvents, key = { (_, event) -> "event-${event.id}" }) { (day, event) ->

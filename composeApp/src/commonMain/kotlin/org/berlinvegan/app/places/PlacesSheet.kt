@@ -43,12 +43,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.CardPhotoShape
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadState
+import org.berlinvegan.app.PlaceholderBox
 import org.berlinvegan.app.PlaceholderCard
 import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
@@ -208,22 +210,27 @@ internal fun SelectedPlacePanel(
             .padding(vertical = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            place.photos.firstOrNull()?.let {
-                WebImage(
-                    url = it.url,
-                    contentDescription = null,
-                    modifier = Modifier
-                        .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
-                        .size(SmallImageSize)
-                        .clip(SmallImageShape)
-                        .movingPhoto(place.id, SmallImageShape),
-                )
-            }
+            SmallPhoto(place, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp))
             PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
         }
     }
 }
 
+@Composable
+private fun SmallPhoto(place: Place, modifier: Modifier) {
+    place.photos.firstOrNull()?.let {
+        WebImage(
+            url = it.url,
+            contentDescription = null,
+            modifier = modifier
+                .size(SmallImageSize)
+                .clip(SmallImageShape)
+                .movingPhoto(place.id, SmallImageShape),
+        )
+    }
+}
+
+/** The photo is above the text, or small and next to it if the card [isCompact], as for articles. */
 @Composable
 internal fun PlaceListItem(
     place: Place,
@@ -232,27 +239,42 @@ internal fun PlaceListItem(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
-    showsPhoto: Boolean = true,
+    isCompact: Boolean = false,
 ) {
     RaisedCard(onClick = onClick) {
-        place.photos.firstOrNull()?.takeIf { showsPhoto }?.let { photo ->
-            val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id, CardPhotoShape)
-            WebImage(photo.url, contentDescription = null, modifier)
+        if (isCompact) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                SmallPhoto(place, Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
+                PlaceSummary(
+                    place, distance, now, isFavorite, onToggleFavorite,
+                    startPadding = if (place.photos.isEmpty()) 16.dp else 12.dp,
+                    nameStyle = MaterialTheme.typography.titleMedium,
+                )
+            }
+        } else {
+            place.photos.firstOrNull()?.let { photo ->
+                val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id, CardPhotoShape)
+                WebImage(photo.url, contentDescription = null, modifier)
+            }
+            PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
         }
-        PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
     }
 }
 
-/** An entry without a photo. */
+/** A compact entry with a photo. */
 @Composable
 internal fun PlacePlaceholder() = PlaceholderCard {
-    Column(
-        Modifier.padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+    Row(
+        Modifier.padding(horizontal = 12.dp, vertical = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        PlaceholderLine(placeNameStyle, width = 0.7f)
-        PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.7f)
-        PlaceholderLine(MaterialTheme.typography.labelLarge, width = 0.5f)
+        PlaceholderBox(Modifier.size(SmallImageSize).clip(SmallImageShape))
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            PlaceholderLine(MaterialTheme.typography.titleMedium, width = 0.7f)
+            PlaceholderLine(MaterialTheme.typography.bodyMedium, width = 0.7f)
+            PlaceholderLine(MaterialTheme.typography.labelLarge, width = 0.5f)
+        }
     }
 }
 
@@ -263,10 +285,12 @@ private fun PlaceSummary(
     now: LocalDateTime,
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
+    startPadding: Dp = 16.dp,
+    nameStyle: TextStyle = placeNameStyle,
 ) {
     val isShop = place.kind == PlaceKind.Shop
     val isFullyVegan = place.veganStatus == VeganStatus.FullyVegan
-    Column(Modifier.padding(start = 16.dp, top = 4.dp, bottom = 16.dp)) {
+    Column(Modifier.padding(start = startPadding, top = 4.dp, bottom = 16.dp)) {
         Row(Modifier.padding(end = 4.dp)) {
             // The space on top puts the name at the height of the heart.
             Row(
@@ -275,6 +299,7 @@ private fun PlaceSummary(
             ) {
                 NameAndCategory(
                     name = place.name,
+                    nameStyle = nameStyle,
                     category = if (isFullyVegan) place.categoryText() else place.summary(),
                     // Most shops also have a vegan status here, which is too long for one line.
                     inOneLine = !isShop,
@@ -296,8 +321,13 @@ private fun PlaceSummary(
 
 /** The category is behind the name if [inOneLine] is true and both fit into one line, otherwise it is below. */
 @Composable
-private fun NameAndCategory(name: String, category: String, inOneLine: Boolean, modifier: Modifier) {
-    val nameStyle = placeNameStyle
+private fun NameAndCategory(
+    name: String,
+    nameStyle: TextStyle,
+    category: String,
+    inOneLine: Boolean,
+    modifier: Modifier,
+) {
     val categoryStyle = MaterialTheme.typography.bodyMedium.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
     val twoLines = @Composable { linesModifier: Modifier ->
         Column(linesModifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {

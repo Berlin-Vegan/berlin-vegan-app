@@ -192,7 +192,7 @@ internal fun HomeScreen(
                         isFavorite = place.id in places.favorites,
                         onToggleFavorite = { placesViewModel.onFavoriteToggled(place.id) },
                         onClick = { onOpenPlace(place.id) },
-                        showsPhoto = false,
+                        isCompact = true,
                     )
                 }
             } else if (isLocating || position != null && places.places.isEmpty() && places.loadState == LoadState.Loading) {
