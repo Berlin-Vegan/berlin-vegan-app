@@ -97,6 +97,9 @@ kotlin {
     }
 }
 
+// The texts for the iOS app.
+apply(from = "ios-texts.gradle.kts")
+
 compose.resources {
     packageOfResClass = "org.berlinvegan.app.resources"
 }

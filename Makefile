@@ -43,8 +43,8 @@ web-package: ## Build the web preview as one file for a server
 		--directory=$(CURDIR)/composeApp/build/dist/js/productionExecutable . --directory=$(CURDIR)/web .
 	@echo "Ready: composeApp/build/berlin-vegan-web.tar.gz"
 
-ios-check: ## Compile the shared code and its tests for iOS
-	$(GRADLE) :shared:compileTestKotlinIosArm64 :shared:compileTestKotlinIosSimulatorArm64 :shared:compileTestKotlinIosX64
+ios-check: ## Compile the shared code and its tests for iOS, and create the texts
+	$(GRADLE) :composeApp:exportTextsForIos :shared:compileTestKotlinIosArm64 :shared:compileTestKotlinIosSimulatorArm64 :shared:compileTestKotlinIosX64
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions
