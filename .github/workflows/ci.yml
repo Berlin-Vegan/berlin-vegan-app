@@ -32,6 +32,8 @@ jobs:
       - run: make check
       # The web preview. The runner already has Chrome.
       - run: make web-test
+      # Linux can compile for iOS, but not run the tests.
+      - run: make ios-check
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:

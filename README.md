@@ -145,6 +145,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Start the web preview on <http://localhost:8080> | `make web` |
 | Run the unit tests in the browser | `make web-test` |
 | Build the web preview as one file for a server | `make web-package` |
+| Compile the shared code for iOS | `make ios-check` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
@@ -156,11 +157,16 @@ The [web preview](docs/concept.md#later-web-version) shows the app in a browser 
 a phone. `make web` runs until you stop it with Ctrl+C. `make web-test` needs Chrome, or another
 Chromium with its path in `CHROME_BIN`.
 
+There is no iOS app yet, only the code for it in `shared`, see [the notes for iOS](docs/ios.md).
+`make ios-check` runs on Linux too. The first run downloads the Kotlin/Native compiler. On a Mac,
+`./gradlew :shared:iosX64Test` runs the tests in a simulator, with an Apple processor it is
+`:shared:iosSimulatorArm64Test`.
+
 The debug app has its own ID, `org.berlin_vegan.bvapp.debug`, and can be installed
 next to the Play Store app. The UI tests are a separate app with fixed data and do not
 touch the installed one. Unlock the phone before you start them.
 
-[CI](.github/workflows/ci.yml) runs `make check`, `make web-test` and the UI tests on Android 10 and
+[CI](.github/workflows/ci.yml) runs `make check`, `make web-test`, `make ios-check` and the UI tests on Android 10 and
 Android 17 for every pull request and every push to `main`.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).

@@ -1,6 +1,6 @@
 # Notes for an iOS version
 
-Nothing is built for iOS yet. This list collects what a later version needs, so that no
+There is no app yet, but the module `shared` already compiles for iOS. This list collects what a later version needs, so that no
 decision from the Android app gets lost. Add to it whenever the Android app gets something
 that iOS has to solve in another way. The basics are in [concept.md](concept.md).
 
@@ -49,29 +49,42 @@ The shared Compose UI would save work, but lists, bars and gestures would have t
 - `ArticleContent.kt`, which turns the HTML of an article into texts of Compose.
 - The texts of the app. They are resources of Compose, which SwiftUI cannot read.
 
-## Code that only exists for Android
+## Code that differs by platform
 
-These functions are declared with `expect`. Those in `shared` need an `actual` for iOS, the others
+These functions are declared with `expect`. Those in `shared` have an `actual` for iOS. The others
 belong to the Compose UI, so SwiftUI solves their task in its own way:
 
 | Function | Module | Task |
 |---|---|---|
-| `recurrences` | `shared` | Dates of recurring events. lib-recur is a Java library, so iOS needs another one. |
+| `recurrences` | `shared` | Dates of recurring events. iOS uses rrule-kmp, see below |
 | `rememberAddToCalendar` | `composeApp` | Opens a new calendar entry |
 | `rememberShareArticle` | `composeApp` | Opens the share sheet. `null` hides the button |
-| `mapsUri` and `mapsSearchUri` | `shared` | Links for the route button. iOS does not know `geo:`, so they are for Apple Maps |
+| `mapsUri` and `mapsSearchUri` | `shared` | Links for the route button. iOS does not know `geo:`, so they open Apple Maps |
 | `screenRotation` | `composeApp` | Turns the viewing direction on the map |
 | `FullScreenDialog` | `composeApp` | Shows photos on the full screen |
 
 Other parts that need work:
 
-- The app with SwiftUI, and the targets for iOS in `shared/build.gradle.kts`.
+- The app with SwiftUI, and the framework that it gets from `shared`.
 - An HTTP engine for Ktor, because OkHttp does not run on iOS, and the map engine for iOS.
-- A `FileStore` for the stored files, like `DirectoryStore` for Android. Favorites belong into the
-  backup, the downloads do not. See `MainActivity.kt`.
+- The directories for `DirectoryStore`, which already exists for iOS. Favorites belong into the backup,
+  the downloads do not. See `MainActivity.kt`.
 - A text for the question about the location.
 - `make licenses` lists the libraries of the Android app. iOS needs its own list.
 - UI tests. The current ones use UI Automator, which only exists for Android.
+
+## Recurring events
+
+lib-recur is a Java library, so iOS uses [rrule-kmp](https://github.com/yannallain/rrule-kmp). Android keeps
+lib-recur, because it has proven itself for years and rrule-kmp has only one version, from one person. It is
+only on JitPack, so `settings.gradle.kts` allows that repository for this library alone.
+
+On 2026-12-29, both gave the same dates for all 355 rules in the two calendars, also until 2040. This was a
+comparison on a computer. The tests still have to run in a simulator. The two differ in cases that the
+calendars do not have:
+
+- rrule-kmp rejects invalid rules. lib-recur calculates dates for some of them.
+- A time such as 02:30 does not exist in the night when summer time begins. rrule-kmp leaves out that date.
 
 ## The old iOS app
 

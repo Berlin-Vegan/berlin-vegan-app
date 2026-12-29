@@ -332,9 +332,8 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 List, month view, detail page and calendar entry are built. A bar at the bottom switches
 between the map and the events.
 
-- lib-recur calculates the dates of recurring events. It is a Java library, so iOS needs
-  another one behind the function `recurrences`. A library for both platforms,
-  rrule-kmp, exists, but its first version is only a few months old.
+- lib-recur calculates the dates of recurring events. It is a Java library, so iOS uses rrule-kmp
+  behind the function `recurrences`, see [ios.md](ios.md#recurring-events).
 - The reader of the calendar file supports what Google Calendar writes, including
   exceptions and moved dates. For the main feed of 2026-12-26 it found the same 1,272
   events as a separate calculation with python-dateutil.

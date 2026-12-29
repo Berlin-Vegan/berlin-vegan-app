@@ -24,6 +24,12 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        // Only for rrule-kmp, which is not on Maven Central.
+        maven("https://jitpack.io") {
+            content {
+                includeGroup("com.github.yannallain.rrule-kmp")
+            }
+        }
     }
 }
 
