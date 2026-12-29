@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
     paths-ignore: ["docs/**", "**.md"]
+  # Without paths-ignore, because a pull request can only be merged after the job "Required checks".
   pull_request:
-    paths-ignore: ["docs/**", "**.md"]
 
 permissions:
   contents: read
@@ -16,8 +16,31 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    name: Look for changes outside the docs
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      code: ${{ steps.files.outputs.code }}
+    steps:
+      - id: files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILES: repos/${{ github.repository }}/pulls/${{ github.event.number }}/files
+        run: |
+          code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            files=$(gh api --paginate "$FILES" --jq '.[] | .filename, .previous_filename // empty')
+            grep -qvE '^docs/|\.md$' <<< "$files" || code=false
+          fi
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   check:
     name: Tests, lint and build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -45,6 +68,8 @@ jobs:
 
   ui-test:
     name: UI tests on ${{ matrix.name }}
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
@@ -106,6 +131,8 @@ jobs:
 
   ios:
     name: Unit and UI tests on iOS
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     env:
@@ -123,3 +150,15 @@ jobs:
         with:
           name: ios-ui-test-report
           path: ios-ui-tests.xcresult
+
+  # The rule for main asks for this job only. A skipped job counts as passed here, a cancelled one does not. The tests on
+  # iOS are not part of it, because GitHub does not always have a free Mac.
+  required:
+    name: Required checks
+    needs: [changes, check, ui-test]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
