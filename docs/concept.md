@@ -437,12 +437,15 @@ five sections: home, map, events, magazine and more.
 ## Testing and CI
 
 The CI pipeline is a GitHub Actions workflow, `.github/workflows/ci.yml`. It runs for
-every pull request and every push to `main`, unless only documentation has changed:
+every pull request and every push to `main`. The tests are skipped if only documentation has changed:
 
 1. Unit tests, Android lint and a debug build
 2. UI tests in the emulator on Android 10, the oldest supported version, and on the
    newest Android version
 3. The tests of the iOS app, see [ios.md](ios.md#build-and-test)
+
+A pull request can be merged after the job "Required checks", which passes if 1 and 2 have passed. The tests on iOS are
+not required, because GitHub does not always have a free Mac. Admins of the repository can merge and push without it.
 
 The Android UI tests cover the main path: the map loads, a tap on a pin shows the place, the
 detail page opens, and going back shows the same map section. They use fixed test
