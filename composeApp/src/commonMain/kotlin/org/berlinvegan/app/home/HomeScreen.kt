@@ -65,8 +65,12 @@ import org.berlinvegan.app.events.upcoming
 import org.berlinvegan.app.heading
 import org.berlinvegan.app.isDark
 import org.berlinvegan.app.jumpToTop
+import org.berlinvegan.app.map.LocationProblemCard
+import org.berlinvegan.app.map.hasProblem
+import org.berlinvegan.app.map.isPermissionOpen
 import org.berlinvegan.app.map.isWaitingForPosition
 import org.berlinvegan.app.map.rememberRoughLocationState
+import org.berlinvegan.app.map.requestPermissionIfPossible
 import org.berlinvegan.app.map.sortPosition
 import org.berlinvegan.app.open
 import org.berlinvegan.app.places.HolidayHint
@@ -91,14 +95,19 @@ import org.berlinvegan.app.resources.map
 import org.berlinvegan.app.resources.map_card_new
 import org.berlinvegan.app.resources.map_card_text
 import org.berlinvegan.app.resources.map_card_title
+import org.berlinvegan.app.resources.my_location
+import org.berlinvegan.app.resources.nearby_card_action
+import org.berlinvegan.app.resources.nearby_card_text
 import org.berlinvegan.app.resources.new_articles
 import org.berlinvegan.app.resources.next_events
+import org.berlinvegan.app.resources.nothing_open_nearby
 import org.berlinvegan.app.resources.open_nearby
 import org.berlinvegan.app.resources.place_count
 import org.berlinvegan.app.resources.search
 import org.berlinvegan.app.resources.search_all_hint
 import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.volunteer_activism
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -132,6 +141,8 @@ internal fun HomeScreen(
     val locationState = rememberRoughLocationState()
     val position = sortPosition(locationState)
     val isLocating = position == null && locationState.isWaitingForPosition && !isOver(LocatingTime)
+    // Only after a tap on the card, the screen says why there are no places.
+    var hasAskedForLocation by rememberSaveable { mutableStateOf(false) }
     val nearby = remember(places.places, position, now) {
         position?.let { places.places.openNearby(it, now) }.orEmpty().take(ITEM_COUNT)
     }
@@ -198,6 +209,24 @@ internal fun HomeScreen(
             } else if (isLocating || position != null && places.places.isEmpty() && places.loadState == LoadState.Loading) {
                 heading(Res.string.open_nearby)
                 items(ITEM_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
+            } else if (position == null && locationState.isPermissionOpen) {
+                item(key = "nearby-card") {
+                    InfoCard(
+                        icon = Res.drawable.my_location,
+                        title = stringResource(Res.string.open_nearby),
+                        text = stringResource(Res.string.nearby_card_text),
+                        action = stringResource(Res.string.nearby_card_action),
+                        onAction = {
+                            hasAskedForLocation = true
+                            locationState.requestPermissionIfPossible()
+                        },
+                    )
+                }
+            } else if (hasAskedForLocation && locationState.hasProblem) {
+                item(key = "location-problem") { LocationProblemCard(locationState) }
+            } else if (hasAskedForLocation && position != null && places.places.isNotEmpty()) {
+                heading(Res.string.open_nearby)
+                item(key = "nothing-open") { Text(stringResource(Res.string.nothing_open_nearby)) }
             }
             if (nextEvents.isNotEmpty()) {
                 heading(Res.string.next_events, Res.string.all_events) { onOpenSection(Section.Events) }
@@ -218,7 +247,15 @@ internal fun HomeScreen(
                 heading(Res.string.new_articles)
                 items(ITEM_COUNT, key = { "article-placeholder-$it" }) { ArticlePlaceholder(isLarge = it == 0) }
             }
-            item(key = "donation") { DonationCard { links.open(Link.Donate) } }
+            item(key = "donation") {
+                InfoCard(
+                    icon = Res.drawable.volunteer_activism,
+                    title = stringResource(Res.string.donation_title),
+                    text = stringResource(Res.string.donation_text),
+                    action = stringResource(Res.string.donate),
+                    onAction = { links.open(Link.Donate) },
+                )
+            }
         }
     }
 }
@@ -338,28 +375,22 @@ private fun MapCard(placeCount: Int, newCount: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun DonationCard(onDonate: () -> Unit) {
+private fun InfoCard(icon: DrawableResource, title: String, text: String, action: String, onAction: () -> Unit) {
     RaisedCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(
-                    painter = painterResource(Res.drawable.volunteer_activism),
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                )
+                Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Text(
-                    text = stringResource(Res.string.donation_title),
+                    text = title,
                     modifier = Modifier.semantics { heading() },
                     style = MaterialTheme.typography.titleMedium,
                 )
             }
-            Text(stringResource(Res.string.donation_text), style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onDonate, modifier = Modifier.align(Alignment.CenterHorizontally)) {
-                Text(stringResource(Res.string.donate))
-            }
+            Text(text, style = MaterialTheme.typography.bodyMedium)
+            Button(onClick = onAction, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(action) }
         }
     }
 }

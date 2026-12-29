@@ -37,6 +37,7 @@ import org.berlinvegan.app.resources.licenses
 import org.berlinvegan.app.resources.link_privacy
 import org.berlinvegan.app.resources.link_report_event
 import org.berlinvegan.app.resources.map_sources
+import org.berlinvegan.app.resources.nearby_card_action
 import org.berlinvegan.app.resources.next_events
 import org.berlinvegan.app.resources.next_month
 import org.berlinvegan.app.resources.nothing_found
@@ -160,6 +161,8 @@ class MainPathTest {
         val place = placeNamed("Bistro Spandau")
         val address = By.text(text(Res.string.address))
 
+        // The app does not ask for the location on its own.
+        find(By.text(text(Res.string.nearby_card_action)))
         find(search).click()
         enterSearch("spandau")
         find(place).click()

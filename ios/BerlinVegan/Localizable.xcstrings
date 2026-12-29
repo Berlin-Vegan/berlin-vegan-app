@@ -2534,6 +2534,40 @@
                 }
             }
         },
+        "nearby_card_action": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Orte in der Nähe zeigen"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Show places nearby"
+                    }
+                }
+            }
+        },
+        "nearby_card_text": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Mit deinem Standort siehst du hier, welche Restaurants um dich herum geöffnet haben. Er bleibt auf deinem Gerät."
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "With your location, you see here which restaurants around you are open. It stays on your device."
+                    }
+                }
+            }
+        },
         "new_articles": {
             "extractionState": "manual",
             "localizations": {
@@ -2717,6 +2751,23 @@
                     "stringUnit": {
                         "state": "translated",
                         "value": "Nothing found."
+                    }
+                }
+            }
+        },
+        "nothing_open_nearby": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "In deiner Nähe hat gerade kein Restaurant geöffnet."
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "No restaurant near you is open right now."
                     }
                 }
             }

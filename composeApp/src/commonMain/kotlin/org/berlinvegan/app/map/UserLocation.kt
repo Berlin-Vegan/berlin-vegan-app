@@ -48,6 +48,16 @@ private val LocationState.isTurnedOff: Boolean
 private val LocationState.isDeniedForGood: Boolean
     get() = (permission as? LocationPermission.NotGranted)?.canRequest == false
 
+/** Nobody has said no yet, as far as Android tells. After two times "no" and a new start, it does not tell. */
+internal val LocationState.isPermissionOpen: Boolean
+    get() = when (val permission = permission) {
+        is LocationPermission.NotDetermined -> true
+        is LocationPermission.NotGranted -> permission.canRequest != false && !permission.shouldShowRationale
+        else -> false
+    }
+
+internal val LocationState.hasProblem: Boolean get() = isDeniedForGood || isTurnedOff
+
 internal fun LocationState.requestPermissionIfPossible() {
     if (permission !is LocationPermission.Granted && !isDeniedForGood) requestPermission()
 }
@@ -120,6 +130,6 @@ private val RoughPosition = LocationRequest {
     minimumDistance = SORT_AGAIN_METERS.meters
 }
 
-/** For pages without a map. It never asks for the permission. */
+/** For pages without a map. It never asks for the permission on its own. */
 @Composable
 internal fun rememberRoughLocationState(): LocationState = rememberLocationState(request = RoughPosition)

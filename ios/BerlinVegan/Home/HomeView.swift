@@ -10,6 +10,8 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var query = ""
     @State private var isSearching = false
+    /// Only after a tap on the card, the page says that nothing is open.
+    @State private var hasAskedForLocation = false
 
     var body: some View {
         Group {
@@ -43,7 +45,11 @@ struct HomeView: View {
             nearby
             events
             articles
-            Section { Donation() }
+            Section {
+                InfoCard(title: .donationTitle, text: .donationText, icon: "heart") {
+                    Link(destination: WebLink.donate.url) { Text(.donate).frame(maxWidth: .infinity) }
+                }
+            }
         }
         .contentMargins(.top, 12, for: .scrollContent)
         .refreshable { await model.load() }
@@ -56,15 +62,29 @@ struct HomeView: View {
     @ViewBuilder
     private var nearby: some View {
         if let position = model.location.position {
-            let places = model.places.state.places.openNearby(position, now: model.now).prefix(itemCount)
-            if !places.isEmpty {
+            let all = model.places.state.places
+            let places = all.openNearby(position, now: model.now).prefix(itemCount)
+            if !places.isEmpty || hasAskedForLocation && !all.isEmpty {
                 Section {
+                    if places.isEmpty { Text(.nothingOpenNearby) }
                     if model.today.isPublicHolidayInBerlin { Hint.holiday }
                     ForEach(places) { place in
                         NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
                     }
                 } header: { SectionHeader(title: .openNearby) }
                 .headerProminence(.increased)
+            }
+        } else if model.location.authorization == .notDetermined {
+            Section {
+                InfoCard(title: .openNearby, text: .nearbyCardText, icon: "location") {
+                    Button {
+                        hasAskedForLocation = true
+                        model.location.requestPermission()
+                    } label: {
+                        Text(.nearbyCardAction).frame(maxWidth: .infinity)
+                    }
+                    .accessibilityIdentifier("nearby-card")
+                }
             }
         }
     }
@@ -155,12 +175,18 @@ private struct MapCard: View {
     }
 }
 
-private struct Donation: View {
+/// Explains something and has one button.
+private struct InfoCard<Action: View>: View {
+    let title: LocalizedStringResource
+    let text: LocalizedStringResource
+    let icon: String
+    @ViewBuilder let action: Action
+
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label { Text(.donationTitle).font(.headline) } icon: { Image(systemName: "heart").foregroundStyle(.tint) }
-            Text(.donationText).font(.subheadline)
-            Link(destination: WebLink.donate.url) { Text(.donate).frame(maxWidth: .infinity) }
+            Label { Text(title).font(.headline) } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+            Text(text).font(.subheadline)
+            action
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(Color(.onAccent))
         }
