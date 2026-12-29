@@ -50,6 +50,7 @@ kotlin {
 
     sourceSets {
         commonMain.dependencies {
+            implementation(project(":shared"))
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
@@ -80,8 +81,6 @@ kotlin {
             // Loads the photos. With Ktor, Coil would sometimes keep a photo in its cache that was only loaded in part,
             // because the user left the page. It would then stay gray.
             implementation(libs.coil.network.okhttp)
-            // Calculates recurring events. It is a Java library, so the browser uses ical.js and iOS will need another one.
-            implementation(libs.lib.recur)
             // The map engine. OpenGL also runs on older phones without usable Vulkan drivers.
             runtimeOnly(libs.maplibre.compose.runtime.opengl.android)
         }
@@ -89,10 +88,6 @@ kotlin {
             implementation(libs.ktor.client.js)
             // Loads the photos. The browser has its own cache, so Ktor is fine here.
             implementation(libs.coil.network.ktor)
-            // Calculates recurring events and writes calendar files. Thunderbird uses it too.
-            npm("ical.js", libs.versions.ical.js.get())
-            // The time zones for kotlinx-datetime.
-            npm("@js-joda/timezone", libs.versions.js.joda.timezone.get())
         }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.test.runner)
@@ -100,11 +95,6 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
     }
-}
-
-// UpdateCalendarsTest reads this script. Otherwise Gradle would not run the test again after a change.
-tasks.withType<Test>().configureEach {
-    inputs.file("../web/update-calendars.sh").withPathSensitivity(PathSensitivity.RELATIVE)
 }
 
 compose.resources {

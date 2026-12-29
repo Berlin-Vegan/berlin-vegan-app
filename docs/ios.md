@@ -26,7 +26,7 @@ floats above the content, and the content shines through.
 
 - The bars, sheets and controls of SwiftUI and UIKit get this look on their own. The bar of Material 3
   does not, because Compose draws it itself. So the tab bar should be the one of the system, even if
-  the pages stay in Compose.
+  the pages stayed in Compose.
 - The content has to continue below the bar. Our pages end above it on Android.
 - The tab bar can become smaller while the user scrolls. This is optional.
 - A search tab gets its own place at the end of the bar. We have no such tab, the search is on the pages.
@@ -36,29 +36,36 @@ Sources: [Tab bars](https://developer.apple.com/design/human-interface-guideline
 [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
 from Apple.
 
-## Decision before the start
+## Decision of 2026-12-29
 
-- One UI for both: the shared Compose UI with a few differences for iOS. It saves the most
-  work, but parts such as lists, bars and gestures have to be adapted one by one.
-- Two UIs: SwiftUI for iOS with the shared data and logic. It looks right from the
-  beginning, but every new page has to be built twice.
+iOS gets its own UI with SwiftUI and uses the data and logic from the module `shared`. It looks right
+from the beginning and gets Liquid Glass from the system, but every new page has to be built twice.
+The shared Compose UI would save work, but lists, bars and gestures would have to be adapted one by one.
+
+`shared` contains no Compose. These parts stay in `composeApp`, so iOS needs its own version:
+
+- The view models. Their library, AndroidX Lifecycle, has no version for simulators on Macs with an
+  Intel processor since 2.11.0.
+- `ArticleContent.kt`, which turns the HTML of an article into texts of Compose.
+- The texts of the app. They are resources of Compose, which SwiftUI cannot read.
 
 ## Code that only exists for Android
 
-These functions are declared with `expect` in `commonMain` and need an `actual` for iOS:
+These functions are declared with `expect`. Those in `shared` need an `actual` for iOS, the others
+belong to the Compose UI, so SwiftUI solves their task in its own way:
 
-| Function | Task |
-|---|---|
-| `recurrences` | Dates of recurring events. lib-recur is a Java library, so iOS needs another one. |
-| `rememberAddToCalendar` | Opens a new calendar entry |
-| `rememberShareArticle` | Opens the share sheet. `null` hides the button |
-| `mapsUri` and `mapsSearchUri` | Links for the route button. iOS does not know `geo:`, so they are for Apple Maps |
-| `screenRotation` | Turns the viewing direction on the map |
-| `FullScreenDialog` | Shows photos on the full screen |
+| Function | Module | Task |
+|---|---|---|
+| `recurrences` | `shared` | Dates of recurring events. lib-recur is a Java library, so iOS needs another one. |
+| `rememberAddToCalendar` | `composeApp` | Opens a new calendar entry |
+| `rememberShareArticle` | `composeApp` | Opens the share sheet. `null` hides the button |
+| `mapsUri` and `mapsSearchUri` | `shared` | Links for the route button. iOS does not know `geo:`, so they are for Apple Maps |
+| `screenRotation` | `composeApp` | Turns the viewing direction on the map |
+| `FullScreenDialog` | `composeApp` | Shows photos on the full screen |
 
 Other parts that need work:
 
-- A shell app like `androidApp`, and the targets for iOS in `composeApp/build.gradle.kts`.
+- The app with SwiftUI, and the targets for iOS in `shared/build.gradle.kts`.
 - An HTTP engine for Ktor, because OkHttp does not run on iOS, and the map engine for iOS.
 - A `FileStore` for the stored files, like `DirectoryStore` for Android. Favorites belong into the
   backup, the downloads do not. See `MainActivity.kt`.

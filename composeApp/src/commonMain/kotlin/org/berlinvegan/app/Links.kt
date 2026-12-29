@@ -32,8 +32,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-internal const val WEBSITE = "https://www.berlin-vegan.de"
-
 /** Pages of the website and email addresses that it names for this purpose. */
 internal enum class Link(
     val icon: DrawableResource,
@@ -55,11 +53,6 @@ internal enum class Link(
 }
 
 internal fun UriHandler.open(link: Link) = openUri(link.url)
-
-private val SafeSchemes = setOf("https", "http", "mailto", "tel", "geo")
-
-/** Many people can write into the calendars. So a link must not reach into other apps, or open a file. */
-internal fun isSafeLink(uri: String): Boolean = uri.substringBefore(':', "").lowercase() in SafeSchemes
 
 /**
  * One row of a [LinkGroup], with an optional [text] below the label. An envelope at the end tells the user in advance
