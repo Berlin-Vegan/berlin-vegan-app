@@ -61,11 +61,11 @@ class ArticleContentTest {
 
         assertEquals(
             listOf(
-                TextPart("Bold", isBold = true),
+                TextPart("Bold", TextFormat(isBold = true)),
                 TextPart(" "),
-                TextPart("team", link = "https://www.berlin-vegan.de/team/"),
+                TextPart("team", TextFormat(link = "https://www.berlin-vegan.de/team/")),
                 TextPart(" "),
-                TextPart("other", link = "https://example.org"),
+                TextPart("other", TextFormat(link = "https://example.org")),
             ),
             (parse(html).single() as ArticleBlock.Paragraph).text.parts,
         )

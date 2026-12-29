@@ -16,8 +16,8 @@ internal fun FormattedText.toAnnotatedString(linkStyles: TextLinkStyles): Annota
     var index = 0
     while (index < parts.size) {
         // A link with different formats inside is still one link.
-        val link = parts[index].link
-        val linked = parts.drop(index).takeWhile { it.link == link }
+        val link = parts[index].format.link
+        val linked = parts.drop(index).takeWhile { it.format.link == link }
         if (link == null) linked.forEach { append(it) }
         else withLink(LinkAnnotation.Url(link, linkStyles)) { linked.forEach { append(it) } }
         index += linked.size
@@ -26,9 +26,9 @@ internal fun FormattedText.toAnnotatedString(linkStyles: TextLinkStyles): Annota
 
 private fun AnnotatedString.Builder.append(part: TextPart) {
     val style = SpanStyle(
-        fontWeight = if (part.isBold) FontWeight.Bold else null,
-        fontStyle = if (part.isItalic) FontStyle.Italic else null,
-        textDecoration = if (part.isStruckThrough) TextDecoration.LineThrough else null,
+        fontWeight = if (part.format.isBold) FontWeight.Bold else null,
+        fontStyle = if (part.format.isItalic) FontStyle.Italic else null,
+        textDecoration = if (part.format.isStruckThrough) TextDecoration.LineThrough else null,
     )
     if (style == SpanStyle()) append(part.text) else withStyle(style) { append(part.text) }
 }

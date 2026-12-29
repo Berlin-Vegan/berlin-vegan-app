@@ -2,14 +2,11 @@ package org.berlinvegan.app.events
 
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.berlinvegan.app.BerlinTimeZone
-
-private val EndOfDay = LocalTime(23, 59, 59)
 
 /** The library gets all times without a time zone and calculates with them as they are on the clock in Berlin. */
 internal actual fun recurrences(

@@ -11,9 +11,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.berlinvegan.app.BerlinTimeZone
 
-private val Midnight = LocalTime(0, 0)
-private val EndOfDay = LocalTime(23, 59, 59)
-
 internal actual fun recurrences(
     rule: String,
     start: LocalDateTime,

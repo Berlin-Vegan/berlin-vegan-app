@@ -1,13 +1,15 @@
 package org.berlinvegan.app.articles
 
-/** A piece of a [FormattedText] that looks the same from start to end. The [link] is the address behind it. */
-data class TextPart(
-    val text: String,
+/** The look of a text. The [link] is the address behind it. */
+data class TextFormat(
     val isBold: Boolean = false,
     val isItalic: Boolean = false,
     val isStruckThrough: Boolean = false,
     val link: String? = null,
 )
+
+/** A piece of a [FormattedText] that looks the same from start to end. */
+data class TextPart(val text: String, val format: TextFormat = TextFormat())
 
 /** A text with formats that does not depend on the UI, so that Compose and SwiftUI can both show it. */
 data class FormattedText(val parts: List<TextPart>) {
