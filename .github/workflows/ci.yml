@@ -103,3 +103,23 @@ jobs:
           path: |
             composeApp/build/reports/
             composeApp/build/outputs/androidTest-results/
+
+  ios:
+    name: Tests on iOS
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # The version in docs/ios.md. The runner has several.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: make ios-test
+      # These tests load the real data, so a short problem with the connection must not fail them.
+      - run: make ios-ui-test
+        env:
+          TEST_OPTIONS: -retry-tests-on-failure -test-iterations 3 -resultBundlePath ios-ui-tests.xcresult
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ios-ui-test-report
+          path: ios-ui-tests.xcresult

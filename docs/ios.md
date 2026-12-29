@@ -42,6 +42,10 @@ These commands work without the window of Xcode. `make` lists them too.
 | Build the app for the simulator | `make ios-build` | Mac |
 | Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac, needs a connection |
 
+CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
+test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
+the run.
+
 If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
 terminal:
 
@@ -163,4 +167,3 @@ it in "downloads" and are not.
 - The details about privacy in the App Store. The privacy policy has to cover the app.
 - Test on a real device. So far, the app has only run in a simulator.
 - If somebody still has the old app on a device: update it to this one and check that the favorites are still there
-- A run of the iOS tests in CI, which needs a runner with macOS
