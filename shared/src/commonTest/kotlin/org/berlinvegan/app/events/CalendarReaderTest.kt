@@ -72,6 +72,21 @@ class CalendarReaderTest {
         assertEquals(null, event.description)
     }
 
+    /** Some descriptions in the real calendars contain this character. */
+    @Test
+    fun readsTextWithTheLineSeparatorOfUnicode() {
+        val event = read(
+            """
+            UID:1
+            SUMMARY:Brunch
+            DTSTART:20270115T180000Z
+            DESCRIPTION:Bring a cake\u2028and friends
+            """.replace("\\u2028", "\u2028"),
+        ).single()
+
+        assertEquals("Bring a cake\u2028and friends", event.description)
+    }
+
     @Test
     fun repeatsAtTheSameLocalTimeWithoutExceptions() {
         val events = read(

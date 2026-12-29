@@ -14,7 +14,8 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.berlinvegan.app.BerlinTimeZone
 
-private val PropertyLine = Regex("""([A-Z-]+)((?:;[^=]+=(?:"[^"]*"|[^;:"]*))*):(.*)""")
+// A dot would not match the line separator of Unicode, which some descriptions contain.
+private val PropertyLine = Regex("""([A-Z-]+)((?:;[^=]+=(?:"[^"]*"|[^;:"]*))*):([\s\S]*)""")
 private val ZoneParameter = Regex(""";TZID="?([^;:"]+)""")
 internal val Midnight = LocalTime(0, 0)
 

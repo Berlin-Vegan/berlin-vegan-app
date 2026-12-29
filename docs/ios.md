@@ -1,102 +1,143 @@
-# Notes for an iOS version
+# The iOS app
 
-There is no app yet, but the module `shared` already compiles for iOS. This list collects what a later version needs, so that no
-decision from the Android app gets lost. Add to it whenever the Android app gets something
-that iOS has to solve in another way. The basics are in [concept.md](concept.md).
+The app is written in Swift with SwiftUI and has the same content as the one for Android. It needs iOS 26. The
+basics are in [concept.md](concept.md).
+
+## Requirements
+
+| What | Version | Needed for |
+|---|---|---|
+| Mac | macOS Sequoia 15.6 or later | Xcode 26.3 |
+| Xcode | 26.3 or later, about 30 GB with the simulator | Building, the simulator and all tests |
+| iPhone or iPad | iOS 26 or later, optional | Trying the app on a device |
+
+Java and the Android SDK are not needed on the Mac. On first opening, Xcode downloads SwiftSoup, the only library.
+
+1. Download Xcode from the App Store, or from [Apple Developer](https://developer.apple.com/download/all/)
+   with a free Apple account. **A Mac with an Intel processor** needs the download that is called "Universal".
+2. Start Xcode once and accept the license.
+3. Install the simulator. On a Mac with an Apple processor, Xcode offers it at the first start. On a Mac with an
+   Intel processor, this command loads the variant that runs there:
+
+   ```bash
+   xcodebuild -downloadPlatform iOS -architectureVariant universal
+   ```
+
+4. Open `ios/BerlinVegan.xcodeproj`, select a simulator and press Cmd+R.
+
+To run the app on a device, select your own team under "Signing & Capabilities". A free account is enough for that,
+but not for the App Store.
+
+A Mac that is too old for macOS Sequoia can often run it with
+[OpenCore Legacy Patcher](https://dortania.github.io/OpenCore-Legacy-Patcher/), without any support from Apple.
+
+## Build and test
+
+These commands work without the window of Xcode. `make` lists them too.
+
+| Task | Command | Runs on |
+|---|---|---|
+| Update the texts after a change in `strings.xml` | `make ios-texts` | Linux and Mac, needs Java |
+| Run the tests of the logic, without a simulator | `make ios-test` | Mac |
+| Build the app for the simulator | `make ios-build` | Mac |
+| Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac, needs a connection |
+
+If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
+terminal:
+
+```bash
+export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+```
+
+### From a computer with Linux
+
+The code can be written on Linux and built on a Mac over SSH. Turn on "Remote Login" in the settings of the Mac under
+"General" > "Sharing". Copy the folder and start the build:
+
+```bash
+rsync --archive --exclude .build ios/ <user>@<mac>:berlin-vegan-ios/
+```
+
+```bash
+ssh <user>@<mac> 'cd berlin-vegan-ios/Core && caffeinate -is swift test'
+```
+
+`caffeinate` keeps the Mac awake during a long command.
+
+## Structure
+
+| Path | Content |
+|---|---|
+| `ios/Core` | Swift package with data and logic without a UI, and its tests |
+| `ios/BerlinVegan` | The app with SwiftUI |
+| `ios/BerlinVeganUITests` | Opens the pages with the real data from the web |
+
+Xcode reads the folders as they are, so a new file needs no change to the project file.
+
+### Decision of 2026-12-29: everything in Swift
+
+The app shares no code with Android. At first, it was to use the Kotlin module `shared`. But Kotlin 2.5 has no
+compiler for iOS that runs on Macs with an Intel processor, and every contributor on a Mac would need the
+tools of both worlds. Now a developer for iOS needs only Xcode. The price: a change to the logic has to be made twice.
+
+`ios/Core` was written after `shared` and compared with it on 2026-12-29. With the data of that day, both read the same
+places, opening hours and 22,042 dates of events. Two differences are known,
+and neither matters: some addresses of links in articles are written in another way, but lead to the same page. In
+the descriptions of 8 old events, the blank lines differ.
+
+### Recurring events
+
+`Recurrence.swift` calculates the dates itself. `Calendar.RecurrenceRule` from Apple gave wrong days for rules such as
+"every third Sunday" and crashed with some rules of the real calendars.
 
 ## Look and behavior
 
+The app uses the bars, lists, sheets and controls of the system, so Liquid Glass and later changes come from iOS.
+
 | Part | Android | iOS |
 |---|---|---|
-| Rows with links ("More", "About the app") | Segmented list from Material 3 with small gaps, no arrow (`SegmentedRow` in `ListItems.kt`) | Grouped list with thin lines and a chevron at the end of rows that lead to another page |
-| Bar at the bottom | Navigation bar of Material 3, filled icon on the active item, color only behind the icon | Tab bar of iOS, see [Liquid Glass](#liquid-glass). Apple prefers filled icons there |
-| Change between sections | The pages fade softly (`SectionFade` in `App.kt`) | To check: what is usual on iOS, and whether the bar of the system already does it |
-| Way back | Button, or the back gesture of the system | Button at the top left and swipe from the left edge |
-| Share button | Share sheet of Android | Share sheet of iOS with its own icon |
-| Switches such as list and month | Segmented buttons of Material 3 | Segmented control of iOS |
-| Font and icons | Roboto and Material Symbols | San Francisco, and SF Symbols where the meaning is the same |
+| Search on the start page and for events | A page of its own | Search field of the navigation bar |
+| Map | MapLibre with OpenFreeMap | Apple Maps, so there is no page "Map data" |
+| Places as a list | A sheet that can be pulled over the map | A button changes between map and list |
+| Selected place | Panel at the bottom | Card of glass above the tab bar. It shows all places if several share one address |
+| Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, or an arrow if the row leaves the app |
+| Website | Browser | Berlin-Vegan opens in a browser inside the app, other pages in Safari |
+| Developer options | With a choice of the language | Without it, iOS has a setting for the language of each app |
+| Font and icons | Roboto and Material Symbols | San Francisco and SF Symbols |
 
-The Apple Human Interface Guidelines decide where this table has no answer. Check the table
-against them before the work starts.
+The colors are those of the Android app, see `Theme.kt`. They are in `Assets.xcassets`, each for light and dark mode.
+A new page uses `PageList` instead of `List`, or `pageBackground()` and `pageCard()`, to get the colors. The bars and
+the sheet with the filters have no background of their own, because it would cover the effect of the glass.
 
-## Liquid Glass
+The app was checked against the [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)
+on 2026-12-29. Keep to these points in new pages:
 
-Since iOS 26, bars and controls are made of a material that Apple calls Liquid Glass. The tab bar
-floats above the content, and the content shines through.
+- Text uses the text styles of the system, so it grows with the setting of the user. With very large text
+  (`dynamicTypeSize.isAccessibilitySize`), parts of a row move below each other instead of being cut off.
+- Text has a contrast of at least 4.5:1, the letters on the pins of the map at least 3:1.
+- The calendar of the events is an own drawing as on Android, with the same limits for the colors and dots. The calendar
+  of the system is much higher and shows only one dot. The days below it are pages for a swipe, so
+  they do not use the rows of `List`.
+- Small icons react to touches in an area of 44 x 44 points.
+- Own drawings stand still if the user has turned on "Reduce Motion".
 
-- The bars, sheets and controls of SwiftUI and UIKit get this look on their own. The bar of Material 3
-  does not, because Compose draws it itself. So the tab bar should be the one of the system, even if
-  the pages stayed in Compose.
-- The content has to continue below the bar. Our pages end above it on Android.
-- The tab bar can become smaller while the user scrolls. This is optional.
-- A search tab gets its own place at the end of the bar. We have no such tab, the search is on the pages.
-- The bars should have no background color of their own, because it covers the effect.
-
-Sources: [Tab bars](https://developer.apple.com/design/human-interface-guidelines/tab-bars) and
-[Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass)
-from Apple.
-
-## Decision of 2026-12-29
-
-iOS gets its own UI with SwiftUI and uses the data and logic from the module `shared`. It looks right
-from the beginning and gets Liquid Glass from the system, but every new page has to be built twice.
-The shared Compose UI would save work, but lists, bars and gestures would have to be adapted one by one.
-
-`shared` contains no Compose. The view models stay in `composeApp`, so iOS needs its own. Their library,
-AndroidX Lifecycle, has no version for simulators on Macs with an Intel processor since 2.11.0.
-`PlacesUiState` is in `shared` all the same, because it contains the logic of the filters.
-
-`shared` reads the HTML of the articles too. A `FormattedText` is a list of parts that are bold, italic,
-struck through or a link. Compose turns it into an `AnnotatedString`, SwiftUI can use an `AttributedString`.
-
-## Code that differs by platform
-
-These functions are declared with `expect`. Those in `shared` have an `actual` for iOS. The others
-belong to the Compose UI, so SwiftUI solves their task in its own way:
-
-| Function | Module | Task |
-|---|---|---|
-| `recurrences` | `shared` | Dates of recurring events. iOS uses rrule-kmp, see below |
-| `rememberAddToCalendar` | `composeApp` | Opens a new calendar entry |
-| `rememberShareArticle` | `composeApp` | Opens the share sheet. `null` hides the button |
-| `mapsUri` and `mapsSearchUri` | `shared` | Links for the route button. iOS does not know `geo:`, so they open Apple Maps |
-| `screenRotation` | `composeApp` | Turns the viewing direction on the map |
-| `FullScreenDialog` | `composeApp` | Shows photos on the full screen |
-
-Other parts that need work:
-
-- The app with SwiftUI, and the framework that it gets from `shared`.
-- An HTTP engine for Ktor, because OkHttp does not run on iOS, and the map engine for iOS.
-- The directories for `DirectoryStore`, which already exists for iOS. Favorites belong into the backup,
-  the downloads do not. See `MainActivity.kt`.
-- A text for the question about the location.
-- `make licenses` lists the libraries of the Android app. iOS needs its own list.
-- UI tests. The current ones use UI Automator, which only exists for Android.
+See [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
 
 ## Texts
 
-SwiftUI cannot read the texts of Compose, but each text should exist only once. So
-`./gradlew :composeApp:exportTextsForIos` turns `strings.xml` in both languages into
-`composeApp/build/ios/Localizable.xcstrings`, a string catalog for Xcode. The build of the iOS app has to
-run it first.
+Each text should exist only once, in `strings.xml` of the Android app. `make ios-texts` turns both languages into
+`ios/BerlinVegan/Localizable.xcstrings`. That file is in the repository, so the Mac needs no Java. CI fails if it is
+out of date.
 
-- The names stay the same. Items of a list get their index, so `months_0` is January.
-- `%1$s` becomes `%1$@` and `%1$d` becomes `%1$lld`. The export fails if a translation has other placeholders.
-- A text that exists only in English, such as a name, is the same in German.
-- To check in Xcode: `vegan_full` contains a percent sign without a placeholder.
+- Xcode creates a name in Swift for each text, for example `.openingHours` for `opening_hours`. A missing text or
+  a wrong placeholder is an error in the build.
+- The export fails if a translation has other placeholders.
+- iOS writes dates itself. The question about the location is in `InfoPlist.xcstrings`.
 
-## Recurring events
+## Data on the device
 
-lib-recur is a Java library, so iOS uses [rrule-kmp](https://github.com/yannallain/rrule-kmp). Android keeps
-lib-recur, because it has proven itself for years and rrule-kmp has only one version, from one person. It is
-only on JitPack, so `settings.gradle.kts` allows that repository for this library alone.
-
-On 2026-12-29, both gave the same dates for all 355 rules in the two calendars, also until 2040. This was a
-comparison on a computer. The tests still have to run in a simulator. The two differ in cases that the
-calendars do not have:
-
-- rrule-kmp rejects invalid rules. lib-recur calculates dates for some of them.
-- A time such as 02:30 does not exist in the night when summer time begins. rrule-kmp leaves out that date.
+Favorites and the last searches are in "Application Support/user", which is part of the backup. Downloads are next to
+it in "downloads" and are not.
 
 ## The old iOS app
 
@@ -110,9 +151,16 @@ calendars do not have:
   app to the new developer account.
 - See [history.md](history.md) for all earlier versions.
 - It keeps the favorites in a SQLite database of Qt with the name `BerlinVeganDB`, table
-  `BerlinVegan`, column `favorite_id`. The new app would have to read them once.
+  `BerlinVegan`, column `favorite_id`. The new app reads them until the user changes a favorite for the first time,
+  see `FavoritesOfOldApp.swift`. Qt puts the file into "Application Support", in folders with the names of the
+  organization and the app. The source code does not say which names the versions in the store had, so the
+  app looks for the name of the file. This was tested only with a database made for the test, because there is
+  no old iOS app to install.
 
 ## Before the release
 
-- A Mac with Xcode, also for the CI, and an account in the Apple Developer Program
+- An account in the Apple Developer Program
 - The details about privacy in the App Store. The privacy policy has to cover the app.
+- Test on a real device. So far, the app has only run in a simulator.
+- If somebody still has the old app on a device: update it to this one and check that the favorites are still there
+- A run of the iOS tests in CI, which needs a runner with macOS

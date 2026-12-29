@@ -1,9 +1,11 @@
 # Short names for the Gradle commands. Run "make" to list them.
 
 GRADLE := ./gradlew
+XCODEBUILD := xcodebuild -project ios/BerlinVegan.xcodeproj -scheme BerlinVegan
+SIMULATOR ?= iPhone 17 Pro
 
 .DEFAULT_GOAL := help
-.PHONY: help install build beta test ui-test lint check web web-test web-package ios-check licenses clean
+.PHONY: help install build beta test ui-test lint check web web-test web-package ios-texts ios-test ios-build ios-ui-test licenses clean
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -43,8 +45,17 @@ web-package: ## Build the web preview as one file for a server
 		--directory=$(CURDIR)/composeApp/build/dist/js/productionExecutable . --directory=$(CURDIR)/web .
 	@echo "Ready: composeApp/build/berlin-vegan-web.tar.gz"
 
-ios-check: ## Compile the shared code and its tests for iOS, and create the texts
-	$(GRADLE) :composeApp:exportTextsForIos :shared:compileTestKotlinIosArm64 :shared:compileTestKotlinIosSimulatorArm64 :shared:compileTestKotlinIosX64
+ios-texts: ## Copy the texts of the app into the iOS app
+	$(GRADLE) :composeApp:exportTextsForIos
+
+ios-test: ## Run the tests of the iOS logic (only on a Mac)
+	swift test --package-path ios/Core
+
+ios-build: ## Build the iOS app for the simulator (only on a Mac)
+	$(XCODEBUILD) -destination "generic/platform=iOS Simulator" build
+
+ios-ui-test: ## Open all pages of the iOS app in a simulator (only on a Mac)
+	$(XCODEBUILD) -destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO test
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions

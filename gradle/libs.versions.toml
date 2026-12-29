@@ -21,7 +21,6 @@ kotlinx-serialization = "1.13.0"
 ksoup = "0.2.6"
 ktor = "3.6.3"
 lib-recur = "0.17.1"
-rrule-kmp = "0.1.0"
 # npm packages for the browser
 ical-js = "2.2.1"
 js-joda-timezone = "3.2.1"
@@ -58,7 +57,6 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 lib-recur = { module = "org.dmfs:lib-recur", version.ref = "lib-recur" }
-rrule-kmp = { module = "com.github.yannallain.rrule-kmp:rrule-kmp", version.ref = "rrule-kmp" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
 coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }

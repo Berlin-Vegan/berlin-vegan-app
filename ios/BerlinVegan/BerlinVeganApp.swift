@@ -1,0 +1,23 @@
+import SwiftUI
+
+@main
+struct BerlinVeganApp: App {
+    @State private var model = AppModel()
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some Scene {
+        WindowGroup {
+            RootView()
+                .environment(model)
+                .preferredColorScheme(model.developer.design.colorScheme)
+                .task(id: scenePhase == .background) {
+                    // Looks for changes whenever the user comes back, for example after a time without a connection.
+                    // The Control Center or a question of the system only makes the app inactive for a moment.
+                    guard scenePhase != .background else { return }
+                    async let loading: Void = model.load()
+                    await model.keepTime()
+                    await loading
+                }
+        }
+    }
+}

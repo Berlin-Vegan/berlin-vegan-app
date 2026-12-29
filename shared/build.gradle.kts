@@ -1,6 +1,6 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Data and logic without any UI, so that an iOS app with SwiftUI can use them too.
+// Data and logic without any UI, for Android and the web preview.
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -31,12 +31,6 @@ kotlin {
         browser()
     }
 
-    // Linux can compile for iOS, but only a Mac can build the framework and run the tests.
-    iosArm64()
-    iosSimulatorArm64()
-    // The simulator on Macs with an Intel processor.
-    iosX64()
-
     sourceSets {
         commonMain.dependencies {
             // Their types are part of the functions and classes that the apps use.
@@ -52,12 +46,8 @@ kotlin {
             implementation(libs.ktor.client.mock)
         }
         androidMain.dependencies {
-            // Calculates recurring events. It is a Java library, so the browser and iOS use other ones.
+            // Calculates recurring events. It is a Java library, so the browser uses another one.
             implementation(libs.lib.recur)
-        }
-        iosMain.dependencies {
-            // Calculates recurring events.
-            implementation(libs.rrule.kmp)
         }
         jsMain.dependencies {
             // Calculates recurring events and writes calendar files. Thunderbird uses it too.

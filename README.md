@@ -3,7 +3,7 @@
 A proposal for a new Berlin-Vegan app: vegan restaurants, shops,
 events and articles from [berlin-vegan.de](https://www.berlin-vegan.de).
 Whether it becomes the next official version is not decided yet.
-Android comes first. An iOS version may follow, see [the notes for iOS](docs/ios.md).
+Android comes first. An [app for iOS](docs/ios.md) is in development.
 It would be the fourth generation of the app, see [the earlier versions](docs/history.md).
 
 The app shows restaurants and shops from the live data on a map and in a list, with
@@ -42,16 +42,17 @@ loaded data.
 
 | Path | Content |
 |---|---|
-| `shared` | Kotlin code without a UI: opening hours, holidays, events, articles, filters, data loading and their tests |
+| `shared` | Kotlin code without a UI, for Android and the web preview: opening hours, holidays, events, articles, filters, data loading and their tests |
 | `composeApp` | The UI with Compose, the map and the view models. The web preview is in `src/jsMain` |
 | `androidApp` | Thin Android shell: manifest, application ID, version |
+| `ios` | The app for iPhone and iPad, written in Swift |
 | `web` | Files for the server of the web preview |
 | `gradle/libs.versions.toml` | All library versions |
 
 ## Requirements
 
-These steps are for Ubuntu 24.04. Android Studio is optional, the command line is
-enough.
+These steps are for the Android app on Ubuntu 24.04. Android Studio is optional, the command line is
+enough. The iOS app needs a Mac with Xcode instead, see [how to set it up](docs/ios.md#requirements).
 
 | What | Version | Needed for |
 |---|---|---|
@@ -145,7 +146,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Start the web preview on <http://localhost:8080> | `make web` |
 | Run the unit tests in the browser | `make web-test` |
 | Build the web preview as one file for a server | `make web-package` |
-| Compile the shared code for iOS and create its texts | `make ios-check` |
+| Update the texts of the iOS app after a change in `strings.xml` | `make ios-texts` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 
@@ -157,17 +158,14 @@ The [web preview](docs/concept.md#later-web-version) shows the app in a browser 
 a phone. `make web` runs until you stop it with Ctrl+C. `make web-test` needs Chrome, or another
 Chromium with its path in `CHROME_BIN`.
 
-There is no iOS app yet, only the code for it in `shared`, see [the notes for iOS](docs/ios.md).
-`make ios-check` runs on Linux too. The first run downloads the Kotlin/Native compiler. On a Mac,
-`./gradlew :shared:iosX64Test` runs the tests in a simulator, with an Apple processor it is
-`:shared:iosSimulatorArm64Test`.
+The commands for the iOS app need a Mac, see [build and test](docs/ios.md#build-and-test).
 
 The debug app has its own ID, `org.berlin_vegan.bvapp.debug`, and can be installed
 next to the Play Store app. The UI tests are a separate app with fixed data and do not
 touch the installed one. Unlock the phone before you start them.
 
-[CI](.github/workflows/ci.yml) runs `make check`, `make web-test`, `make ios-check` and the UI tests on Android 10 and
-Android 17 for every pull request and every push to `main`.
+[CI](.github/workflows/ci.yml) runs `make check`, `make web-test` and the UI tests on Android 10 and
+Android 17 for every pull request and every push to `main`. It also checks that the texts of the iOS app are up to date.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).
 A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the app, so
