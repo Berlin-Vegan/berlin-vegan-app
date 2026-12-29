@@ -37,17 +37,6 @@ import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.photo_description
 import org.jetbrains.compose.resources.stringResource
 
-/** The [largeUrl] is for the full screen, where the user can zoom in. */
-data class Photo(
-    val url: String,
-    val width: Int,
-    val height: Int,
-    val caption: String? = null,
-    val largeUrl: String = url,
-) {
-    val aspectRatio: Float get() = width.toFloat() / height
-}
-
 private val PhotoRowHeight = 220.dp
 internal val PhotoCorner = 12.dp
 internal val PhotoShape = RoundedCornerShape(PhotoCorner)

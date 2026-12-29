@@ -18,7 +18,7 @@ beta: ## Build the app for testers, as small and fast as the release
 	$(GRADLE) :androidApp:assembleBeta
 
 test: ## Run the unit tests
-	$(GRADLE) :composeApp:testAndroidHostTest
+	$(GRADLE) :shared:testAndroidHostTest :composeApp:testAndroidHostTest
 
 ui-test: ## Run the UI tests on all connected devices and emulators
 	$(GRADLE) :composeApp:connectedAndroidDeviceTest
@@ -27,13 +27,13 @@ lint: ## Run Android lint
 	$(GRADLE) :androidApp:lintDebug
 
 check: ## Run tests and lint, and build the debug app
-	$(GRADLE) :composeApp:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug
+	$(GRADLE) :shared:testAndroidHostTest :composeApp:testAndroidHostTest :androidApp:lintDebug :androidApp:assembleDebug
 
 web: ## Start the web preview on http://localhost:8080
 	$(GRADLE) :composeApp:jsBrowserDevelopmentRun
 
 web-test: ## Run the unit tests in Chrome without a window
-	$(GRADLE) :composeApp:jsBrowserTest
+	$(GRADLE) :shared:jsBrowserTest :composeApp:jsBrowserTest
 
 web-package: ## Build the web preview as one file for a server
 	$(GRADLE) :composeApp:jsBrowserDistribution

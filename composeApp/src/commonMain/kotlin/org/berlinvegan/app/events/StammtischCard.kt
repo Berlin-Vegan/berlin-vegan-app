@@ -28,8 +28,6 @@ import org.berlinvegan.app.resources.stammtisch_label
 import org.berlinvegan.app.resources.stammtisch_text
 import org.jetbrains.compose.resources.stringResource
 
-internal const val STAMMTISCH_PAGE = "$WEBSITE/aktivitaeten/berlin-vegan-stammtisch/"
-
 /** From the page about the Stammtisch on the website. The card and the page of the event use the same size. */
 internal val StammtischPhoto = Photo(
     url = "$WEBSITE/wp-content/uploads/2014/03/Berlin-Vegan-Stammtisch-2017-768x1024.jpg",

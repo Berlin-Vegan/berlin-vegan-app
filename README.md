@@ -42,7 +42,8 @@ loaded data.
 
 | Path | Content |
 |---|---|
-| `composeApp` | Shared Kotlin code: UI, map, data loading and tests. The web preview is in `src/jsMain` |
+| `shared` | Kotlin code without a UI: opening hours, holidays, events, articles, filters, data loading and their tests |
+| `composeApp` | The UI with Compose, the map and the view models. The web preview is in `src/jsMain` |
 | `androidApp` | Thin Android shell: manifest, application ID, version |
 | `web` | Files for the server of the web preview |
 | `gradle/libs.versions.toml` | All library versions |

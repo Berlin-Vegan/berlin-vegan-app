@@ -245,8 +245,8 @@ The JSON fields are specified in
 | Area | Proposal |
 |---|---|
 | Language and UI | Kotlin, Compose Multiplatform, Material 3 |
-| Modules | `composeApp` for shared code, `androidApp` as a thin Android shell. iOS gets its own shell later |
-| Structure | UI, logic and data are separate, so iOS can reuse the Compose UI or get a SwiftUI one |
+| Modules | `shared` for data and logic without a UI, `composeApp` for the UI of Android and the web preview, `androidApp` as a thin Android shell. iOS gets its own app later |
+| Structure | UI, logic and data are separate. iOS gets a UI with SwiftUI and uses `shared`, see [ios.md](ios.md) |
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
 | Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos, on Android directly with OkHttp |
 | Local storage | SQLite through Room or SQLDelight |
