@@ -63,8 +63,6 @@ kotlin {
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.ktor.client.core)
-            // Reads the HTML of the articles.
-            implementation(libs.ksoup)
             implementation(libs.coil.compose)
             implementation(libs.zoomable)
             implementation(libs.aboutlibraries.compose)

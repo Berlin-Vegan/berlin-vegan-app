@@ -1,14 +1,5 @@
 package org.berlinvegan.app.articles
 
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
 import com.fleeksoft.ksoup.Ksoup
 import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
@@ -30,10 +21,10 @@ private val Ignored = setOf("style", "script", "noscript", "button", "svg", "for
 
 /** One part of an article. The app draws each kind itself, so it needs no browser. */
 sealed interface ArticleBlock {
-    data class Heading(val text: AnnotatedString) : ArticleBlock
-    data class Paragraph(val text: AnnotatedString) : ArticleBlock
-    data class Quote(val text: AnnotatedString) : ArticleBlock
-    data class ListItem(val marker: String, val text: AnnotatedString) : ArticleBlock
+    data class Heading(val text: FormattedText) : ArticleBlock
+    data class Paragraph(val text: FormattedText) : ArticleBlock
+    data class Quote(val text: FormattedText) : ArticleBlock
+    data class ListItem(val marker: String, val text: FormattedText) : ArticleBlock
     data class Images(val photos: List<Photo>) : ArticleBlock
 
     /** Only a link, so the app loads nothing from YouTube. */
@@ -51,8 +42,8 @@ private fun List<ArticleBlock>.photos() = filterIsInstance<ArticleBlock.Images>(
 private val SizeSuffix = Regex("""(-\d+x\d+|-scaled)?\.\w+$""")
 
 /** Many texts repeat the [mainPhoto]. The page shows it only once, with the caption from the text. */
-internal fun articleContent(html: String, mainPhoto: Photo?, linkStyles: TextLinkStyles): ArticleContent {
-    val blocks = parseArticle(html, linkStyles)
+fun articleContent(html: String, mainPhoto: Photo?): ArticleContent {
+    val blocks = parseArticle(html)
     val name = mainPhoto?.url?.replace(SizeSuffix, "")
     val repeated = blocks.photos().find { it.url.replace(SizeSuffix, "") == name }
         ?: return ArticleContent(mainPhoto, blocks)
@@ -64,10 +55,10 @@ internal fun articleContent(html: String, mainPhoto: Photo?, linkStyles: TextLin
 }
 
 /** Reads the HTML that WordPress writes. Elements that the app does not know keep their text. */
-internal fun parseArticle(html: String, linkStyles: TextLinkStyles): List<ArticleBlock> =
-    ArticleParser(linkStyles).apply { visit(Ksoup.parseBodyFragment(html, WEBSITE).body()) }.blocks
+internal fun parseArticle(html: String): List<ArticleBlock> =
+    ArticleParser().apply { visit(Ksoup.parseBodyFragment(html, WEBSITE).body()) }.blocks
 
-private class ArticleParser(private val linkStyles: TextLinkStyles) {
+private class ArticleParser {
 
     val blocks = mutableListOf<ArticleBlock>()
 
@@ -129,14 +120,12 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
 
     private fun addRow(row: Element) {
         addImages(row)
-        val cells = row.children().map { textOf(listOf(it)) }.filter { it.isNotEmpty() }
+        val cells = row.children().map { textOf(listOf(it)) }.filter { it.parts.isNotEmpty() }
         if (cells.isEmpty()) return
-        val text = AnnotatedString.Builder()
-        cells.forEachIndexed { index, cell ->
-            if (index > 0) text.append(" · ")
-            text.append(cell)
+        val parts = cells.flatMapIndexed { index, cell ->
+            if (index > 0) listOf(TextPart(" · ")) + cell.parts else cell.parts
         }
-        blocks += ArticleBlock.Paragraph(text.toAnnotatedString())
+        blocks += ArticleBlock.Paragraph(FormattedText(parts))
     }
 
     private fun addVideo(frame: Element) {
@@ -147,13 +136,13 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
     }
 
     /** Old articles have images and videos in the middle of a paragraph. They move in front of its text. */
-    private fun addText(nodes: List<Node>, block: (AnnotatedString) -> ArticleBlock) {
+    private fun addText(nodes: List<Node>, block: (FormattedText) -> ArticleBlock) {
         nodes.filterIsInstance<Element>().forEach { element ->
             addImages(element)
             element.select("iframe").forEach { addVideo(it) }
         }
         val text = textOf(nodes)
-        if (text.isNotEmpty()) blocks += block(text)
+        if (text.parts.isNotEmpty()) blocks += block(text)
     }
 
     /** Images that follow each other become one gallery. */
@@ -183,38 +172,43 @@ private class ArticleParser(private val linkStyles: TextLinkStyles) {
         return Photo(url, width, height, caption, largeUrl)
     }
 
-    private fun textOf(nodes: List<Node>): AnnotatedString {
-        val text = AnnotatedString.Builder()
+    private fun textOf(nodes: List<Node>): FormattedText {
+        val parts = mutableListOf<TextPart>()
         endsWithSpace = true
-        nodes.forEach { text.appendNode(it) }
-        val untrimmed = text.toAnnotatedString()
-        val start = untrimmed.indexOfFirst { !it.isWhitespace() }
-        return if (start < 0) AnnotatedString("")
-        else untrimmed.subSequence(start, untrimmed.indexOfLast { !it.isWhitespace() } + 1)
+        nodes.forEach { parts.addNode(it, TextPart("")) }
+        return FormattedText(parts).trim()
     }
 
-    private fun AnnotatedString.Builder.appendNode(node: Node) {
+    /** The text of the [node] looks like the [style], whose own text does not matter. */
+    private fun MutableList<TextPart>.addNode(node: Node, style: TextPart) {
         if (node is TextNode) {
             val text = node.getWholeText().replace(Whitespace, " ").let { if (endsWithSpace) it.trimStart() else it }
-            append(text)
+            addText(text, style)
             if (text.isNotEmpty()) endsWithSpace = text.last() == ' '
         }
         if (node !is Element || node.tagName() in Ignored) return
-        val appendChildren = { node.childNodes().forEach { appendNode(it) } }
-        when (node.tagName()) {
-            "br" -> {
-                append("\n")
-                endsWithSpace = true
-            }
-            "b", "strong" -> withStyle(SpanStyle(fontWeight = FontWeight.Bold)) { appendChildren() }
-            "i", "em" -> withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { appendChildren() }
-            "s", "del" -> withStyle(SpanStyle(textDecoration = TextDecoration.LineThrough)) { appendChildren() }
-            "a" -> {
-                val url = node.absUrl("href")
-                if (url.isEmpty()) appendChildren()
-                else withLink(LinkAnnotation.Url(url, linkStyles)) { appendChildren() }
-            }
-            else -> appendChildren()
+        if (node.tagName() == "br") {
+            addText("\n", style)
+            endsWithSpace = true
+            return
+        }
+        val childStyle = when (node.tagName()) {
+            "b", "strong" -> style.copy(isBold = true)
+            "i", "em" -> style.copy(isItalic = true)
+            "s", "del" -> style.copy(isStruckThrough = true)
+            "a" -> style.copy(link = node.absUrl("href").ifEmpty { style.link })
+            else -> style
+        }
+        node.childNodes().forEach { addNode(it, childStyle) }
+    }
+
+    private fun MutableList<TextPart>.addText(text: String, style: TextPart) {
+        if (text.isEmpty()) return
+        val previous = lastOrNull()
+        if (previous != null && previous.copy(text = "") == style) {
+            set(lastIndex, previous.copy(text = previous.text + text))
+        } else {
+            add(style.copy(text = text))
         }
     }
 }

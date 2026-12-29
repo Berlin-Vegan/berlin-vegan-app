@@ -42,11 +42,11 @@ iOS gets its own UI with SwiftUI and uses the data and logic from the module `sh
 from the beginning and gets Liquid Glass from the system, but every new page has to be built twice.
 The shared Compose UI would save work, but lists, bars and gestures would have to be adapted one by one.
 
-`shared` contains no Compose. These parts stay in `composeApp`, so iOS needs its own version:
+`shared` contains no Compose. The view models stay in `composeApp`, so iOS needs its own. Their library,
+AndroidX Lifecycle, has no version for simulators on Macs with an Intel processor since 2.11.0.
 
-- The view models. Their library, AndroidX Lifecycle, has no version for simulators on Macs with an
-  Intel processor since 2.11.0.
-- `ArticleContent.kt`, which turns the HTML of an article into texts of Compose.
+`shared` reads the HTML of the articles too. A `FormattedText` is a list of parts that are bold, italic,
+struck through or a link. Compose turns it into an `AnnotatedString`, SwiftUI can use an `AttributedString`.
 
 ## Code that differs by platform
 

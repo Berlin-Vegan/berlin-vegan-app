@@ -1,16 +1,12 @@
 package org.berlinvegan.app.articles
 
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.TextLinkStyles
-import androidx.compose.ui.text.font.FontWeight
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import org.berlinvegan.app.Photo
 
 class ArticleContentTest {
 
-    private fun parse(html: String) = parseArticle(html, TextLinkStyles())
+    private fun parse(html: String) = parseArticle(html)
 
     private fun image(name: String) = """<img src="https://example.org/$name.jpg">"""
 
@@ -19,10 +15,10 @@ class ArticleContentTest {
     /** One line for each block, without the styles of the text. */
     private fun outline(blocks: List<ArticleBlock>) = blocks.map { block ->
         when (block) {
-            is ArticleBlock.Heading -> "# ${block.text}"
-            is ArticleBlock.Paragraph -> "${block.text}"
-            is ArticleBlock.Quote -> "> ${block.text}"
-            is ArticleBlock.ListItem -> "${block.marker} ${block.text}"
+            is ArticleBlock.Heading -> "# ${block.text.plainText}"
+            is ArticleBlock.Paragraph -> block.text.plainText
+            is ArticleBlock.Quote -> "> ${block.text.plainText}"
+            is ArticleBlock.ListItem -> "${block.marker} ${block.text.plainText}"
             is ArticleBlock.Images -> "images ${block.photos.map { it.url }}"
             is ArticleBlock.Video -> "video ${block.title} ${block.url}"
         }
@@ -62,13 +58,16 @@ class ArticleContentTest {
     @Test
     fun keepsLinksAndBoldText() {
         val html = """<p><strong>Bold</strong> <a href="/team/">team</a> <a href="https://example.org">other</a></p>"""
-        val text: AnnotatedString = (parse(html).single() as ArticleBlock.Paragraph).text
 
-        assertEquals("Bold team other", text.text)
-        assertEquals(FontWeight.Bold, text.spanStyles.single().item.fontWeight)
         assertEquals(
-            listOf("https://www.berlin-vegan.de/team/", "https://example.org"),
-            text.getLinkAnnotations(0, text.length).map { (it.item as LinkAnnotation.Url).url },
+            listOf(
+                TextPart("Bold", isBold = true),
+                TextPart(" "),
+                TextPart("team", link = "https://www.berlin-vegan.de/team/"),
+                TextPart(" "),
+                TextPart("other", link = "https://example.org"),
+            ),
+            (parse(html).single() as ArticleBlock.Paragraph).text.parts,
         )
     }
 
@@ -101,7 +100,7 @@ class ArticleContentTest {
         val html = """<p>Text</p><figure>${image("a-300x200")}<figcaption>Soup</figcaption></figure>${image("b")}
             <p>More</p>${image("c")}"""
         fun content(name: String) =
-            articleContent(html, Photo("https://example.org/$name.jpg", 16, 9), TextLinkStyles())
+            articleContent(html, Photo("https://example.org/$name.jpg", 16, 9))
 
         val content = content("a-900x600")
         assertEquals(Photo("https://example.org/a-900x600.jpg", 16, 9, "Soup"), content.mainPhoto)

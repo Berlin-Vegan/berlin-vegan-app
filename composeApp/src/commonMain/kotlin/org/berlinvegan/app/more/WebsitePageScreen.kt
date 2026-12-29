@@ -68,7 +68,7 @@ internal fun WebsitePageScreen(page: WebsitePage, viewModel: ArticlesViewModel, 
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 // The bar already shows the title.
-                val blocks = current.article.blocks.dropWhile { it is ArticleBlock.Heading && it.text.text == title }
+                val blocks = current.article.blocks.dropWhile { it is ArticleBlock.Heading && it.text.plainText == title }
                 items(blocks) { Block(it, showPhoto = { _, _ -> }) }
             }
         }

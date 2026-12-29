@@ -28,6 +28,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -154,12 +155,11 @@ private fun LoadedArticle(
 /** The text that [load] returns as HTML. Another [key] or [attempt] loads it again. */
 @Composable
 internal fun contentState(key: Any, attempt: Int, mainPhoto: Photo?, load: suspend () -> String?): State<Content> {
-    val linkStyles = linkStyles()
-    return produceState<Content>(Content.Loading, key, linkStyles, attempt) {
+    return produceState<Content>(Content.Loading, key, attempt) {
         value = Content.Loading
         val html = load()
         value = if (html == null) Content.Failed
-        else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, mainPhoto, linkStyles) })
+        else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, mainPhoto) })
     }
 }
 
@@ -181,22 +181,29 @@ private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo, Rect)
 }
 
 @Composable
+private fun annotated(text: FormattedText): AnnotatedString {
+    val linkStyles = linkStyles()
+    return remember(text, linkStyles) { text.toAnnotatedString(linkStyles) }
+}
+
+@Composable
 internal fun Block(block: ArticleBlock, showPhoto: (Photo, Rect) -> Unit) {
     val modifier = Modifier.padding(horizontal = SidePadding)
     val typography = MaterialTheme.typography
     when (block) {
-        is ArticleBlock.Heading -> Text(block.text, modifier.semantics { heading() }, style = typography.titleLarge)
-        is ArticleBlock.Paragraph -> Text(block.text, modifier, style = typography.bodyLarge)
+        is ArticleBlock.Heading ->
+            Text(annotated(block.text), modifier.semantics { heading() }, style = typography.titleLarge)
+        is ArticleBlock.Paragraph -> Text(annotated(block.text), modifier, style = typography.bodyLarge)
         is ArticleBlock.Quote ->
             Text(
-                text = block.text,
+                text = annotated(block.text),
                 modifier = modifier.padding(start = 16.dp),
                 fontStyle = FontStyle.Italic,
                 style = typography.bodyLarge,
             )
         is ArticleBlock.ListItem -> Row(modifier) {
             Text(block.marker, Modifier.widthIn(min = 24.dp), style = typography.bodyLarge)
-            Text(block.text, style = typography.bodyLarge)
+            Text(annotated(block.text), style = typography.bodyLarge)
         }
         is ArticleBlock.Images -> {
             val photo = block.photos.singleOrNull()
