@@ -440,8 +440,9 @@ every pull request and every push to `main`, unless only documentation has chang
 1. Unit tests, Android lint and a debug build
 2. UI tests in the emulator on Android 10, the oldest supported version, and on the
    newest Android version
+3. The tests of the iOS app, see [ios.md](ios.md#build-and-test)
 
-The UI tests cover the main path: the map loads, a tap on a pin shows the place, the
+The Android UI tests cover the main path: the map loads, a tap on a pin shows the place, the
 detail page opens, and going back shows the same map section. They use fixed test
 data instead of the live data, so a change on the website cannot break them. A second
 test searches a place in the list and keeps it as a favorite. A third one opens an event

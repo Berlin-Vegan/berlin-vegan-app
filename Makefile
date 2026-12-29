@@ -3,6 +3,8 @@
 GRADLE := ./gradlew
 XCODEBUILD := xcodebuild -project ios/BerlinVegan.xcodeproj -scheme BerlinVegan
 SIMULATOR ?= iPhone 17 Pro
+# More options for the iOS UI tests
+TEST_OPTIONS ?=
 
 .DEFAULT_GOAL := help
 .PHONY: help install build beta test ui-test lint check web web-test web-package ios-texts ios-test ios-build ios-ui-test licenses clean
@@ -55,7 +57,7 @@ ios-build: ## Build the iOS app for the simulator (only on a Mac)
 	$(XCODEBUILD) -destination "generic/platform=iOS Simulator" build
 
 ios-ui-test: ## Open all pages of the iOS app in a simulator (only on a Mac)
-	$(XCODEBUILD) -destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO test
+	$(XCODEBUILD) -destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO $(TEST_OPTIONS) test
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions
