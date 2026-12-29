@@ -17,7 +17,7 @@ loaded data.
 <img src="docs/images/home.png" alt="Start screen with open places nearby" width="200">
 <img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="200">
 <img src="docs/images/events.png" alt="List of events by day" width="200">
-<img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events" width="200">
+<img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch" width="200">
 <img src="docs/images/magazine.png" alt="Magazine with the latest articles" width="200">
 </p>
 
@@ -28,7 +28,7 @@ loaded data.
 <img src="docs/images/home-dark.png" alt="Start screen with open places nearby, dark theme" width="200">
 <img src="docs/images/map-dark.png" alt="Map of Berlin with search, filters, pins and a selected place, dark theme" width="200">
 <img src="docs/images/events-dark.png" alt="List of events by day, dark theme" width="200">
-<img src="docs/images/events-month-dark.png" alt="Events by month, with more dots and a darker color on days with more events, dark theme" width="200">
+<img src="docs/images/events-month-dark.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch, dark theme" width="200">
 <img src="docs/images/magazine-dark.png" alt="Magazine with the latest articles, dark theme" width="200">
 </p>
 </details>

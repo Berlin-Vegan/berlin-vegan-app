@@ -102,3 +102,7 @@ The five images in `docs/images` show the start screen, the map with a selected 
 and by month, and the magazine. Each exists twice, in the light theme and as `-dark` in the dark theme. The
 README shows the dark ones in a section that opens with a click. All come from an emulator with 1080 x 2400
 pixels, in German with a position in the center of Berlin. They are scaled to a width of 540 pixels.
+
+The month view shows a day with the Berlin-Vegan Stammtisch, scrolled until its whole card is visible. Start
+the emulator with `-gpu host`: the software renderer draws the numbers on the map in magenta. The start screen
+shows the open places nearby only after the map has found the position.
