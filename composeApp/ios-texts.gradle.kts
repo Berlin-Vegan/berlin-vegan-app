@@ -53,12 +53,15 @@ abstract class ExportTextsForIos : DefaultTask() {
         if (Placeholder in text && '%' in text.replace(Placeholder, "")) {
             throw GradleException("$name: a percent sign next to a placeholder is not supported")
         }
-        return Placeholder.replace(text) { "%${it.groupValues[1]}\$${if (it.groupValues[2] == "s") "@" else "lld"}" }
+        return text
     }
 
-    private fun placeholders(text: String) = IosPlaceholder.findAll(text).map { it.value }.toSet()
+    private fun placeholders(text: String) = Placeholder.findAll(text).map { it.value }.toSet()
 
-    private fun unit(text: String) = mapOf("stringUnit" to mapOf("state" to "translated", "value" to text))
+    private fun unit(text: String): Map<String, Any> {
+        val value = Placeholder.replace(text) { "%${it.groupValues[1]}\$${if (it.groupValues[2] == "s") "@" else "lld"}" }
+        return mapOf("stringUnit" to mapOf("state" to "translated", "value" to value))
+    }
 
     private fun localization(forms: Map<String, String>): Map<String, Any> =
         forms[""]?.let(::unit) ?: mapOf("variations" to mapOf("plural" to forms.mapValues { unit(it.value) }))
@@ -89,7 +92,6 @@ abstract class ExportTextsForIos : DefaultTask() {
     private companion object {
         val Escape = Regex("""\\(u[0-9a-fA-F]{4}|.)""")
         val Placeholder = Regex("""%(\d)\$([sd])""")
-        val IosPlaceholder = Regex("""%\d\$(?:@|lld)""")
     }
 }
 

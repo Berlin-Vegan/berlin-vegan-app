@@ -5,8 +5,7 @@ import com.fleeksoft.ksoup.nodes.Element
 import com.fleeksoft.ksoup.nodes.Node
 import com.fleeksoft.ksoup.nodes.TextNode
 import org.berlinvegan.app.Photo
-
-private const val WEBSITE = "https://www.berlin-vegan.de/"
+import org.berlinvegan.app.WEBSITE
 
 /** Wide enough for a phone. The originals can be several times as large. */
 private const val IMAGE_WIDTH = 700
@@ -56,7 +55,7 @@ fun articleContent(html: String, mainPhoto: Photo?): ArticleContent {
 
 /** Reads the HTML that WordPress writes. Elements that the app does not know keep their text. */
 internal fun parseArticle(html: String): List<ArticleBlock> =
-    ArticleParser().apply { visit(Ksoup.parseBodyFragment(html, WEBSITE).body()) }.blocks
+    ArticleParser().apply { visit(Ksoup.parseBodyFragment(html, "$WEBSITE/").body()) }.blocks
 
 private class ArticleParser {
 
@@ -175,40 +174,39 @@ private class ArticleParser {
     private fun textOf(nodes: List<Node>): FormattedText {
         val parts = mutableListOf<TextPart>()
         endsWithSpace = true
-        nodes.forEach { parts.addNode(it, TextPart("")) }
+        nodes.forEach { parts.addNode(it, TextFormat()) }
         return FormattedText(parts).trim()
     }
 
-    /** The text of the [node] looks like the [style], whose own text does not matter. */
-    private fun MutableList<TextPart>.addNode(node: Node, style: TextPart) {
+    private fun MutableList<TextPart>.addNode(node: Node, format: TextFormat) {
         if (node is TextNode) {
             val text = node.getWholeText().replace(Whitespace, " ").let { if (endsWithSpace) it.trimStart() else it }
-            addText(text, style)
+            addText(text, format)
             if (text.isNotEmpty()) endsWithSpace = text.last() == ' '
         }
         if (node !is Element || node.tagName() in Ignored) return
         if (node.tagName() == "br") {
-            addText("\n", style)
+            addText("\n", format)
             endsWithSpace = true
             return
         }
-        val childStyle = when (node.tagName()) {
-            "b", "strong" -> style.copy(isBold = true)
-            "i", "em" -> style.copy(isItalic = true)
-            "s", "del" -> style.copy(isStruckThrough = true)
-            "a" -> style.copy(link = node.absUrl("href").ifEmpty { style.link })
-            else -> style
+        val childFormat = when (node.tagName()) {
+            "b", "strong" -> format.copy(isBold = true)
+            "i", "em" -> format.copy(isItalic = true)
+            "s", "del" -> format.copy(isStruckThrough = true)
+            "a" -> format.copy(link = node.absUrl("href").ifEmpty { format.link })
+            else -> format
         }
-        node.childNodes().forEach { addNode(it, childStyle) }
+        node.childNodes().forEach { addNode(it, childFormat) }
     }
 
-    private fun MutableList<TextPart>.addText(text: String, style: TextPart) {
+    private fun MutableList<TextPart>.addText(text: String, format: TextFormat) {
         if (text.isEmpty()) return
         val previous = lastOrNull()
-        if (previous != null && previous.copy(text = "") == style) {
+        if (previous?.format == format) {
             set(lastIndex, previous.copy(text = previous.text + text))
         } else {
-            add(style.copy(text = text))
+            add(TextPart(text, format))
         }
     }
 }

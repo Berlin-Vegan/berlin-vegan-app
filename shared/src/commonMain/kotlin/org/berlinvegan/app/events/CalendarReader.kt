@@ -16,7 +16,7 @@ import org.berlinvegan.app.BerlinTimeZone
 
 private val PropertyLine = Regex("""([A-Z-]+)((?:;[^=]+=(?:"[^"]*"|[^;:"]*))*):(.*)""")
 private val ZoneParameter = Regex(""";TZID="?([^;:"]+)""")
-private val Midnight = LocalTime(0, 0)
+internal val Midnight = LocalTime(0, 0)
 
 /**
  * Reads the events of an iCalendar file line by line, so the many old events never fill the memory. It keeps

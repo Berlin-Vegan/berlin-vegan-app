@@ -12,12 +12,12 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
-import org.berlinvegan.app.temporaryFileStore
+import org.berlinvegan.app.MemoryStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecentSearchesViewModelTest {
 
-    private val files = temporaryFileStore()
+    private val files = MemoryStore()
 
     private suspend fun RecentSearchesViewModel.saved(kind: SearchKind): List<String> {
         viewModelScope.coroutineContext.job.children.forEach { it.join() }

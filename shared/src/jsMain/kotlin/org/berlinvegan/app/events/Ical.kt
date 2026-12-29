@@ -6,7 +6,7 @@ import kotlin.js.Date
 
 /** The parts of the library ical.js that the app uses. */
 @JsName("default")
-external object Ical {
+internal external object Ical {
 
     class Time {
         val year: Int

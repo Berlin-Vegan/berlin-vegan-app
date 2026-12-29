@@ -13,7 +13,7 @@ import org.berlinvegan.app.WEBSITE
 import org.berlinvegan.app.containsWords
 import org.berlinvegan.app.simplified
 
-const val STAMMTISCH_PAGE = "$WEBSITE/aktivitaeten/berlin-vegan-stammtisch/"
+internal const val STAMMTISCH_PAGE = "$WEBSITE/aktivitaeten/berlin-vegan-stammtisch/"
 
 /**
  * One date of an event. A recurring event is a list of these. [start] and [end] are local times in Berlin.

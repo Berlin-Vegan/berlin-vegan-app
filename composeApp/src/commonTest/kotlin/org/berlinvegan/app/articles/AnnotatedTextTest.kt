@@ -13,8 +13,8 @@ class AnnotatedTextTest {
         val text = FormattedText(
             listOf(
                 TextPart("See "),
-                TextPart("our ", link = "https://example.org"),
-                TextPart("team", isBold = true, link = "https://example.org"),
+                TextPart("our ", TextFormat(link = "https://example.org")),
+                TextPart("team", TextFormat(isBold = true, link = "https://example.org")),
                 TextPart("."),
             ),
         ).toAnnotatedString(TextLinkStyles())

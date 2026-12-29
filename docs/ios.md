@@ -44,6 +44,7 @@ The shared Compose UI would save work, but lists, bars and gestures would have t
 
 `shared` contains no Compose. The view models stay in `composeApp`, so iOS needs its own. Their library,
 AndroidX Lifecycle, has no version for simulators on Macs with an Intel processor since 2.11.0.
+`PlacesUiState` is in `shared` all the same, because it contains the logic of the filters.
 
 `shared` reads the HTML of the articles too. A `FormattedText` is a list of parts that are bold, italic,
 struck through or a link. Compose turns it into an `AnnotatedString`, SwiftUI can use an `AttributedString`.

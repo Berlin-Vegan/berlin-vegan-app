@@ -62,7 +62,6 @@ kotlin {
             implementation(libs.androidx.navigationevent.compose)
             implementation(libs.kotlinx.datetime)
             implementation(libs.kotlinx.serialization.json)
-            implementation(libs.ktor.client.core)
             implementation(libs.coil.compose)
             implementation(libs.zoomable)
             implementation(libs.aboutlibraries.compose)

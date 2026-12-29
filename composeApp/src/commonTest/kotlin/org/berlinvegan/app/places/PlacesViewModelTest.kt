@@ -22,12 +22,12 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadState
-import org.berlinvegan.app.temporaryFileStore
+import org.berlinvegan.app.MemoryStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlacesViewModelTest {
 
-    private val files = temporaryFileStore()
+    private val files = MemoryStore()
     private var isOnline = true
 
     private val client = HttpClient(MockEngine { request ->

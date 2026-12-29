@@ -21,12 +21,12 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.LoadState
-import org.berlinvegan.app.temporaryFileStore
+import org.berlinvegan.app.MemoryStore
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class EventsViewModelTest {
 
-    private val files = temporaryFileStore()
+    private val files = MemoryStore()
     private var isOnline = true
     private var downloads = 0
     private var now = LocalDateTime(2026, 12, 26, 12, 0)
