@@ -145,7 +145,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Start the web preview on <http://localhost:8080> | `make web` |
 | Run the unit tests in the browser | `make web-test` |
 | Build the web preview as one file for a server | `make web-package` |
-| Compile the shared code for iOS | `make ios-check` |
+| Compile the shared code for iOS and create its texts | `make ios-check` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |
 

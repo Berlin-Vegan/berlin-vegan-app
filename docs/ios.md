@@ -47,7 +47,6 @@ The shared Compose UI would save work, but lists, bars and gestures would have t
 - The view models. Their library, AndroidX Lifecycle, has no version for simulators on Macs with an
   Intel processor since 2.11.0.
 - `ArticleContent.kt`, which turns the HTML of an article into texts of Compose.
-- The texts of the app. They are resources of Compose, which SwiftUI cannot read.
 
 ## Code that differs by platform
 
@@ -72,6 +71,18 @@ Other parts that need work:
 - A text for the question about the location.
 - `make licenses` lists the libraries of the Android app. iOS needs its own list.
 - UI tests. The current ones use UI Automator, which only exists for Android.
+
+## Texts
+
+SwiftUI cannot read the texts of Compose, but each text should exist only once. So
+`./gradlew :composeApp:exportTextsForIos` turns `strings.xml` in both languages into
+`composeApp/build/ios/Localizable.xcstrings`, a string catalog for Xcode. The build of the iOS app has to
+run it first.
+
+- The names stay the same. Items of a list get their index, so `months_0` is January.
+- `%1$s` becomes `%1$@` and `%1$d` becomes `%1$lld`. The export fails if a translation has other placeholders.
+- A text that exists only in English, such as a name, is the same in German.
+- To check in Xcode: `vegan_full` contains a percent sign without a placeholder.
 
 ## Recurring events
 
