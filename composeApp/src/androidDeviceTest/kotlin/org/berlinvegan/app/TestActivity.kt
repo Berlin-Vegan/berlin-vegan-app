@@ -44,9 +44,9 @@ private const val ARTICLE_TEXT = """{"content":{"rendered":"<p>What we ate</p>""
 
 /**
  * Starts tomorrow, because the app hides events that are over: one event only then, one on the first day of the next
- * month, and one every day, so that the list is long.
+ * month, and one every day, so that the list is long. Each test creates it again, because midnight can be in between.
  */
-private val calendar = berlinTime().date.plus(DatePeriod(days = 1)).let { tomorrow ->
+private fun calendar() = berlinTime().date.plus(DatePeriod(days = 1)).let { tomorrow ->
     val day = tomorrow.toString().replace("-", "")
     val firstOfNextMonth = LocalDate(tomorrow.year, tomorrow.month, 1).plus(DatePeriod(months = 1))
         .toString().replace("-", "")
@@ -101,7 +101,7 @@ class TestActivity : ComponentActivity() {
                 val path = request.url.encodedPath
                 respond(
                     when {
-                        path.endsWith(".ics") -> calendar
+                        path.endsWith(".ics") -> calendar()
                         path.endsWith("/posts") -> articles
                         path.endsWith("/users") -> AUTHORS
                         "/posts/" in path || "/pages/" in path -> ARTICLE_TEXT

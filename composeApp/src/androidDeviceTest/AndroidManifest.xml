@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- The emulator of Android 10 gives a normal app only 16 MB. Real phones give it much more. -->
+    <!-- The emulator with Android 10 sometimes gives a normal app only 16 MB. Real phones give it much more. -->
     <application android:largeHeap="true">
         <activity
             android:name="org.berlinvegan.app.TestActivity"
