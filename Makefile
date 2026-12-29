@@ -3,7 +3,7 @@
 GRADLE := ./gradlew
 
 .DEFAULT_GOAL := help
-.PHONY: help install build beta test ui-test lint check web web-test web-package licenses clean
+.PHONY: help install build beta test ui-test lint check web web-test web-package ios-check licenses clean
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
@@ -42,6 +42,9 @@ web-package: ## Build the web preview as one file for a server
 		--owner=0 --group=0 --mode=u=rwX,go=rX \
 		--directory=$(CURDIR)/composeApp/build/dist/js/productionExecutable . --directory=$(CURDIR)/web .
 	@echo "Ready: composeApp/build/berlin-vegan-web.tar.gz"
+
+ios-check: ## Compile the shared code and its tests for iOS
+	$(GRADLE) :shared:compileTestKotlinIosArm64 :shared:compileTestKotlinIosSimulatorArm64 :shared:compileTestKotlinIosX64
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions
