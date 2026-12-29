@@ -57,8 +57,9 @@ The magazine comes first, because the home screen shows its latest articles.
   1. Search for places, events and articles on a page of its own
   2. The green card for the map, as in the design, with the number of all places and of
      those added in the last six months
-  3. Three to five places nearby that are open now. Without the location this part is
-     missing. The design does not have it.
+  3. Up to four places nearby that are open now. As long as the user has not decided about the location, a card
+     explains what it is good for, and its button asks for the permission. After a "no" this part is missing.
+     After a "yes" it also says if nothing is open. The design does not have it.
   4. The next three events
   5. The latest articles, one large and three small
   6. A small card about donations. Its button opens the donation page of the website in
@@ -316,7 +317,8 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
   drivers.
 - Nearby pins are grouped into a circle with a number, because they overlap a lot in
   the inner districts. A tap on the circle zooms in until the group splits.
-- The app asks for the location permission only after a tap on the location button.
+- The app asks for the location permission only after a tap on the location button or on the card of the home
+  screen, never on its own. iOS shows its question only once, and Android at most twice.
   If the permission is denied for good or location is turned off, a message leads to
   the system settings. The rest of the map works without the permission.
 - The viewing direction comes from the compass of the phone and needs no extra

@@ -54,6 +54,25 @@ final class PagesTests: XCTestCase {
         takePicture("search-result")
     }
 
+    /// The start page explains what the location is good for, before iOS asks its only question.
+    @MainActor
+    func testLocationCard() {
+        app.terminate()
+        app.resetAuthorizationStatus(for: .location)
+        app.launch()
+        let card = app.buttons["nearby-card"]
+        waitFor(card)
+        takePicture("nearby-card")
+        card.tap()
+        // The second answer allows the location while the app is used, in every language.
+        let answer = XCUIApplication(bundleIdentifier: "com.apple.springboard").alerts.buttons.element(boundBy: 1)
+        waitFor(answer)
+        takePicture("nearby-question")
+        answer.tap()
+        XCTAssert(card.waitForNonExistence(timeout: 10))
+        takePicture("nearby-places")
+    }
+
     @MainActor
     func testMapListAndPlace() {
         open(.map)
@@ -74,10 +93,16 @@ final class PagesTests: XCTestCase {
         takePicture("list-heart")
         besideHeart.tap()
         sleep(1)
-        app.cells.element(boundBy: 1).tap()
-        sleep(2)
+        // Not every place has a photo, and which one is the first depends on the location.
+        let photo = app.buttons["photo"].firstMatch
+        for index in 1...4 {
+            app.cells.element(boundBy: index).tap()
+            if photo.waitForExistence(timeout: 3) { break }
+            app.navigationBars.buttons.firstMatch.tap()
+            waitFor(toggle)
+        }
         takePicture("place")
-        app.buttons["photo"].firstMatch.tap()
+        photo.tap()
         sleep(3)
         takePicture("photo")
         app.navigationBars.buttons.firstMatch.tap()

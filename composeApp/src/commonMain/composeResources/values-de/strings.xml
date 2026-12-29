@@ -153,6 +153,9 @@
     <string name="article_video">Video auf YouTube</string>
     <string name="action_share">Teilen</string>
     <string name="open_nearby">Jetzt geöffnet in deiner Nähe</string>
+    <string name="nearby_card_text">Mit deinem Standort siehst du hier, welche Restaurants um dich herum geöffnet haben. Er bleibt auf deinem Gerät.</string>
+    <string name="nearby_card_action">Orte in der Nähe zeigen</string>
+    <string name="nothing_open_nearby">In deiner Nähe hat gerade kein Restaurant geöffnet.</string>
     <string name="next_events">Nächste Events</string>
     <string name="all_events">Alle Events</string>
     <string name="new_articles">Neu im Magazin</string>
