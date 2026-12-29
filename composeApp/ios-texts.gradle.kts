@@ -86,7 +86,8 @@ abstract class ExportTextsForIos : DefaultTask() {
             )
         }
         val content = mapOf("sourceLanguage" to "en", "strings" to strings, "version" to "1.0")
-        catalog.get().asFile.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(content)) + "\n")
+        // The file is in the repository, so umlauts should stay readable.
+        catalog.get().asFile.writeText(JsonOutput.prettyPrint(JsonOutput.toJson(content), true) + "\n")
     }
 
     private companion object {
@@ -101,5 +102,5 @@ tasks.register<ExportTextsForIos>("exportTextsForIos") {
     val texts = layout.projectDirectory.dir("src/commonMain/composeResources")
     english = texts.file("values/strings.xml")
     german = texts.file("values-de/strings.xml")
-    catalog = layout.buildDirectory.file("ios/Localizable.xcstrings")
+    catalog = rootProject.layout.projectDirectory.file("ios/BerlinVegan/Localizable.xcstrings")
 }

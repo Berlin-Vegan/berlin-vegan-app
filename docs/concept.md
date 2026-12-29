@@ -15,9 +15,9 @@ and Felgo.
 | Topic | Decision |
 |---|---|
 | Role | Proposal for the successor of the current Berlin-Vegan app, not decided yet |
-| Platform | Android first, iOS possibly later |
+| Platform | Android first. The iOS app is in development |
 | Oldest Android version | Android 10 (API level 29), which introduced the system-wide dark theme |
-| Technology | Kotlin with Compose, structured so that iOS can be added |
+| Technology | Kotlin with Compose for Android, Swift with SwiftUI for iOS. The two share only the texts |
 | Releases | Several milestones: places first, then events, then magazine and home |
 | Map | MapLibre with OpenFreeMap tiles, no account or API key |
 | Calendar | Load the complete iCal feeds without an API key. Old events move to an archive calendar later |
@@ -229,7 +229,7 @@ The JSON fields are specified in
   left out.
 - Fonts: the system font of the phone instead of Plus Jakarta Sans and Inter.
 - Rows with links: a segmented list from Material 3 with small gaps and no arrows, as in the
-  settings of Android. iOS will need another look, see [ios.md](ios.md).
+  settings of Android. iOS has its own look, see [ios.md](ios.md).
 - App icon: the logo from the icon of the old app, redrawn as a vector on the dark green
   of the new app. Android 13 and newer can color it to match the wallpaper.
 - Home: the tiles for calendar and Stammtisch are left out, because the events already lead
@@ -245,8 +245,8 @@ The JSON fields are specified in
 | Area | Proposal |
 |---|---|
 | Language and UI | Kotlin, Compose Multiplatform, Material 3 |
-| Modules | `shared` for data and logic without a UI, `composeApp` for the UI of Android and the web preview, `androidApp` as a thin Android shell. iOS gets its own app later |
-| Structure | UI, logic and data are separate. iOS gets a UI with SwiftUI and uses `shared`, see [ios.md](ios.md) |
+| Modules | `shared` for data and logic without a UI, `composeApp` for the UI of Android and the web preview, `androidApp` as a thin Android shell |
+| Structure | UI, logic and data are separate. The iOS app in `ios` has code of its own, see [ios.md](ios.md) |
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
 | Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos, on Android directly with OkHttp |
 | Local storage | SQLite through Room or SQLDelight |
@@ -332,8 +332,8 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 List, month view, detail page and calendar entry are built. A bar at the bottom switches
 between the map and the events.
 
-- lib-recur calculates the dates of recurring events. It is a Java library, so iOS uses rrule-kmp
-  behind the function `recurrences`, see [ios.md](ios.md#recurring-events).
+- lib-recur calculates the dates of recurring events. It is a Java library, so the web
+  preview uses ical.js behind the function `recurrences`.
 - The reader of the calendar file supports what Google Calendar writes, including
   exceptions and moved dates. For the main feed of 2026-12-26 it found the same 1,272
   events as a separate calculation with python-dateutil.
@@ -370,7 +370,7 @@ between the map and the events.
 The magazine, the start screen and the section "More" are built. The bar at the bottom has
 five sections: home, map, events, magazine and more.
 
-- Ksoup reads the HTML of the articles. It works on Android, iOS and in the browser. The app
+- Ksoup reads the HTML of the articles. It works on Android and in the browser. The app
   turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
   video links. This was tested once with the text of all 179 posts.
 - The text of every article that was open before stays on the device and also works without a

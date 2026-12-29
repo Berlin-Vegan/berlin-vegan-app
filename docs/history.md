@@ -9,7 +9,7 @@ first and the third.
 | 1 | up to 1.9 | 2011 to 2015 | Web app in JavaScript with Sencha Touch and PhoneGap | Android, iOS |
 | 2 | 2.0 to 2.0.8 | 2015 to 2017 | Java | Android |
 | 3 | 3.0 to 3.7.0 | 2016 to 2024 | QML and C++, with Qt and Felgo (formerly V-Play) | Android, iOS, SailfishOS |
-| 4, this app | from 4.0.0 | since December 2026 | Kotlin with Compose | Android, iOS possibly later |
+| 4, this app | from 4.0.0 | since December 2026 | Kotlin with Compose, and Swift with SwiftUI for iOS | Android, iOS in development |
 
 On Google Play all generations use the same ID, `org.berlin_vegan.bvapp`. For the users, each one
 was therefore an update of the one before.
