@@ -243,7 +243,8 @@ The JSON fields are specified in
   there. The tiles for the city map and Google Maps are links in the section "More". The filters next to the search are left out too.
 - Detail page of a place: route, call, website, email and review are round buttons in one
   row, only those that the place has. The page of an event has the same buttons for route
-  and calendar entry. The address of its website is below the time and the location. The design has no detail page.
+  and calendar entry, right below its title. The address of its website is
+  below the time and the location. The design has no detail page.
 - New: dark theme, shopping screens, detail pages, and states for loading,
   errors, no results and missing location permission
 

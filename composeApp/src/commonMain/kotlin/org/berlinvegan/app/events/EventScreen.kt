@@ -93,12 +93,6 @@ private fun EventDetails(
             if (event.isOwnStammtisch) StammtischLabel()
             Text(event.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
         }
-        Section(stringResource(Res.string.event_time)) {
-            Text(dateWithWeekday(event.start.date, today))
-            Text(event.timeText(today))
-        }
-        event.location?.let { Section(stringResource(Res.string.event_location)) { SelectionContainer { Text(it) } } }
-        event.websitePage?.let { Section(stringResource(Res.string.event_organizer)) { Text(link(it)) } }
         Row {
             event.location?.let {
                 ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
@@ -112,6 +106,12 @@ private fun EventDetails(
                 if (!addToCalendar(event)) showNoAppFound()
             }
         }
+        Section(stringResource(Res.string.event_time)) {
+            Text(dateWithWeekday(event.start.date, today))
+            Text(event.timeText(today))
+        }
+        event.location?.let { Section(stringResource(Res.string.event_location)) { SelectionContainer { Text(it) } } }
+        event.websitePage?.let { Section(stringResource(Res.string.event_organizer)) { Text(link(it)) } }
         event.description?.let { SelectionContainer { Text(withLinks(it)) } }
     }
 }
