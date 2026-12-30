@@ -17,13 +17,14 @@ concurrency:
 
 jobs:
   changes:
-    name: Look for changes outside the docs
+    name: Look at what has changed
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
+      ios: ${{ steps.files.outputs.ios }}
     steps:
       - id: files
         env:
@@ -31,11 +32,15 @@ jobs:
           FILES: repos/${{ github.repository }}/pulls/${{ github.event.number }}/files
         run: |
           code=true
+          ios=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             files=$(gh api --paginate "$FILES" --jq '.[] | .filename, .previous_filename // empty')
-            grep -qvE '^docs/|\.md$' <<< "$files" || code=false
+            files=$(grep -vE '^docs/|\.md$' <<< "$files") || code=false
+            # The iOS app shares no code with the Android app, and its tests take long.
+            grep -qE '^ios/|^Makefile$|^\.github/workflows/ci\.yml$' <<< "$files" || ios=false
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
+          echo "ios=$ios" >> "$GITHUB_OUTPUT"
 
   check:
     name: Tests, lint and build
@@ -132,7 +137,7 @@ jobs:
   ios:
     name: Unit and UI tests on iOS
     needs: changes
-    if: needs.changes.outputs.code == 'true'
+    if: needs.changes.outputs.ios == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     env:

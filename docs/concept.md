@@ -442,7 +442,7 @@ every pull request and every push to `main`. The tests are skipped if only docum
 1. Unit tests, Android lint and a debug build
 2. UI tests in the emulator on Android 10, the oldest supported version, and on the
    newest Android version
-3. The tests of the iOS app, see [ios.md](ios.md#build-and-test)
+3. The tests of the iOS app, for a pull request only if it changes that app, see [ios.md](ios.md#build-and-test)
 
 A pull request can be merged after the job "Required checks", which passes if 1 and 2 have passed. The tests on iOS are
 not required, because GitHub does not always have a free Mac. Admins of the repository can merge and push without it.
