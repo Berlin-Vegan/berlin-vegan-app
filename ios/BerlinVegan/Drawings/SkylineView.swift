@@ -8,10 +8,11 @@ struct SkylineView: View {
 
     @Environment(\.accessibilityReduceMotion) private var reducesMotion
     @State private var start = Date.now
+    @State private var isComplete = false
 
     var body: some View {
         Button { start = .now } label: {
-            TimelineView(.animation(paused: reducesMotion)) { timeline in
+            TimelineView(.animation(minimumInterval: isComplete ? 1 / 15 : 1 / 60, paused: reducesMotion)) { timeline in
                 let seconds = reducesMotion ? duration : timeline.date.timeIntervalSince(start)
                 Canvas { context, size in
                     context.scaleBy(x: size.width / width, y: size.width / width)
@@ -24,6 +25,14 @@ struct SkylineView: View {
             .clipShape(.rect(cornerRadius: 20))
         }
         .buttonStyle(.plain)
+        // The shimmer never ends, and with fewer pictures it needs much less energy.
+        // This also runs when the user comes back to the page, and then the picture is complete already.
+        .task(id: start) {
+            let remaining = duration - Date.now.timeIntervalSince(start)
+            isComplete = remaining <= 0
+            try? await Task.sleep(for: .seconds(max(remaining, 0)))
+            if !Task.isCancelled { isComplete = true }
+        }
         .accessibilityLabel(.skyline)
         .accessibilityHint(.playAgain)
     }

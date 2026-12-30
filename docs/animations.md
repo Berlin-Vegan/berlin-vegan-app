@@ -42,6 +42,9 @@ All animations of the app, and where to find them in the code. File names are in
 
 The developer options (three quick taps on "More") show the skyline and World Vegan Day by day and by night at any time.
 
+These pictures never end, so they limit how often they change: the shimmer to 15 times per second, World Vegan Day to 30.
+Otherwise they need energy all the time.
+
 ## Animations switched off
 
 If the user has switched off animations in Android, the animations drawn by Compose end at once. The skyline shows the

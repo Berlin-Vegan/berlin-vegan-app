@@ -51,6 +51,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import kotlin.math.PI
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.sin
 import kotlinx.coroutines.launch
 import org.berlinvegan.app.resources.Res
@@ -77,10 +78,13 @@ internal fun Skyline(isNight: Boolean) {
     LaunchedEffect(Unit) { if (!isDone) play() }
     val scope = rememberCoroutineScope()
 
+    // It never ends, and with 15 pictures per second it needs much less energy.
     val shimmer by rememberInfiniteTransition().animateFloat(
         initialValue = 0f,
         targetValue = 2 * PI.toFloat(),
-        animationSpec = infiniteRepeatable(tween(durationMillis = 2400, easing = LinearEasing)),
+        animationSpec = infiniteRepeatable(
+            tween(durationMillis = 2400, easing = { floor(it * SHIMMER_STEPS) / SHIMMER_STEPS }),
+        ),
     )
     val letters = rememberLetters()
     val drawing = remember { SkylineDrawing() }
@@ -258,6 +262,9 @@ internal fun path(data: String) = PathParser().parsePathString(data).toPath()
 
 /** The time until the last letter is there. */
 private const val DURATION = 4.5f
+
+/** 36 steps in 2.4 seconds are 15 pictures per second. */
+private const val SHIMMER_STEPS = 36
 
 // The part of the drawing that is visible.
 private const val LEFT = 210f

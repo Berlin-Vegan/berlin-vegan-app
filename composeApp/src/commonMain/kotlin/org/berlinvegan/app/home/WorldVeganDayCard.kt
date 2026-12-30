@@ -105,7 +105,8 @@ private fun rememberSeconds(round: Int): FloatState {
             return@LaunchedEffect
         }
         val start = withFrameNanos { it }
-        while (true) withFrameNanos { seconds.floatValue = (it - start) / 1e9f }
+        // The picture changes only with a new value. 30 per second are enough and need less energy.
+        while (true) withFrameNanos { seconds.floatValue = floor((it - start) / 1e9f * 30) / 30 }
     }
     return seconds
 }

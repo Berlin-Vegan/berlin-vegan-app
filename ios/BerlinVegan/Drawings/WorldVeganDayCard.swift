@@ -11,7 +11,7 @@ struct WorldVeganDayCard: View {
     var body: some View {
         Button { start = .now } label: {
             VStack(alignment: .leading, spacing: 0) {
-                TimelineView(.animation(paused: reducesMotion)) { timeline in
+                TimelineView(.animation(minimumInterval: 1 / 30, paused: reducesMotion)) { timeline in
                     let seconds = reducesMotion ? stillPicture : timeline.date.timeIntervalSince(start)
                     Canvas { context, size in
                         context.scaleBy(x: size.width / width, y: size.width / width)
