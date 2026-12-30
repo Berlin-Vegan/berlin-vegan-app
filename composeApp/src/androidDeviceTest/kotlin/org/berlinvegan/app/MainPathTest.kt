@@ -345,11 +345,13 @@ class MainPathTest {
         find(dayCell(tomorrow.plus(DatePeriod(days = 1))).checked(true))
         swipeRight(device.displayHeight * 2 / 3)
         find(event)
-        // The day is selected when its page stands still. Before that, the days would take the next swipe.
-        find(dayCell(tomorrow).checked(true))
 
-        // A swipe to the next month selects its first day.
-        swipeLeft(device.displayHeight / 3)
+        // A swipe to the next month selects its first day, also while the days still move from the last swipe.
+        find(dayCell(tomorrow).checked(true))
+        val below = device.displayHeight * 2 / 3
+        // The other day has to be in the same month.
+        if (tomorrow.day == 1) swipeLeft(below) else swipeRight(below)
+        swipeLeft(device.displayHeight / 3, waits = false)
         val workshop = By.text("Test workshop")
         find(workshop)
         assertGone(event)
@@ -404,13 +406,14 @@ class MainPathTest {
     /** The day in the month or above the list. Its description also has the year and the number of events. */
     private fun dayCell(day: LocalDate) = By.desc(Pattern.compile(".* ${day.day}(?!\\d).*vents: .*"))
 
-    private fun swipeLeft(y: Int) = swipe(device.displayWidth * 4 / 5, device.displayWidth / 5, y)
+    private fun swipeLeft(y: Int, waits: Boolean = true) =
+        swipe(device.displayWidth * 4 / 5, device.displayWidth / 5, y, waits)
 
     private fun swipeRight(y: Int) = swipe(device.displayWidth / 5, device.displayWidth * 4 / 5, y)
 
-    /** Waits for the screen to settle. After a swipe between days, also wait until the day is checked. */
-    private fun swipe(fromX: Int, toX: Int, y: Int) {
-        device.waitForIdle()
+    /** Usually [waits] for the screen to settle. After a swipe between days, also wait until the day is checked. */
+    private fun swipe(fromX: Int, toX: Int, y: Int, waits: Boolean = true) {
+        if (waits) device.waitForIdle()
         device.swipe(fromX, y, toX, y, 20)
     }
 

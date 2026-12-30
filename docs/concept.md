@@ -354,7 +354,7 @@ the map moves the pin to the center.
   leads to the page about the Stammtisch on the website, and the link from the calendar has the button "FB event".
 - The button "Calendar" opens the calendar app with a filled entry, so the app needs no
   permission. For a recurring event it adds only the chosen date.
-- The user swipes from month to month. Another month selects its first day.
+- The user swipes from month to month, anywhere on the card of the month. Another month selects its first day.
 - The list has a row with the days on top. A tap scrolls the list to that day, and the row
   follows the list. The arrows for the month from the design are only in the month view.
 - A swipe to the left or right on the events below the month shows the next day or the one

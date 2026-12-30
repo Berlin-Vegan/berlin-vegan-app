@@ -1,9 +1,6 @@
 package org.berlinvegan.app.events
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.Orientation
-import androidx.compose.foundation.gestures.ScrollableDefaults
-import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +14,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,6 +27,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -38,17 +35,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
-import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -210,6 +205,9 @@ private fun ListView(
     }
 }
 
+private val MonthPadding = 16.dp
+private val ItemSpacing = 8.dp
+
 @Composable
 private fun MonthView(
     state: EventsUiState,
@@ -225,23 +223,19 @@ private fun MonthView(
     val selectedDay = maxOf(state.selectedDay ?: now.date, now.date)
     val lastDay = eventCounts.keys.maxOrNull() ?: now.date
     val dayPager = rememberDayPager(selectedDay, now.date, lastDay, viewModel::onDaySelected)
-    // The whole page takes the swipe, because the events of a day often fill only a part of it.
-    val swipe = Modifier.scrollable(
-        state = dayPager,
-        orientation = Orientation.Horizontal,
-        reverseDirection = ScrollableDefaults.reverseDirection(
-            LocalLayoutDirection.current,
-            Orientation.Horizontal,
-            reverseScrolling = false,
-        ),
-        flingBehavior = PagerDefaults.flingBehavior(dayPager),
-    )
+    // The events of a day often fill only a part of the page. The space below them also belongs to the swipe.
+    var listHeight by remember { mutableIntStateOf(0) }
+    var monthHeight by remember { mutableIntStateOf(0) }
     val sidePadding = SidePadding
     // The days reach the edges of the screen while they move, so the padding is part of each item.
-    EventsColumn(PaddingValues(vertical = 16.dp), listState, swipe) {
+    EventsColumn(
+        contentPadding = PaddingValues(vertical = MonthPadding),
+        state = listState,
+        modifier = Modifier.onSizeChanged { listHeight = it.height },
+    ) {
         loadFailedCard(state, viewModel, Modifier.padding(horizontal = sidePadding))
         item(key = "month") {
-            Box(Modifier.padding(horizontal = sidePadding).nestedScroll(KeepsHorizontalScroll)) {
+            Box(Modifier.padding(horizontal = sidePadding).onSizeChanged { monthHeight = it.height }) {
                 MonthGrid(
                     selectedDay = selectedDay,
                     today = now.date,
@@ -254,11 +248,11 @@ private fun MonthView(
         item(key = "days") {
             HorizontalPager(
                 state = dayPager,
+                modifier = Modifier.minHeight { listHeight - monthHeight - (MonthPadding * 2 + ItemSpacing).roundToPx() },
                 contentPadding = PaddingValues(horizontal = sidePadding),
                 // Keeps the days before and after this one out of sight.
                 pageSpacing = sidePadding,
                 verticalAlignment = Alignment.Top,
-                userScrollEnabled = false,
             ) { page ->
                 val day = now.date.plus(DatePeriod(days = page))
                 val events = remember(upcoming, day) { upcoming.filter { it.isOn(day) } }
@@ -298,12 +292,11 @@ private fun rememberDayPager(
     return pager
 }
 
-/** Without it, a swipe beyond the first or last month would go on to the days. */
-private val KeepsHorizontalScroll = object : NestedScrollConnection {
-    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource) =
-        available.copy(y = 0f)
-
-    override suspend fun onPostFling(consumed: Velocity, available: Velocity) = available.copy(y = 0f)
+/** The [height] is only read for the layout, so another one does not compose the content again. */
+private fun Modifier.minHeight(height: Density.() -> Int) = layout { measurable, constraints ->
+    val minHeight = height().coerceIn(0, constraints.maxHeight)
+    val placeable = measurable.measure(constraints.copy(minHeight = minHeight))
+    layout(placeable.width, placeable.height) { placeable.place(0, 0) }
 }
 
 @Composable
@@ -317,7 +310,7 @@ private fun EventsColumn(
         modifier = modifier.fillMaxSize().cardArea(),
         state = state,
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(ItemSpacing),
         content = content,
     )
 }

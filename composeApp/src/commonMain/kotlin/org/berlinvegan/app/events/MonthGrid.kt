@@ -1,6 +1,9 @@
 package org.berlinvegan.app.events
 
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.ScrollableDefaults
+import androidx.compose.foundation.gestures.scrollable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -8,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerDefaults
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +29,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -90,8 +95,19 @@ internal fun MonthGrid(
     LaunchedEffect(selectedPage) { if (pager.targetPage != selectedPage) pager.animateScrollToPage(selectedPage) }
 
     val texts = rememberDateTexts()
+    // The whole card takes the swipe, also the name of the month.
+    val swipe = Modifier.scrollable(
+        state = pager,
+        orientation = Orientation.Horizontal,
+        reverseDirection = ScrollableDefaults.reverseDirection(
+            LocalLayoutDirection.current,
+            Orientation.Horizontal,
+            reverseScrolling = false,
+        ),
+        flingBehavior = PagerDefaults.flingBehavior(pager),
+    )
     RaisedCard {
-        Column(Modifier.padding(8.dp).animateContentSize()) {
+        Column(swipe.padding(8.dp).animateContentSize()) {
             MonthHeader(texts.month(month(pager.currentPage)), pager)
             WeekdayRow()
             HorizontalPager(
@@ -100,6 +116,7 @@ internal fun MonthGrid(
                 beyondViewportPageCount = 1,
                 pageSpacing = 16.dp,
                 verticalAlignment = Alignment.Top,
+                userScrollEnabled = false,
             ) { page ->
                 if (isNeeded(pager, page)) {
                     val weeks = remember(thisMonth, page) { weeksOf(month(page)) }
