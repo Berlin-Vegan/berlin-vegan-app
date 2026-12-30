@@ -7,10 +7,10 @@ SIMULATOR ?= iPhone 17 Pro
 TEST_OPTIONS ?=
 
 .DEFAULT_GOAL := help
-.PHONY: help install build beta test ui-test lint check web web-test web-package ios-texts ios-test ios-build ios-ui-test licenses clean
+.PHONY: help install build beta android-play test ui-test lint check web web-test web-package ios-texts ios-test ios-build ios-ui-test ios-testflight licenses clean
 
 help: ## List all commands
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-11s %s\n", $$1, $$2}'
+	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F ':.*## ' '{printf "  make %-14s %s\n", $$1, $$2}'
 
 install: ## Build the debug app and install it on all connected devices
 	$(GRADLE) :androidApp:installDebug
@@ -20,6 +20,9 @@ build: ## Build the debug app
 
 beta: ## Build the app for testers, as small and fast as the release
 	$(GRADLE) :androidApp:assembleBeta
+
+android-play: ## Upload the Android app for testers to Google Play, for example with BUILD=39
+	androidApp/play.sh "$(BUILD)"
 
 test: ## Run the unit tests
 	$(GRADLE) :shared:testAndroidHostTest :composeApp:testAndroidHostTest
@@ -58,6 +61,9 @@ ios-build: ## Build the iOS app for the simulator (only on a Mac)
 
 ios-ui-test: ## Open all pages of the iOS app in a simulator (only on a Mac)
 	$(XCODEBUILD) -destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO $(TEST_OPTIONS) test
+
+ios-testflight: ## Upload the iOS app for testers, for example with BUILD=4 (only on a Mac)
+	ios/testflight.sh "$(BUILD)"
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions

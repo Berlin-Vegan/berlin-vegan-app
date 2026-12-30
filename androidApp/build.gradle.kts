@@ -1,5 +1,6 @@
 plugins {
     alias(libs.plugins.androidApplication)
+    alias(libs.plugins.playPublisher)
 }
 
 android {
@@ -15,7 +16,8 @@ android {
         applicationId = "org.berlin_vegan.bvapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 38
+        // Google Play needs a higher number for each upload, so play.sh sets its own.
+        versionCode = providers.gradleProperty("versionCode").map { it.toInt() }.getOrElse(38)
         versionName = "4.0.0-beta.1"
     }
     compileOptions {
@@ -33,11 +35,25 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
         // The release build for testers, until the real signing key is here.
-        create("beta") {
+        val beta = create("beta") {
             initWith(release)
             // The debug key does not fit the Play Store app, so the two live next to each other.
             applicationIdSuffix = ".beta"
             signingConfig = signingConfigs.getByName("debug")
+        }
+        // The same app for testers in Google Play. Its ID and its key come from play.sh, which only works on the computer
+        // of the person who uploads. Without them, this build type does not exist.
+        providers.environmentVariable("PLAY_APPLICATION_ID").orNull?.let { id ->
+            create("play") {
+                initWith(beta)
+                signingConfig = signingConfigs.create("play") {
+                    storeFile = file(providers.environmentVariable("PLAY_KEY_FILE").get())
+                    storePassword = providers.environmentVariable("PLAY_KEY_PASSWORD").get()
+                    keyAlias = providers.environmentVariable("PLAY_KEY_ALIAS").get()
+                    keyPassword = storePassword
+                }
+            }
+            androidComponents.onVariants(androidComponents.selector().withBuildType("play")) { it.applicationId.set(id) }
         }
     }
 }
