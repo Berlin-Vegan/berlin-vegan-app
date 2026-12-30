@@ -1,7 +1,7 @@
 <!--
 Draft from 2026-12-27, with the iOS app since 2026-12-30, in German because it is meant for the website. It is not legal advice.
 Before it is published:
-- Replace every text in [square brackets].
+- Replace every text in [square brackets]. Fill in the name and the address only on the website, this repository is public.
 - Let somebody with legal knowledge check it.
 - Compare it with the app again. Each new server, permission or stored file changes this text.
 The facts come from the source code, the sources are at the end of this file.
@@ -88,10 +88,16 @@ sendet keine Gerätekennung und keine Werbe-ID, und sie speichert keine Cookies.
 **Welche Daten:** Der Server kann die oben genannten Zugriffsdaten protokollieren. Wir nutzen sie,
 um den Betrieb zu sichern und Störungen oder Angriffe zu erkennen.
 
-**Wie lange:** [Speicherdauer der Server-Protokolle eintragen, für beide Server prüfen]
+**Wie lange:** Die Protokolle werden nach höchstens 15 Tagen gelöscht.
 
-**Wer hilft uns dabei:** Die Server stehen bei der netcup GmbH in Deutschland. [Hoster und Vertrag
-zur Auftragsverarbeitung prüfen]
+**Wer hilft uns dabei:** Die Server stehen bei der netcup GmbH in Deutschland. [Vertrag zur
+Auftragsverarbeitung mit netcup prüfen]
+
+Der Server `data.berlin-vegan.de` meldet Fehler und Messwerte an Sentry, damit wir Störungen finden
+und beheben. Das betrifft Anfragen mit einem Fehler und etwa jede fünfte andere Anfrage. Sentry
+erhält dabei den Zeitpunkt, die abgerufene Adresse und die Kennung der verwendeten Software, aber
+nicht deine IP-Adresse. Anbieter ist die Functional Software, Inc. in den USA. [Vertrag zur
+Auftragsverarbeitung, Grundlage für die Übermittlung in die USA und Speicherdauer prüfen und eintragen]
 
 ### Google Kalender
 
@@ -133,8 +139,8 @@ Karte öffnest oder verschiebst.
 genannten Zugriffsdaten und erfährt, welchen Ausschnitt der Karte du ansiehst. Die App selbst übergibt
 Apple deinen Standort nicht. Zeigt die Karte deine Umgebung, passt der Ausschnitt aber ungefähr dazu.
 
-**Anbieter:** Apple Distribution International Limited, [Anschrift in Irland eintragen]. Apple kann
-Daten auch in den USA verarbeiten und stützt sich dafür nach eigenen Angaben auf
+**Anbieter:** Apple Distribution International Limited, Hollyhill Industrial Estate, Hollyhill, Cork,
+Irland. Apple kann Daten auch in den USA verarbeiten und stützt sich dafür nach eigenen Angaben auf
 Standardvertragsklauseln. Mehr dazu in den Hinweisen zu
 [Apple Karten und Datenschutz](https://www.apple.com/legal/privacy/data/de/apple-maps/) und in der
 [Datenschutzrichtlinie von Apple](https://www.apple.com/legal/privacy/de-ww/).
@@ -243,6 +249,10 @@ Sources, read on 2026-12-27:
 - Google, Data Privacy Framework: https://policies.google.com/privacy/frameworks
 - Berlin data protection authority: https://www.datenschutz-berlin.de/ueber-uns/kontakt/
 - Hosting: the public whois entry of both servers names netcup GmbH
+- Storage period of the logs: the settings of the server on 2026-12-30, one file per day and 14 old ones
+- Sentry: the settings of the data backend, `backend/bvdata/settings/base.py` in the repository
+  berlin-vegan-data, read on 2026-12-30. It reports 20 % of the requests (`traces_sample_rate`). The client of
+  Sentry leaves out IP addresses, because `send_default_pii` is not set.
 - Email: the MX record of berlin-vegan.de names mail.variomedia.de. Name and place of the company:
   https://www.variomedia.de/impressum/. The team says that the addresses only forward
   messages, and to which kinds of mailboxes.
@@ -255,4 +265,5 @@ For the iOS app, read on 2026-12-30:
 - Apple Maps: https://www.apple.com/legal/privacy/data/de/apple-maps/. The page is about the app Maps. It does not say
   what Apple stores for a map inside another app, so the text names no storage period.
 - Apple, controller in the EEA and transfer to the USA: https://www.apple.com/legal/privacy/de-ww/
+- Apple, address in Ireland: https://www.apple.com/de/legal/internet-services/itunes/de/terms.html
 -->
