@@ -57,7 +57,7 @@ struct EventRow: View {
         let time = event.timeText(today: today)
         guard showsDay else { return time }
         let day = event.listedDay(today: today)
-        let dayText = day == today ? String(localized: .todayShort) : day.textWithWeekday(today: today)
+        let dayText = day == today ? String(inAppLanguage: .todayShort) : day.textWithWeekday(today: today)
         return "\(dayText) · \(time)"
     }
 }

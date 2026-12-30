@@ -71,7 +71,7 @@ struct HomeView: View {
                     if places.isEmpty { Text(.nothingOpenNearby) }
                     if model.today.isPublicHolidayInBerlin { Hint.holiday }
                     ForEach(places) { place in
-                        NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
+                        PlaceLink(place: place)
                     }
                 } header: { SectionHeader(title: .openNearby) }
                 .headerProminence(.increased)

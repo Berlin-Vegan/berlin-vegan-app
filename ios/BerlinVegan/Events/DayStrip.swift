@@ -28,7 +28,7 @@ struct DayStrip: View {
                     Button { onSelect(day) } label: {
                         DayCell(
                             day: day, today: today, isSelected: day == currentDay, eventCount: count,
-                            label: day == today ? String(localized: .todayShort) : day.shortWeekday,
+                            label: day == today ? String(inAppLanguage: .todayShort) : day.shortWeekday,
                             emptyColor: Color(.card)
                         )
                         .frame(width: width, height: height)

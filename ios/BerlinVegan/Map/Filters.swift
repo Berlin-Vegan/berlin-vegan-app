@@ -118,12 +118,11 @@ struct FilterSheet: View {
                     Button(role: .confirm) { dismiss() }.foregroundStyle(Color(.onAccent))
                 }
                 ToolbarItem(placement: .bottomBar) {
-                    Button { dismiss() } label: { Text(.showPlaces(resultCount)).monospacedDigit() }
+                    Button { dismiss() } label: { Text(.showPlaces(resultCount)).rolls(with: resultCount) }
                         .buttonStyle(.glassProminent)
                         .foregroundStyle(Color(.onAccent))
                 }
             }
         }
-        .presentationDetents([.medium, .large])
     }
 }

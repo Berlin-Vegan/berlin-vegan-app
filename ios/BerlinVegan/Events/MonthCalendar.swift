@@ -59,7 +59,7 @@ struct MonthCalendar: View {
     }
 
     private var weekdays: some View {
-        let symbols = Calendar.current.shortStandaloneWeekdaySymbols
+        let symbols = weekdayNames
         return HStack(spacing: 0) {
             ForEach(0..<7, id: \.self) { index in
                 Text(symbols[(index + firstWeekday - 1) % 7]).frame(maxWidth: .infinity)

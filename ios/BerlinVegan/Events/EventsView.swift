@@ -20,15 +20,25 @@ struct EventsView: View {
         }
         .navigationTitle(.tabEvents)
         .toolbarTitleDisplayMode(.inlineLarge)
-        .searchable(text: $query, isPresented: $isSearching, prompt: .searchEventsHint)
+        // Always visible: while the search field slides in, the list below the row of days would tremble.
+        .searchable(
+            text: $query,
+            isPresented: $isSearching,
+            placement: .navigationBarDrawer(displayMode: .always),
+            prompt: .searchEventsHint
+        )
         .onSubmit(of: .search) { model.searches.add(query, to: .events) }
         .toolbar {
-            Picker(selection: $showsMonth) {
-                Text(.viewList).tag(false)
-                Text(.viewMonth).tag(true)
-            } label: { Text(.tabEvents) }
-            .pickerStyle(.segmented)
-            .fixedSize()
+            ToolbarItem {
+                Picker(selection: $showsMonth) {
+                    Text(.viewList).tag(false)
+                    Text(.viewMonth).tag(true)
+                } label: { Text(.tabEvents) }
+                .pickerStyle(.segmented)
+                .fixedSize()
+            }
+            // The picker has a glass background of its own. A second one would show behind its ends.
+            .sharedBackgroundVisibility(.hidden)
         }
     }
 }
@@ -40,7 +50,7 @@ struct DayHeader: View {
 
     var body: some View {
         let date = day.textWithWeekday(today: model.today)
-        Text(day == model.today ? String(localized: .today(date)) : date).textCase(nil).font(.headline)
+        Text(day == model.today ? String(inAppLanguage: .today(date)) : date).textCase(nil).font(.headline)
             .foregroundStyle(Color(.muted))
             .accessibilityAddTraits(.isHeader)
             .accessibilityIdentifier("heading-\(day)")

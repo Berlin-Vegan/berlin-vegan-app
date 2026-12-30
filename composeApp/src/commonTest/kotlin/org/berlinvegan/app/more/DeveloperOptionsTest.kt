@@ -4,41 +4,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
-import kotlin.time.Duration.Companion.milliseconds
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TestTimeSource
 import kotlinx.datetime.LocalDateTime
 
 class DeveloperOptionsTest {
-    private val time = TestTimeSource()
-    private val options = DeveloperOptions(time)
-
-    @Test
-    fun threeQuickTapsUnlockThem() {
-        repeat(2) {
-            options.onMoreTapped()
-            time += 300.milliseconds
-        }
-        assertFalse(options.isUnlocked)
-        options.onMoreTapped()
-        assertTrue(options.isUnlocked)
-    }
-
-    @Test
-    fun slowTapsDoNotCount() {
-        repeat(5) {
-            options.onMoreTapped()
-            time += 2.seconds
-        }
-        assertFalse(options.isUnlocked)
-    }
-
-    @Test
-    fun tapsDoNothingInTheStore() {
-        val options = DeveloperOptions(time, isAvailable = false)
-        repeat(3) { options.onMoreTapped() }
-        assertFalse(options.isUnlocked)
-    }
+    private val options = DeveloperOptions()
 
     @Test
     fun changesOnlyTheDate() {

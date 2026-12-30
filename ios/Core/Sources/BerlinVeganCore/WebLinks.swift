@@ -10,22 +10,29 @@ public func isSafeLink(_ link: String) -> Bool {
     return safeSchemes.contains(link[..<colon].lowercased())
 }
 
-/// Opens a place in Apple Maps.
-public func mapsLink(to coordinates: Coordinates, name: String) -> URL {
-    mapsLink([
-        URLQueryItem(name: "ll", value: "\(coordinates.latitude),\(coordinates.longitude)"),
-        URLQueryItem(name: "q", value: name),
-    ])
+/// The same way in an app and in the browser.
+public struct RouteLink: Equatable, Sendable {
+    public let app: URL
+    /// For an iPhone without a navigation app.
+    public let website: URL
 }
 
-/// Searches an address in Apple Maps.
-public func mapsLink(searching address: String) -> URL {
-    mapsLink([URLQueryItem(name: "q", value: address)])
+/// Shows the way to a place in the navigation app that the user has chosen in the settings of iOS, usually Apple Maps.
+public func routeLink(to coordinates: Coordinates) -> RouteLink {
+    routeLink(to: "\(coordinates.latitude),\(coordinates.longitude)")
 }
 
-private func mapsLink(_ items: [URLQueryItem]) -> URL {
-    var components = URLComponents(string: "https://maps.apple.com/")!
-    components.queryItems = items
+/// Shows the way to an address in the same app.
+public func routeLink(to address: String) -> RouteLink {
+    RouteLink(
+        app: directions("geo-navigation:///directions", to: address),
+        website: directions("https://maps.apple.com/directions", to: address)
+    )
+}
+
+private func directions(_ base: String, to address: String) -> URL {
+    var components = URLComponents(string: base)!
+    components.queryItems = [URLQueryItem(name: "destination", value: address)]
     // A plus sign would arrive as a space.
     components.percentEncodedQuery = components.percentEncodedQuery?.replacing("+", with: "%2B")
     return components.url!

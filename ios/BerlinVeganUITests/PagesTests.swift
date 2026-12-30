@@ -10,7 +10,17 @@ final class PagesTests: XCTestCase {
         await app.launch()
     }
 
-    private enum Tab: Int { case home, map, events, magazine, more }
+    /// The sections in the order of the bar, with the names of their symbols.
+    private enum Tab: String, CaseIterable {
+        case home = "house", map, events = "calendar", magazine = "book", more = "ellipsis"
+    }
+
+    /// The bar at the top of the iPad is not a `TabBar` for the tests, but its buttons have the names of the symbols.
+    @MainActor
+    private func button(of tab: Tab) -> XCUIElement {
+        if UIDevice.current.userInterfaceIdiom == .pad { return app.buttons[tab.rawValue].firstMatch }
+        return app.tabBars.buttons.element(boundBy: Tab.allCases.firstIndex(of: tab)!)
+    }
 
     @MainActor
     private func open(_ tab: Tab) {
@@ -19,7 +29,7 @@ final class PagesTests: XCTestCase {
             app.tabBars.buttons.firstMatch.tap()
             sleep(1)
         }
-        app.tabBars.buttons.element(boundBy: tab.rawValue).tap()
+        button(of: tab).tap()
     }
 
     @MainActor
@@ -93,7 +103,7 @@ final class PagesTests: XCTestCase {
         // The area next to the heart belongs to it, so the page of the place must not open.
         let row = app.cells.element(boundBy: 1)
         let besideHeart = row.coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: row.frame.width - 72, dy: 28))
+            .withOffset(CGVector(dx: row.frame.width - 46, dy: 28))
         besideHeart.tap()
         sleep(1)
         XCTAssert(toggle.isHittable)
@@ -158,8 +168,11 @@ final class PagesTests: XCTestCase {
         app.segmentedControls.buttons.element(boundBy: 1).tap()
         sleep(1)
         filters.tap()
-        waitFor(app.switches.firstMatch)
-        app.switches.firstMatch.switches.firstMatch.tap()
+        let filter = app.switches.firstMatch
+        waitFor(filter)
+        filter.switches.firstMatch.tap()
+        sleep(1)
+        XCTAssertEqual(filter.value as? String, "1")
         takePicture("filters")
     }
 
@@ -235,7 +248,7 @@ final class PagesTests: XCTestCase {
     private func showHeading(_ day: String) -> XCUIElement {
         let heading = app.staticTexts["heading-\(day)"]
         let bar = app.tabBars.firstMatch
-        if heading.frame.maxY > bar.frame.minY - 20 {
+        if bar.exists && heading.frame.maxY > bar.frame.minY - 20 {
             let start = app.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6))
             start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -150)))
             sleep(1)
@@ -268,17 +281,26 @@ final class PagesTests: XCTestCase {
         XCTAssertGreaterThanOrEqual(heading.frame.minY, selected.frame.maxY)
         XCTAssertLessThan(heading.frame.minY, selected.frame.maxY + 60)
 
-        // The row follows the list in both directions.
-        app.swipeUp()
-        sleep(2)
+        // The row follows the list in both directions. A day with many events can need more than one swipe.
+        for _ in 0..<3 {
+            if selected.identifier != identifier { break }
+            app.swipeUp()
+            sleep(2)
+        }
         let later = selected.identifier
         XCTAssertGreaterThan(later, identifier)
         XCTAssert(selected.isHittable)
         takePicture("days-scrolled")
-        app.swipeDown()
-        sleep(2)
+        for _ in 0..<3 {
+            if selected.identifier != later { break }
+            app.swipeDown()
+            sleep(2)
+        }
         XCTAssertLessThan(selected.identifier, later)
-        for _ in 0..<4 { app.swipeDown(velocity: .fast) }
+        for _ in 0..<10 {
+            if selected.identifier == today { break }
+            app.swipeDown(velocity: .fast)
+        }
         sleep(2)
         XCTAssertEqual(selected.identifier, today)
     }
@@ -324,15 +346,33 @@ final class PagesTests: XCTestCase {
         takePicture("licenses")
     }
 
-    /// Three quick taps on "More" unlock the options.
     @MainActor
-    func testWorldVeganDay() {
+    private func openDeveloperOptions() {
         open(.more)
-        app.tabBars.buttons.element(boundBy: Tab.more.rawValue).tap(withNumberOfTaps: 3, numberOfTouches: 1)
         let options = app.buttons["developer"]
         waitFor(options)
         options.tap()
-        app.buttons["world-vegan-day"].tap()
+    }
+
+    @MainActor
+    func testLanguage() {
+        let names = [("English", "Home", "Developer options", "More"), ("Deutsch", "Start", "Entwickleroptionen", "Mehr")]
+        for (language, home, title, more) in names {
+            openDeveloperOptions()
+            app.buttons[language].firstMatch.tap()
+            XCTAssert(app.navigationBars[title].waitForExistence(timeout: 5))
+            takePicture("options-\(home)")
+            XCTAssert(app.buttons[home].firstMatch.waitForExistence(timeout: 5))
+            // The page below was already open before the change.
+            app.navigationBars.buttons.firstMatch.tap()
+            XCTAssert(app.navigationBars[more].waitForExistence(timeout: 5))
+            takePicture("more-\(home)")
+        }
+    }
+
+    @MainActor
+    func testWorldVeganDay() {
+        openDeveloperOptions()
         app.buttons.matching(NSPredicate(format: "label IN {'World Vegan Day', 'Weltvegantag'}")).firstMatch.tap()
         takePicture("options")
         open(.home)

@@ -59,7 +59,7 @@ struct SearchResults: View {
             ContentUnavailableView.search(text: query).listRowBackground(Color.clear)
         }
         section(.map, .places, places) { place in
-            NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
+            PlaceLink(place: place)
         }
         section(.events, .tabEvents, events) { event in
             NavigationLink(value: Route.event(event.id)) { EventRow(event: event, showsDay: true) }

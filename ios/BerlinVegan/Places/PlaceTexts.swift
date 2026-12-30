@@ -6,15 +6,15 @@ extension Place {
 
     var categoryText: String {
         let labels = PlaceCategory.allCases.filter(categories.contains).map(\.label)
-        return (labels.isEmpty ? [kind.label] : labels).map { String(localized: $0) }.joined(separator: ", ")
+        return (labels.isEmpty ? [kind.label] : labels).map { String(inAppLanguage: $0) }.joined(separator: ", ")
     }
 
     /// Category and vegan status in one line.
-    var summary: String { "\(categoryText) · \(String(localized: veganStatus.label))" }
+    var summary: String { "\(categoryText) · \(String(inAppLanguage: veganStatus.label))" }
 
     /// In the language of the app, or in the other one if it is missing.
     var description: String? {
-        Bundle.main.preferredLocalizations.first == "de"
+        AppLanguage.shared.code == "de"
             ? descriptionGerman ?? descriptionEnglish
             : descriptionEnglish ?? descriptionGerman
     }
@@ -22,9 +22,9 @@ extension Place {
 
 func distanceText(_ meters: Double) -> String {
     let rounded = Int((meters / 10).rounded()) * 10
-    if rounded < 1000 { return String(localized: .distanceMeters(rounded)) }
+    if rounded < 1000 { return String(inAppLanguage: .distanceMeters(rounded)) }
     let tenths = Int((meters / 100).rounded())
-    return String(localized: .distanceKilometers(tenths / 10, tenths % 10))
+    return String(inAppLanguage: .distanceKilometers(tenths / 10, tenths % 10))
 }
 
 extension OpeningStatus {

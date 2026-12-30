@@ -21,7 +21,6 @@ private struct EventDetails: View {
     let event: Event
 
     @Environment(AppModel.self) private var model
-    @Environment(\.openURL) private var openURL
     @State private var photoSelection: PhotoSelection?
     @State private var addsToCalendar = false
 
@@ -58,9 +57,7 @@ private struct EventDetails: View {
     private var actions: some View {
         ActionButtons {
             if let location = event.location {
-                ActionButton(title: .actionRoute, icon: "arrow.triangle.turn.up.right.diamond", isMain: true) {
-                    openURL(mapsLink(searching: location))
-                }
+                RouteButton(link: routeLink(to: location))
             }
             LinkButton(title: .actionWebsite, icon: "safari", address: event.websitePage)
             LinkButton(title: .actionFacebookEvent, icon: "person.2", address: event.facebookPage)

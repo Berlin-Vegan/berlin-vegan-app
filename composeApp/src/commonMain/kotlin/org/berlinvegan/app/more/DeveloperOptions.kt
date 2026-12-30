@@ -4,9 +4,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
-import kotlin.time.Duration.Companion.seconds
-import kotlin.time.TimeMark
-import kotlin.time.TimeSource
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.toInstant
@@ -29,9 +26,6 @@ import org.berlinvegan.app.resources.smartphone
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 
-private const val TAPS_TO_UNLOCK = 3
-private val LongestPause = 1.seconds
-
 /** Which version of an animation to show. */
 internal enum class TimeOfDay(val label: StringResource, val icon: DrawableResource) {
     Automatic(Res.string.developer_automatic, Res.drawable.schedule),
@@ -53,29 +47,14 @@ internal enum class Language(val label: StringResource, val code: String?) {
 }
 
 /**
- * Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Three quick
- * taps on "More" unlock them if they are available. Nothing is stored, so a restart of the app resets everything.
+ * Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Only the app
+ * for testers has them. Nothing is stored, so a restart of the app resets everything.
  */
-internal class DeveloperOptions(
-    private val timeSource: TimeSource = TimeSource.Monotonic,
-    private val isAvailable: Boolean = true,
-) : ViewModel() {
-    var isUnlocked by mutableStateOf(false)
-        private set
+internal class DeveloperOptions : ViewModel() {
     var timeOfDay by mutableStateOf(TimeOfDay.Automatic)
     var isWorldVeganDay by mutableStateOf(false)
     var design by mutableStateOf(Design.System)
     var language by mutableStateOf(Language.System)
-
-    private var tapCount = 0
-    private var lastTap: TimeMark? = null
-
-    fun onMoreTapped() {
-        val isQuick = lastTap?.let { it.elapsedNow() <= LongestPause } ?: false
-        tapCount = if (isQuick) tapCount + 1 else 1
-        lastTap = timeSource.markNow()
-        if (isAvailable && tapCount >= TAPS_TO_UNLOCK) isUnlocked = true
-    }
 
     /** The date for all screens. The time of day stays the real one. */
     fun dateFor(now: LocalDateTime): LocalDateTime =

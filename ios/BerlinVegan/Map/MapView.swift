@@ -4,6 +4,7 @@ import SwiftUI
 /// The map with the search and the filters. The same places are also available as a list.
 struct MapView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.horizontalSizeClass) private var width
     @State private var showsList = false
     @State private var showsFilters = false
     @State private var showsLocationProblem = false
@@ -56,7 +57,11 @@ struct MapView: View {
                 .accessibilityIdentifier("filters")
             }
         }
-        .sheet(isPresented: $showsFilters) { FilterSheet(resultCount: visible.count) }
+        .sheet(isPresented: $showsFilters) {
+            // On an iPad, there is space for the whole sheet, and its switches do not react to touches at half the height.
+            FilterSheet(resultCount: visible.count)
+                .presentationDetents(width == .regular ? [.large] : [.medium, .large])
+        }
         .alert(.locationDenied, isPresented: $showsLocationProblem) {
             Button(.openSettings) { UIApplication.shared.open(URL(string: UIApplication.openSettingsURLString)!) }
             Button(role: .cancel) {}
@@ -69,7 +74,7 @@ struct MapView: View {
         HStack {
             Button { showsList.toggle() } label: {
                 Label {
-                    if showsList { Text(.tabMap) } else { Text(.placeCount(count)).monospacedDigit() }
+                    if showsList { Text(.tabMap) } else { Text(.placeCount(count)).rolls(with: count) }
                 } icon: {
                     Image(systemName: showsList ? "map" : "list.bullet")
                 }
@@ -144,7 +149,7 @@ private struct PlacesList: View {
             if model.places.loadState == .failed && !model.places.state.places.isEmpty { Hint.storedData }
             Section {
                 ForEach(places.sorted(from: position)) { place in
-                    NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
+                    PlaceLink(place: place)
                 }
             } header: {
                 if position == nil {
