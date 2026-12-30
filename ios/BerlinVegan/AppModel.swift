@@ -46,10 +46,11 @@ final class AppModel {
         searches = RecentSearches(files: userData)
     }
 
-    func load() async {
+    /// The places always look for changes. The events and articles do so once a day, or with `force`.
+    func load(force: Bool = false) async {
         async let places: Void = places.load()
-        async let events: Void = events.load()
-        async let articles: Void = articles.load()
+        async let events: Void = events.load(force: force)
+        async let articles: Void = articles.load(force: force)
         _ = await (places, events, articles)
     }
 

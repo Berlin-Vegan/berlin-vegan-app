@@ -52,7 +52,7 @@ struct SearchResults: View {
 
         let missing = missingParts
         if missing.contains(.failed) {
-            LoadFailedRow(message: searchesAll ? .homeLoadFailed : .eventsLoadFailed, onRetry: model.load)
+            LoadFailedRow(message: searchesAll ? .homeLoadFailed : .eventsLoadFailed) { await model.load() }
         } else if missing.contains(.loading) {
             LoadingRow()
         } else if places.isEmpty && events.isEmpty && articles.isEmpty {
