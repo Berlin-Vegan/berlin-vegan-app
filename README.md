@@ -165,7 +165,8 @@ next to the Play Store app. The UI tests are a separate app with fixed data and 
 touch the installed one. Unlock the phone before you start them.
 
 [CI](.github/workflows/ci.yml) runs `make check`, `make web-test`, the UI tests on Android 10 and Android 17, and the tests
-of the iOS app for every pull request and every push to `main`. It also checks that the texts of the iOS app are up to date.
+of the iOS app for every pull request and every push to `main`. A pull request that does not change the iOS app skips its
+tests. CI also checks that the texts of the iOS app are up to date.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).
 A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the app, so

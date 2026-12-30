@@ -44,7 +44,8 @@ These commands work without the window of Xcode. `make` lists them too.
 
 CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
 test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
-the run.
+the run. A pull request skips these tests if it changes nothing in `ios`, the `Makefile` or the CI workflow. After the
+merge, they run on `main` in any case, unless only documentation has changed.
 
 If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
 terminal:
