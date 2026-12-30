@@ -8,6 +8,8 @@ import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.focusGroup
@@ -85,8 +87,9 @@ private object HomeRoute
 @Serializable
 private object MapRoute
 
+/** Without a photo that grows into this page, the whole page grows. */
 @Serializable
-private data class PlaceRoute(val placeId: String, val origin: String)
+private data class PlaceRoute(val placeId: String, val origin: String, val hasPhoto: Boolean)
 
 @Serializable
 private object EventsRoute
@@ -143,6 +146,9 @@ private enum class PageMove(val open: EnterTransition, val close: ExitTransition
 
     /** For pages opened from a card. They must not move, because the photo moves from the card. */
     FadeSlowly(fadeIn(), fadeOut()),
+
+    /** For pages opened from a card without a photo. */
+    Grow(fadeIn() + scaleIn(initialScale = 0.8f), fadeOut() + scaleOut(targetScale = 0.8f)),
     None(EnterTransition.None, ExitTransition.None),
     Slide(slideInHorizontally { it }, slideOutHorizontally { it }),
 }
@@ -153,7 +159,8 @@ private val NavBackStackEntry.move: PageMove
         destination.hasRoute<SearchRoute>() -> PageMove.None
         destination.hasRoute<ArticleRoute>() && toRoute<ArticleRoute>().origin != null -> PageMove.FadeSlowly
         destination.hasRoute<EventRoute>() && toRoute<EventRoute>().origin != null -> PageMove.FadeSlowly
-        destination.hasRoute<PlaceRoute>() -> PageMove.FadeSlowly
+        destination.hasRoute<PlaceRoute>() ->
+            if (toRoute<PlaceRoute>().hasPhoto) PageMove.FadeSlowly else PageMove.Grow
         else -> PageMove.Slide
     }
 
@@ -233,7 +240,10 @@ fun App(
         }
     }
     val openPage: (Any) -> Unit = { route -> navController.navigate(route) { launchSingleTop = true } }
-    fun openPlace(placeId: String, origin: String) = openPage(PlaceRoute(placeId, origin))
+    fun openPlace(placeId: String, origin: String) {
+        val place = placesViewModel.uiState.value.places.find { it.id == placeId }
+        openPage(PlaceRoute(placeId, origin, hasPhoto = !place?.photos.isNullOrEmpty()))
+    }
     val openEvent: (String) -> Unit = { openPage(EventRoute(it)) }
     fun openArticle(articleId: Int, origin: String? = null) {
         // An article can open another one, so launchSingleTop would replace it. This only ignores a second tap.

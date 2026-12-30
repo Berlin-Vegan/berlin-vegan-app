@@ -10,7 +10,12 @@ struct EventView: View {
 
     var body: some View {
         if let event = model.events.items.first(where: { $0.id == id }) {
-            EventDetails(event: event)
+            // Only the row of the Stammtisch has a photo. The pages of all other events slide in.
+            if event.isOwnStammtisch {
+                EventDetails(event: event).zooms(from: .event(id))
+            } else {
+                EventDetails(event: event)
+            }
         } else {
             MissingContent(state: model.events.state, message: .eventsLoadFailed) { await model.events.load() }
         }
@@ -21,14 +26,13 @@ private struct EventDetails: View {
     let event: Event
 
     @Environment(AppModel.self) private var model
-    @State private var photoSelection: PhotoSelection?
     @State private var addsToCalendar = false
 
     var body: some View {
         PageList {
             PageHeader {
                 if event.isOwnStammtisch {
-                    PhotoButton(photos: [stammtischPhoto], index: 0, aspectRatio: 4 / 3, selection: $photoSelection)
+                    PhotoButton(photos: [stammtischPhoto], index: 0, aspectRatio: 4 / 3)
                 }
                 VStack(alignment: .leading, spacing: 8) {
                     if event.isOwnStammtisch { Badge(text: .stammtischLabel) }
@@ -50,7 +54,7 @@ private struct EventDetails: View {
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .photoViewer($photoSelection)
+        .photoViewer()
         .sheet(isPresented: $addsToCalendar) { NewCalendarEntry(event: event).ignoresSafeArea() }
     }
 

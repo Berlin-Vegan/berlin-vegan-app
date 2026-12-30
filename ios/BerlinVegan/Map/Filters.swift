@@ -91,22 +91,28 @@ struct FilterSheet: View {
     var body: some View {
         @Bindable var places = model.places
         NavigationStack {
-            Form {
-                // All restaurants are fully vegan, so only shops have a choice here.
-                if places.state.veganStatuses.count > 1 {
-                    Section {
-                        ForEach(places.state.veganStatuses, id: \.self) { status in
-                            Toggle(status.label, isOn: $places.filter.veganStatuses[contains: status])
+            ScrollView {
+                VStack(alignment: .leading, spacing: 20) {
+                    // All restaurants are fully vegan, so only shops have a choice here.
+                    if places.state.veganStatuses.count > 1 {
+                        VStack(alignment: .leading, spacing: 10) {
+                            Text(.filterOffer).font(.headline).accessibilityAddTraits(.isHeader)
+                            FlowLayout {
+                                ForEach(places.state.veganStatuses, id: \.self) { status in
+                                    SheetChip(label: status.label, isOn: $places.filter.veganStatuses[contains: status])
+                                }
+                            }
                         }
-                    } header: { GroupHeader(title: .filterOffer) }
-                }
-                Section {
-                    ForEach(places.state.features, id: \.self) { feature in
-                        Toggle(feature.label, isOn: $places.filter.features[contains: feature])
+                    }
+                    FlowLayout {
+                        ForEach(places.state.features, id: \.self) { feature in
+                            SheetChip(label: feature.label, isOn: $places.filter.features[contains: feature])
+                        }
                     }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding()
             }
-            .tint(Color(.marker))
             .navigationTitle(.filter)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -123,6 +129,24 @@ struct FilterSheet: View {
                         .foregroundStyle(Color(.onAccent))
                 }
             }
+        }
+    }
+}
+
+/// Without glass, because the sheet is already made of it.
+private struct SheetChip: View {
+    let label: LocalizedStringResource
+    @Binding var isOn: Bool
+
+    var body: some View {
+        let button = Button { isOn.toggle() } label: { Text(label).font(.subheadline.weight(.medium)) }
+            .buttonBorderShape(.capsule)
+            .accessibilityAddTraits(isOn ? .isSelected : [])
+            .accessibilityIdentifier("filter-option")
+        if isOn {
+            button.buttonStyle(.borderedProminent).foregroundStyle(Color(.onAccent))
+        } else {
+            button.buttonStyle(.bordered)
         }
     }
 }

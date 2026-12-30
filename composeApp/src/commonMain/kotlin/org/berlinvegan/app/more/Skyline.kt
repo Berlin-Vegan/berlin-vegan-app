@@ -11,7 +11,6 @@ import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -54,8 +53,8 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
 import kotlinx.coroutines.launch
+import org.berlinvegan.app.playsAgain
 import org.berlinvegan.app.resources.Res
-import org.berlinvegan.app.resources.play_again
 import org.berlinvegan.app.resources.skyline
 import org.jetbrains.compose.resources.stringResource
 
@@ -95,7 +94,7 @@ internal fun Skyline(isNight: Boolean) {
             .aspectRatio(WIDTH / HEIGHT)
             .clip(MaterialTheme.shapes.medium)
             .background(SkylineBackground)
-            .clickable(onClickLabel = stringResource(Res.string.play_again)) {
+            .playsAgain {
                 scope.launch {
                     seconds.snapTo(0f)
                     play()

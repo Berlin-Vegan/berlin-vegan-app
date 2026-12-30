@@ -5,34 +5,49 @@ import SwiftUI
 struct MapView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.horizontalSizeClass) private var width
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var showsList = false
     @State private var showsFilters = false
     @State private var showsLocationProblem = false
     @State private var locateCount = 0
+    @AccessibilityFocusState private var focusedPlace: Place.ID?
 
     var body: some View {
         @Bindable var places = model.places
         let visible = places.state.visiblePlaces(query: places.query, now: model.now)
-        ZStack {
-            // It stays below the list, so it keeps its position and the selected pin.
-            GeometryReader { geometry in
+        GeometryReader { geometry in
+            let bars = geometry.safeAreaInsets
+            ZStack {
+                // It stays below the list, so it keeps its position and the selected pin.
                 PlacesMap(
                     places: visible,
                     selection: $places.selection,
                     showsUser: model.location.isAuthorized,
                     locateCount: locateCount,
-                    covered: geometry.safeAreaInsets
+                    covered: bars
                 )
                 .ignoresSafeArea()
+                .accessibilityHidden(showsList)
+                if showsList {
+                    PlacesList(places: visible, onSortByDistance: locate)
+                        // The list is also behind the bars, so its own height is not enough to be below the screen.
+                        .transition(.offset(y: geometry.size.height + bars.top + bars.bottom))
+                        // Otherwise it would be behind the map while it slides away.
+                        .zIndex(1)
+                }
             }
-            .accessibilityHidden(showsList)
-            if showsList { PlacesList(places: visible, onSortByDistance: locate) }
         }
+        // It starts slowly. A spring is fastest at the start, when the change of the views can still skip pictures.
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.3), value: showsList)
         .safeAreaBar(edge: .top) { FilterBar(resultCount: visible.count) }
         .safeAreaInset(edge: .bottom) {
             VStack(alignment: .trailing, spacing: 12) {
                 controls(count: visible.count)
-                if !showsList { SelectedPlaces(places: visible.filter { places.selection.contains($0.id) }) }
+                if !showsList {
+                    SelectedPlaces(
+                        places: visible.filter { places.selection.contains($0.id) }, focusedPlace: $focusedPlace
+                    )
+                }
             }
             .padding(.horizontal)
             .padding(.bottom, 8)
@@ -58,7 +73,7 @@ struct MapView: View {
             }
         }
         .sheet(isPresented: $showsFilters) {
-            // On an iPad, there is space for the whole sheet, and its switches do not react to touches at half the height.
+            // On an iPad, there is space for the whole sheet, and its buttons do not react to touches at half the height.
             FilterSheet(resultCount: visible.count)
                 .presentationDetents(width == .regular ? [.large] : [.medium, .large])
         }
@@ -67,18 +82,26 @@ struct MapView: View {
             Button(role: .cancel) {}
         }
         .onChange(of: model.location.isAuthorized) { if model.location.isAuthorized { locateCount += 1 } }
-        .animation(.snappy, value: places.selection)
+        .animation(reduceMotion ? nil : .snappy, value: places.selection)
+        // VoiceOver would stay on the pin and not mention the card at the other end of the screen.
+        .onChange(of: places.selection) { _, selection in
+            // The card has to be there first.
+            Task { focusedPlace = visible.first { selection.contains($0.id) }?.id }
+        }
     }
 
     private func controls(count: Int) -> some View {
         HStack {
             Button { showsList.toggle() } label: {
                 Label {
-                    if showsList { Text(.tabMap) } else { Text(.placeCount(count)).rolls(with: count) }
+                    Text(.placeCount(count)).rolls(with: count)
                 } icon: {
+                    // The view that a tap opens.
                     Image(systemName: showsList ? "map" : "list.bullet")
                 }
             }
+            // The number of places alone does not say what the button does.
+            .accessibilityHint(showsList ? Text(.tabMap) : Text(.viewList))
             .accessibilityIdentifier("map-or-list")
             Spacer()
             if !showsList {
@@ -107,6 +130,7 @@ struct MapView: View {
 /// The place that the user has tapped on the map, or all places at this address.
 private struct SelectedPlaces: View {
     let places: [Place]
+    let focusedPlace: AccessibilityFocusState<Place.ID?>.Binding
 
     var body: some View {
         if !places.isEmpty {
@@ -126,9 +150,10 @@ private struct SelectedPlaces: View {
             ForEach(places) { place in
                 if place.id != places.first?.id { Divider().padding(.leading) }
                 NavigationLink(value: Route.place(place.id)) {
-                    PlaceRow(place: place).padding(12).contentShape(.rect)
+                    PlaceRow(place: place).padding(12).contentShape(.rect).zooms(to: .place(place.id))
                 }
                 .buttonStyle(.plain)
+                .accessibilityFocused(focusedPlace, equals: place.id)
                 .accessibilityIdentifier("selected-place")
             }
         }
@@ -152,10 +177,9 @@ private struct PlacesList: View {
                     PlaceLink(place: place)
                 }
             } header: {
+                // Otherwise the distances in the rows show the order.
                 if position == nil {
                     SectionHeader(title: .allPlaces, action: .sortByDistance, onAction: onSortByDistance)
-                } else {
-                    SectionHeader(title: .nearby)
                 }
             }
             .headerProminence(.increased)

@@ -45,6 +45,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Link
@@ -68,6 +69,7 @@ import org.berlinvegan.app.jumpToTop
 import org.berlinvegan.app.map.LocationProblemCard
 import org.berlinvegan.app.map.hasProblem
 import org.berlinvegan.app.map.isPermissionOpen
+import org.berlinvegan.app.map.isPermitted
 import org.berlinvegan.app.map.isWaitingForPosition
 import org.berlinvegan.app.map.rememberRoughLocationState
 import org.berlinvegan.app.map.requestPermissionIfPossible
@@ -91,13 +93,11 @@ import org.berlinvegan.app.resources.donate
 import org.berlinvegan.app.resources.donation_text
 import org.berlinvegan.app.resources.donation_title
 import org.berlinvegan.app.resources.home_load_failed
+import org.berlinvegan.app.resources.location_not_found
 import org.berlinvegan.app.resources.map
 import org.berlinvegan.app.resources.map_card_new
 import org.berlinvegan.app.resources.map_card_text
 import org.berlinvegan.app.resources.map_card_title
-import org.berlinvegan.app.resources.my_location
-import org.berlinvegan.app.resources.nearby_card_action
-import org.berlinvegan.app.resources.nearby_card_text
 import org.berlinvegan.app.resources.new_articles
 import org.berlinvegan.app.resources.next_events
 import org.berlinvegan.app.resources.nothing_open_nearby
@@ -143,6 +143,13 @@ internal fun HomeScreen(
     val isLocating = position == null && locationState.isWaitingForPosition && !isOver(LocatingTime)
     // Only after a tap on the card, the screen says why there are no places.
     var hasAskedForLocation by rememberSaveable { mutableStateOf(false) }
+    val maySearch = hasAskedForLocation && locationState.isPermitted && !locationState.hasProblem
+    val isLoadingPlaces = places.places.isEmpty() && places.loadState == LoadState.Loading
+    val nearbyPhase = rememberNearbyPhase(
+        isUndecided = position == null && locationState.isPermissionOpen,
+        maySearch = maySearch,
+        hasResult = position != null && !isLoadingPlaces,
+    )
     val nearby = remember(places.places, position, now) {
         position?.let { places.places.openNearby(it, now) }.orEmpty().take(ITEM_COUNT)
     }
@@ -192,41 +199,42 @@ internal fun HomeScreen(
                     )
                 }
             }
-            if (nearby.isNotEmpty() && position != null) {
-                heading(Res.string.open_nearby)
-                if (now.date.isPublicHolidayInBerlin()) item(key = "holiday") { HolidayHint() }
-                items(nearby, key = { "place-${it.id}" }) { place ->
-                    PlaceListItem(
-                        place = place,
-                        distance = position.distanceTo(place.coordinates),
-                        now = now,
-                        isFavorite = place.id in places.favorites,
-                        onToggleFavorite = { placesViewModel.onFavoriteToggled(place.id) },
-                        onClick = { onOpenPlace(place.id) },
-                        isCompact = true,
-                    )
-                }
-            } else if (isLocating || position != null && places.places.isEmpty() && places.loadState == LoadState.Loading) {
-                heading(Res.string.open_nearby)
-                items(ITEM_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
-            } else if (position == null && locationState.isPermissionOpen) {
+            if (nearbyPhase == NearbyPhase.Asking || nearbyPhase == NearbyPhase.Searching) {
                 item(key = "nearby-card") {
-                    InfoCard(
-                        icon = Res.drawable.my_location,
-                        title = stringResource(Res.string.open_nearby),
-                        text = stringResource(Res.string.nearby_card_text),
-                        action = stringResource(Res.string.nearby_card_action),
+                    NearbyCard(
+                        isSearching = nearbyPhase == NearbyPhase.Searching,
                         onAction = {
                             hasAskedForLocation = true
                             locationState.requestPermissionIfPossible()
                         },
                     )
                 }
+            } else if (nearby.isNotEmpty() && position != null) {
+                heading(Res.string.open_nearby)
+                if (now.date.isPublicHolidayInBerlin()) item(key = "holiday") { HolidayHint() }
+                itemsIndexed(nearby, key = { _, place -> "place-${place.id}" }) { index, place ->
+                    SlidingIn(index, isActive = nearbyPhase == NearbyPhase.JustOver) {
+                        PlaceListItem(
+                            place = place,
+                            distance = position.distanceTo(place.coordinates),
+                            now = now,
+                            isFavorite = place.id in places.favorites,
+                            onToggleFavorite = { placesViewModel.onFavoriteToggled(place.id) },
+                            onClick = { onOpenPlace(place.id) },
+                        )
+                    }
+                }
+            } else if (isLocating || position != null && isLoadingPlaces) {
+                heading(Res.string.open_nearby)
+                items(ITEM_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
             } else if (hasAskedForLocation && locationState.hasProblem) {
                 item(key = "location-problem") { LocationProblemCard(locationState) }
             } else if (hasAskedForLocation && position != null && places.places.isNotEmpty()) {
                 heading(Res.string.open_nearby)
                 item(key = "nothing-open") { Text(stringResource(Res.string.nothing_open_nearby)) }
+            } else if (maySearch && position == null) {
+                heading(Res.string.open_nearby)
+                item(key = "no-position") { Text(stringResource(Res.string.location_not_found)) }
             }
             if (nextEvents.isNotEmpty()) {
                 heading(Res.string.next_events, Res.string.all_events) { onOpenSection(Section.Events) }
@@ -375,9 +383,17 @@ private fun MapCard(placeCount: Int, newCount: Int, onClick: () -> Unit) {
 }
 
 @Composable
-private fun InfoCard(icon: DrawableResource, title: String, text: String, action: String, onAction: () -> Unit) {
+internal fun InfoCard(
+    icon: DrawableResource,
+    title: String,
+    text: String,
+    action: String,
+    onAction: () -> Unit,
+    contentModifier: Modifier = Modifier,
+    buttonModifier: Modifier = Modifier,
+) {
     RaisedCard {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(contentModifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -390,7 +406,7 @@ private fun InfoCard(icon: DrawableResource, title: String, text: String, action
                 )
             }
             Text(text, style = MaterialTheme.typography.bodyMedium)
-            Button(onClick = onAction, modifier = Modifier.align(Alignment.CenterHorizontally)) { Text(action) }
+            Button(onClick = onAction, modifier = buttonModifier.align(Alignment.CenterHorizontally)) { Text(action) }
         }
     }
 }

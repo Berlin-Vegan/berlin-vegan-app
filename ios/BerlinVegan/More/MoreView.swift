@@ -24,7 +24,7 @@ struct MoreView: View {
             } header: { GroupHeader(title: .moreAbout) }
         }
         .navigationTitle(.tabMore)
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbarTitleDisplayMode(.large)
     }
 }
 
@@ -88,17 +88,16 @@ struct WebsitePageView: View {
     @Environment(AppModel.self) private var model
     @State private var content = PageContent.loading
     @State private var attempt = 0
-    @State private var photoSelection: PhotoSelection?
 
     var body: some View {
-        TextPage(selection: $photoSelection) {
+        TextPage {
             switch content {
             case .loading: ProgressView().frame(maxWidth: .infinity).padding(32)
             case .failed:
                 LoadFailedRow(message: .pageLoadFailed) { attempt += 1 }
                 Link(page.url.absoluteString, destination: page.url)
             case .loaded(let text):
-                Blocks(blocks: withoutTitle(text.blocks), photos: text.photos, selection: $photoSelection)
+                Blocks(blocks: withoutTitle(text.blocks), photos: text.photos)
             }
         }
         .contentMargins(.top, 16, for: .scrollContent)

@@ -38,7 +38,9 @@ import org.maplibre.compose.location.rememberSystemSettingsLauncher
 import org.maplibre.spatialk.units.extensions.meters
 
 internal val LocationState.isWaitingForPosition: Boolean
-    get() = permission is LocationPermission.Granted && !isTurnedOff && lastLocation == null
+    get() = isPermitted && !isTurnedOff && lastLocation == null
+
+internal val LocationState.isPermitted: Boolean get() = permission is LocationPermission.Granted
 
 /** Location is switched off for the whole device. */
 private val LocationState.isTurnedOff: Boolean
@@ -63,8 +65,8 @@ internal fun LocationState.requestPermissionIfPossible() {
 }
 
 @Composable
-internal fun LocationButton(isWaiting: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    WithTooltip(stringResource(Res.string.center_on_location), modifier) {
+internal fun LocationButton(isWaiting: Boolean, onClick: () -> Unit) {
+    WithTooltip(stringResource(Res.string.center_on_location)) {
         SmallFloatingActionButton(
             onClick = onClick,
             containerColor = MaterialTheme.colorScheme.raised,

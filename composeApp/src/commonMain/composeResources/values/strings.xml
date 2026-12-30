@@ -40,6 +40,7 @@
     <string name="feature_high_chair">High chair</string>
     <string name="center_on_location">Show my location</string>
     <string name="location_denied">The app may not use your location.</string>
+    <string name="location_not_found">Your location is not known yet. As soon as it is, the restaurants near you appear here.</string>
     <string name="location_off">Location is turned off on this device.</string>
     <string name="open_settings">Settings</string>
     <string name="search_hint">Name, dish or street</string>
@@ -51,10 +52,7 @@
     <string name="reset">Reset</string>
     <string name="no_results">No places found.</string>
     <string name="no_favorites">No favorites yet. Tap the heart of a place to add it.</string>
-    <string name="nearby">Near you</string>
     <string name="all_places">All places</string>
-    <string name="sorted_by_distance">nearest first</string>
-    <string name="sorted_by_name">sorted by name</string>
     <string name="sort_by_distance">Near me</string>
     <string name="stored_data">No connection, showing the last loaded data.</string>
     <string name="add_favorite">Add to favorites</string>
@@ -156,6 +154,7 @@
     <string name="open_nearby">Open now near you</string>
     <string name="nearby_card_text">With your location, you see here which restaurants around you are open. It stays on your device.</string>
     <string name="nearby_card_action">Show places nearby</string>
+    <string name="nearby_searching">Searching for restaurants near you</string>
     <string name="nothing_open_nearby">No restaurant near you is open right now.</string>
     <string name="next_events">Next events</string>
     <string name="all_events">All events</string>

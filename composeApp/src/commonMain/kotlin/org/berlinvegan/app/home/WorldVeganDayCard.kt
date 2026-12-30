@@ -3,7 +3,6 @@ package org.berlinvegan.app.home
 import androidx.compose.animation.core.EaseOut
 import androidx.compose.animation.core.EaseOutBack
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -14,15 +13,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.FloatState
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
@@ -41,14 +36,14 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.sin
-import kotlinx.coroutines.currentCoroutineContext
 import org.berlinvegan.app.more.SkylineBackground
 import org.berlinvegan.app.more.SkylineDrawing
 import org.berlinvegan.app.more.SkylineLight
 import org.berlinvegan.app.more.part
 import org.berlinvegan.app.more.rememberLetters
+import org.berlinvegan.app.playsAgain
+import org.berlinvegan.app.rememberSeconds
 import org.berlinvegan.app.resources.Res
-import org.berlinvegan.app.resources.play_again
 import org.berlinvegan.app.resources.world_vegan_day_text_day
 import org.berlinvegan.app.resources.world_vegan_day_text_night
 import org.berlinvegan.app.resources.world_vegan_day_title_day
@@ -62,14 +57,15 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun WorldVeganDayCard(isNight: Boolean) {
     var round by remember { mutableIntStateOf(0) }
-    val seconds = rememberSeconds(round)
+    // The picture changes only with a new value. 30 per second are enough and need less energy.
+    val seconds = rememberSeconds(STILL_PICTURE, round) { floor(it * 30) / 30 }
     val picture = if (isNight) rememberFireworks(seconds) else rememberEarth(seconds)
     Column(
         Modifier
             .fillMaxWidth()
             .clip(CardDefaults.shape)
             .background(SkylineBackground)
-            .clickable(onClickLabel = stringResource(Res.string.play_again)) { round++ },
+            .playsAgain { round++ },
     ) {
         Spacer(
             Modifier.fillMaxWidth().aspectRatio(WIDTH / HEIGHT).clip(CardDefaults.shape).drawBehind {
@@ -93,22 +89,6 @@ internal fun WorldVeganDayCard(isNight: Boolean) {
             )
         }
     }
-}
-
-/** The time since the start of the [round]. If the user has switched off animations, it stands still. */
-@Composable
-private fun rememberSeconds(round: Int): FloatState {
-    val seconds = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(round) {
-        if (currentCoroutineContext()[MotionDurationScale]?.scaleFactor == 0f) {
-            seconds.floatValue = STILL_PICTURE
-            return@LaunchedEffect
-        }
-        val start = withFrameNanos { it }
-        // The picture changes only with a new value. 30 per second are enough and need less energy.
-        while (true) withFrameNanos { seconds.floatValue = floor((it - start) / 1e9f * 30) / 30 }
-    }
-    return seconds
 }
 
 @Composable

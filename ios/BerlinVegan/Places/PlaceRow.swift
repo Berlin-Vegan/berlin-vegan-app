@@ -6,7 +6,7 @@ struct PlaceLink: View {
     let place: Place
 
     var body: some View {
-        NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
+        NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place).zooms(to: .place(place.id)) }
             .navigationLinkIndicatorVisibility(.hidden)
     }
 }

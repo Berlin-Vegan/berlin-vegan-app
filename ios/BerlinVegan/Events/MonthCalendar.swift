@@ -24,7 +24,7 @@ struct MonthCalendar: View {
         VStack(spacing: 4) {
             header(month)
             weekdays
-            months
+            months(shown: month)
                 .frame(height: CGFloat(month.weeksOfMonth(firstWeekday: firstWeekday).count) * dayHeight)
         }
         // The numbers of larger text do not fit next to each other.
@@ -70,11 +70,14 @@ struct MonthCalendar: View {
         .accessibilityHidden(true)
     }
 
-    private var months: some View {
+    private func months(shown: LocalDate) -> some View {
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 0) {
                 ForEach(days.months, id: \.self) { month in
-                    weeks(of: month).containerRelativeFrame(.horizontal)
+                    weeks(of: month)
+                        .containerRelativeFrame(.horizontal)
+                        // VoiceOver would read the weeks of the next month between the ones of this month.
+                        .accessibilityHidden(month != shown)
                 }
             }
             .scrollTargetLayout()

@@ -12,17 +12,21 @@ struct HomeView: View {
     @State private var isSearching = false
     /// Only after a tap on the card, the page says that nothing is open.
     @State private var hasAskedForLocation = false
+    /// The card with the button stays after the permission, and shows that the app searches for places.
+    @State private var isSearchOver = false
+    @State private var hasJustFound = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Group {
             if isSearching { SearchResults(kind: .everything, query: $query) } else { overview }
         }
         .navigationTitle(.appTitle)
-        .toolbarTitleDisplayMode(.inlineLarge)
+        .toolbarTitleDisplayMode(.large)
         .searchable(
             text: $query,
             isPresented: $isSearching,
-            placement: .navigationBarDrawer(displayMode: .always),
+            placement: .navigationBarDrawer(displayMode: .automatic),
             prompt: .searchAllHint
         )
         .onSubmit(of: .search) { model.searches.add(query, to: .everything) }
@@ -46,7 +50,7 @@ struct HomeView: View {
             events
             articles
             Section {
-                InfoCard(title: .donationTitle, text: .donationText, icon: "heart") {
+                InfoCard(title: .donationTitle, text: .donationText, icon: WebLink.donate.icon) {
                     Link(destination: WebLink.donate.url) { Text(.donate).frame(maxWidth: .infinity) }
                         .buttonStyle(.borderedProminent)
                         .foregroundStyle(Color(.onAccent))
@@ -55,41 +59,63 @@ struct HomeView: View {
         }
         .contentMargins(.top, 12, for: .scrollContent)
         .refreshable { await model.load(force: true) }
+        .task(id: isPermitted) { await searchNearby() }
     }
 
     private func hasFailed(whenEmpty: Bool) -> Bool {
         model.parts.contains { $0.state == .failed && $0.isEmpty == whenEmpty }
     }
 
+    private var isPermitted: Bool { hasAskedForLocation && model.location.isAuthorized }
+
+    private var isSearchingNearby: Bool { isPermitted && !isSearchOver }
+
+    private func searchNearby() async {
+        if !isSearchingNearby { return }
+        let end = ContinuousClock.now + longestSearch
+        if !reduceMotion { try? await Task.sleep(for: shortestSearch) }
+        while !hasResult && ContinuousClock.now < end && !Task.isCancelled {
+            try? await Task.sleep(for: .milliseconds(100))
+        }
+        if Task.isCancelled { return }
+        hasJustFound = true
+        withAnimation(reduceMotion ? nil : .default) { isSearchOver = true }
+        // Later, the places are there at once when they come back to the screen.
+        try? await Task.sleep(for: .seconds(1))
+        hasJustFound = false
+    }
+
+    private var hasResult: Bool {
+        let places = model.places
+        return model.location.position != nil && !(places.state.places.isEmpty && places.loadState == .loading)
+    }
+
     @ViewBuilder
     private var nearby: some View {
-        if let position = model.location.position {
+        if isSearchingNearby || model.location.authorization == .notDetermined {
+            Section {
+                NearbyCard(isSearching: isSearchingNearby) {
+                    hasAskedForLocation = true
+                    model.location.requestPermission()
+                }
+                .listRowInsets(EdgeInsets())
+            }
+        } else if let position = model.location.position {
             let all = model.places.state.places
             let places = all.openNearby(position, now: model.now).prefix(itemCount)
             if !places.isEmpty || hasAskedForLocation && !all.isEmpty {
                 Section {
                     if places.isEmpty { Text(.nothingOpenNearby) }
                     if model.today.isPublicHolidayInBerlin { Hint.holiday }
-                    ForEach(places) { place in
-                        PlaceLink(place: place)
+                    ForEach(Array(places.enumerated()), id: \.element.id) { index, place in
+                        PlaceLink(place: place).modifier(SlidingIn(index: index, isActive: hasJustFound))
                     }
                 } header: { SectionHeader(title: .openNearby) }
                 .headerProminence(.increased)
             }
-        } else if model.location.authorization == .notDetermined {
-            Section {
-                InfoCard(title: .openNearby, text: .nearbyCardText, icon: "location") {
-                    Button {
-                        hasAskedForLocation = true
-                        model.location.requestPermission()
-                    } label: {
-                        Text(.nearbyCardAction).frame(maxWidth: .infinity)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .foregroundStyle(Color(.onAccent))
-                    .accessibilityIdentifier("nearby-card")
-                }
-            }
+        } else if isPermitted {
+            Section { Text(.locationNotFound) } header: { SectionHeader(title: .openNearby) }
+                .headerProminence(.increased)
         }
     }
 

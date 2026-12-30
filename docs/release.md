@@ -45,7 +45,8 @@ applies to every release.
 - [ ] Update from the Play Store version to the new one. The favorites must still be there. This needs
   the real signing key.
 - [ ] Add an event to Google Calendar on a phone with an account.
-- [ ] Use the app with the screen reader TalkBack.
+- [ ] Use the app with the screen readers TalkBack and VoiceOver on a phone. On 2026-12-30, the names of all controls on the
+  main pages were checked in an emulator and a simulator, and TalkBack read the start page and the map with its list.
 - [x] Look at the app on a tablet, upright and sideways (done in the emulator on 2026-12-27).
 - [ ] Zoom the map and the photos with two fingers.
 - [ ] Check the viewing direction on the map outdoors.

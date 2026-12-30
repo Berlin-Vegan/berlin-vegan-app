@@ -4,14 +4,13 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -39,18 +38,16 @@ internal fun FavoriteButton(isFavorite: Boolean, onToggle: () -> Unit) {
     val haptics = LocalHapticFeedback.current
     val label = stringResource(if (isFavorite) Res.string.remove_favorite else Res.string.add_favorite)
     WithTooltip(label) {
-        IconToggleButton(
-            checked = isFavorite,
-            onCheckedChange = { isChecked ->
-                val feedback = if (isChecked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff
+        // Not a toggle button. TalkBack would say "on, remove from favorites".
+        IconButton(
+            onClick = {
+                val feedback = if (isFavorite) HapticFeedbackType.ToggleOff else HapticFeedbackType.ToggleOn
                 haptics.performHapticFeedback(feedback)
                 scope.launch { scale.animateTo(1f, Bounce, initialVelocity = BOUNCE_SPEED) }
                 onToggle()
             },
-            colors = IconButtonDefaults.iconToggleButtonColors(
-                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                checkedContainerColor = Color.Transparent,
-                checkedContentColor = MaterialTheme.colorScheme.primary,
+            colors = IconButtonDefaults.iconButtonColors(
+                contentColor = with(MaterialTheme.colorScheme) { if (isFavorite) primary else onSurfaceVariant },
             ),
         ) {
             Icon(

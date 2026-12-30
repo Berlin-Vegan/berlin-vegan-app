@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -25,7 +25,6 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -34,7 +33,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -47,7 +48,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.datetime.LocalDateTime
-import org.berlinvegan.app.CardPhotoShape
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadState
 import org.berlinvegan.app.PlaceholderBox
@@ -59,6 +59,7 @@ import org.berlinvegan.app.SmallImageSize
 import org.berlinvegan.app.SmallLabel
 import org.berlinvegan.app.WebImage
 import org.berlinvegan.app.cardArea
+import org.berlinvegan.app.heading
 import org.berlinvegan.app.movingPhoto
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
@@ -66,25 +67,29 @@ import org.berlinvegan.app.resources.add_location_alt
 import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.holiday_hint
 import org.berlinvegan.app.resources.location_on
-import org.berlinvegan.app.resources.nearby
-import org.berlinvegan.app.resources.place_count
 import org.berlinvegan.app.resources.place_new
 import org.berlinvegan.app.resources.show_details
 import org.berlinvegan.app.resources.sort_by_distance
-import org.berlinvegan.app.resources.sorted_by_distance
-import org.berlinvegan.app.resources.sorted_by_name
 import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.suggest_place_action
 import org.berlinvegan.app.resources.suggest_place_text
 import org.berlinvegan.app.resources.suggest_place_title
 import org.jetbrains.compose.resources.painterResource
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Shorter drags in the panel count as an accident. */
 private val MinSwipe = 40.dp
 
-/** The same places as on the map, the nearest first if the [position] of the user is known. */
+/** While the list slides in, each card is this much further behind the one above it. */
+private val CardDelay = 40.dp
+
+/** More cards are not on the screen of a phone. */
+private const val DELAYED_CARDS = 8
+
+/**
+ * The same places as on the map, the nearest first if the [position] of the user is known. The list slides in from
+ * below while [openness] goes from 0 to 1.
+ */
 @Composable
 internal fun PlacesList(
     viewModel: PlacesViewModel,
@@ -92,20 +97,17 @@ internal fun PlacesList(
     visiblePlaces: List<Place>,
     position: Coordinates?,
     now: LocalDateTime,
+    listState: LazyListState,
+    openness: () -> Float,
     contentPadding: PaddingValues,
+    onSortByDistance: () -> Unit,
     onOpenPlace: (String) -> Unit,
     onSuggestPlace: () -> Unit,
-    modifier: Modifier = Modifier,
 ) {
     val places = remember(visiblePlaces, position) { visiblePlaces.sortedFor(position) }
-    // Starts at the top after a new search. Coming back from a place keeps the scroll position.
-    val listState = rememberSaveable(
-        viewModel.query, state.kind, state.filter, position != null,
-        saver = LazyListState.Saver,
-    ) { LazyListState() }
 
     LazyColumn(
-        modifier = modifier.fillMaxSize().cardArea(),
+        modifier = Modifier.fillMaxSize().cardArea().graphicsLayer { translationY = size.height * (1 - openness()) },
         state = listState,
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -114,8 +116,16 @@ internal fun PlacesList(
         if (state.loadState == LoadState.Failed && state.places.isNotEmpty()) {
             item(key = "stored-data") { Hint(stringResource(Res.string.stored_data)) }
         }
-        items(places, key = { it.id }) { place ->
+        // With a position, the distances in the cards show the order.
+        if (position == null) heading(Res.string.all_places, Res.string.sort_by_distance, onSortByDistance)
+        itemsIndexed(places, key = { _, place -> place.id }) { index, place ->
             PlaceListItem(
+                modifier = Modifier.graphicsLayer {
+                    // Otherwise, scrolling would move each card again.
+                    if (openness() == 1f) return@graphicsLayer
+                    val row = (index - listState.firstVisibleItemIndex).coerceIn(0, DELAYED_CARDS)
+                    translationY = row * CardDelay.toPx() * (1 - openness())
+                },
                 place = place,
                 distance = position?.distanceTo(place.coordinates),
                 now = now,
@@ -131,51 +141,16 @@ internal fun PlacesList(
     }
 }
 
-/** Lower than the handle from Material, which takes 48 dp away from the map. */
+/** Starts at the top after a new search. Coming back from a place or the map keeps the scroll position. */
 @Composable
-internal fun SheetHandle(modifier: Modifier = Modifier) {
-    Box(
-        modifier
-            .padding(top = 12.dp, bottom = 8.dp)
-            .size(width = 32.dp, height = 4.dp)
-            .background(MaterialTheme.colorScheme.outline, CircleShape),
-    )
-}
-
-/** Always visible, also while the list is closed. */
-@Composable
-internal fun PlacesListHeading(
-    count: Int,
-    isSortedByDistance: Boolean,
-    onSortByDistance: () -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(if (isSortedByDistance) Res.string.nearby else Res.string.all_places),
-                modifier = Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleLarge,
-            )
-            val order = stringResource(
-                if (isSortedByDistance) Res.string.sorted_by_distance else Res.string.sorted_by_name,
-            )
-            RollingCount(
-                text = "${pluralStringResource(Res.plurals.place_count, count, count)}, $order",
-                count = count,
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        if (!isSortedByDistance) {
-            TextButton(onClick = onSortByDistance) { Text(stringResource(Res.string.sort_by_distance)) }
-        }
+internal fun rememberPlacesListState(query: String, state: PlacesUiState, isSortedByDistance: Boolean): LazyListState =
+    rememberSaveable(query, state.kind, state.filter, isSortedByDistance, saver = LazyListState.Saver) {
+        LazyListState()
     }
-}
 
 /**
  * The place that is selected on the map. A swipe up opens its page, a swipe down closes the panel. It has
- * no handle, because it does not follow the finger like the list.
+ * no handle, because it does not follow the finger.
  */
 @Composable
 internal fun SelectedPlacePanel(
@@ -190,7 +165,7 @@ internal fun SelectedPlacePanel(
 ) {
     val currentOnOpen by rememberUpdatedState(onOpen)
     val currentOnClose by rememberUpdatedState(onClose)
-    Column(
+    Row(
         Modifier
             .pointerInput(place.id) {
                 var dragged = 0f
@@ -208,11 +183,10 @@ internal fun SelectedPlacePanel(
             .then(modifier)
             .cardArea()
             .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            SmallPhoto(place, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp))
-            PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
-        }
+        SmallPhoto(place, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp))
+        PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
     }
 }
 
@@ -230,7 +204,7 @@ private fun SmallPhoto(place: Place, modifier: Modifier) {
     }
 }
 
-/** The photo is above the text, or small and next to it if the card [isCompact], as for articles. */
+/** The photo is small and next to the text, so many places fit on the screen. */
 @Composable
 internal fun PlaceListItem(
     place: Place,
@@ -239,29 +213,21 @@ internal fun PlaceListItem(
     isFavorite: Boolean,
     onToggleFavorite: () -> Unit,
     onClick: () -> Unit,
-    isCompact: Boolean = false,
+    modifier: Modifier = Modifier,
 ) {
-    RaisedCard(onClick = onClick) {
-        if (isCompact) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                SmallPhoto(place, Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
-                PlaceSummary(
-                    place, distance, now, isFavorite, onToggleFavorite,
-                    startPadding = if (place.photos.isEmpty()) 16.dp else 12.dp,
-                    nameStyle = MaterialTheme.typography.titleMedium,
-                )
-            }
-        } else {
-            place.photos.firstOrNull()?.let { photo ->
-                val modifier = Modifier.fillMaxWidth().height(160.dp).movingPhoto(place.id, CardPhotoShape)
-                WebImage(photo.url, contentDescription = null, modifier)
-            }
-            PlaceSummary(place, distance, now, isFavorite, onToggleFavorite)
+    RaisedCard(modifier = modifier, onClick = onClick) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            SmallPhoto(place, Modifier.padding(start = 12.dp, top = 12.dp, bottom = 12.dp))
+            PlaceSummary(
+                place, distance, now, isFavorite, onToggleFavorite,
+                startPadding = if (place.photos.isEmpty()) 16.dp else 12.dp,
+                nameStyle = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }
 
-/** A compact entry with a photo. */
+/** An entry with a photo. */
 @Composable
 internal fun PlacePlaceholder() = PlaceholderCard {
     Row(
