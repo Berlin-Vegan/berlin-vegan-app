@@ -5,14 +5,32 @@ let stammtischPage = "\(website)/aktivitaeten/berlin-vegan-stammtisch/"
 /// One date of an event. A recurring event is a list of these. `start` and `end` are local times in Berlin.
 /// An event for whole days ends at midnight after its last day.
 public struct Event: Identifiable, Hashable, Codable, Sendable {
-    public var id: String
-    public var title: String
-    public var start: LocalDateTime
-    public var end: LocalDateTime
-    public var isAllDay = false
-    public var location: String?
-    public var description: String?
-    public var website: String?
+    public internal(set) var id: String
+    public let title: String
+    public internal(set) var start: LocalDateTime
+    public internal(set) var end: LocalDateTime
+    public let isAllDay: Bool
+    public let location: String?
+    public let description: String?
+    public let website: String?
+
+    /// Everything that the search looks at. All dates of a recurring event share it.
+    private let searchText: String
+
+    init(
+        id: String, title: String, start: LocalDateTime, end: LocalDateTime, isAllDay: Bool = false,
+        location: String? = nil, description: String? = nil, website: String? = nil
+    ) {
+        self.id = id
+        self.title = title
+        self.start = start
+        self.end = end
+        self.isAllDay = isAllDay
+        self.location = location
+        self.description = description
+        self.website = website
+        searchText = [title, location, description].compactMap(\.self).joined(separator: "\n").simplified()
+    }
 
     var duration: TimeInterval { end.inUTC.timeIntervalSince(start.inUTC) }
 
@@ -23,6 +41,9 @@ public struct Event: Identifiable, Hashable, Codable, Sendable {
         guard isLong else { return start.date }
         return end.time == .midnight ? end.date.adding(.day, -1) : end.date
     }
+
+    /// The heading above the event in a list. One that has already started is listed under today.
+    public func listedDay(today: LocalDate) -> LocalDate { max(start.date, today) }
 
     /// True for the regular meeting of Berlin-Vegan itself. Others also have a "Stammtisch". With anything else in the
     /// title it can be canceled, so the app must not invite people to it.
@@ -40,9 +61,7 @@ public struct Event: Identifiable, Hashable, Codable, Sendable {
     public var calendarText: String { [website, description].compactMap(\.self).joined(separator: "\n\n") }
 
     /// True if every word of `query` is in the title, location or description.
-    public func matches(_ query: String) -> Bool {
-        [title, location, description].compactMap(\.self).joined(separator: "\n").simplified().containsWords(query)
-    }
+    public func matches(_ query: String) -> Bool { searchText.containsWords(query) }
 }
 
 /// The events of one day in a list.
@@ -61,15 +80,15 @@ extension [Event] {
     public func onEachDay(_ now: LocalDateTime) -> [LocalDate: [Event]] {
         var days: [LocalDate: [Event]] = [:]
         for event in upcoming(now) {
-            let first = Swift.max(event.start.date, now.date)
+            let first = event.listedDay(today: now.date)
             for day in (first...Swift.max(first, event.lastDay)).days { days[day, default: []].append(event) }
         }
         return days
     }
 
-    /// Each upcoming event only once. If it has already started, it is listed under today.
+    /// Each upcoming event only once.
     public func upcomingByDay(_ now: LocalDateTime) -> [EventDay] {
-        Dictionary(grouping: upcoming(now)) { Swift.max($0.start.date, now.date) }
+        Dictionary(grouping: upcoming(now)) { $0.listedDay(today: now.date) }
             .map { EventDay(day: $0.key, events: $0.value) }
             .sorted { $0.day }
     }

@@ -58,17 +58,16 @@ public struct ArticlesRepository: Sendable {
     /// The text as HTML. It is downloaded again only after somebody has edited the article.
     @concurrent
     public func loadContent(_ article: Article) async throws -> String {
-        // The first line of the file says which version it is, the rest is the text.
         let name = "article-\(article.id).html"
-        let stored = ignoringErrors("Reading \(name)") { try files.read(name)?.splitFirstLine() }
-        let storedText = stored.map { String(decoding: $0.1, as: UTF8.self) }
-        if let storedText, stored?.0 == article.modified { return storedText }
+        let stored = ignoringErrors("Reading \(name)") { try files.readVersioned(name) }
+        let storedText = stored.map { String(decoding: $0.content, as: UTF8.self) }
+        if let storedText, stored?.version == article.modified { return storedText }
 
         guard let content = await awaitIgnoringErrors("Loading \(name)", { try await loadText("posts/\(article.id)") }) else {
             guard let storedText else { throw AppError("\(name) is not available") }
             return storedText
         }
-        ignoringErrors("Storing \(name)") { try files.write(name, Data("\(article.modified)\n\(content)".utf8)) }
+        ignoringErrors("Storing \(name)") { try files.writeVersioned(name, version: article.modified, Data(content.utf8)) }
         return content
     }
 

@@ -61,9 +61,7 @@ extension Photo {
 }
 
 extension Sequence<ArticleBlock> {
-    public var photoCount: Int { photos.count }
-
-    fileprivate var photos: [Photo] {
+    public var photos: [Photo] {
         flatMap { block in if case .images(let photos) = block { photos } else { [Photo]() } }
     }
 }
@@ -209,10 +207,7 @@ private struct ArticleParser {
         if let width = Int(try image.attr("width")), let height = Int(try image.attr("height")), width > 0, height > 0 {
             size = (width, height)
         }
-        // `max` returns the last one of several equal sizes.
-        let largest = sources.reduce(nil as (url: String, width: Int)?) { best, source in
-            if let best, best.width >= source.width { best } else { source }
-        }
+        let largest = sources.max { $0.width < $1.width }
         return Photo(
             url: url, width: size.width, height: size.height, caption: try caption(image), largeURL: largest?.url
         )

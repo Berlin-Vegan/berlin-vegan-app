@@ -33,11 +33,21 @@ public struct FileStore: Sendable {
     }
 
     /// Nil if the file is missing or damaged.
-    func readJSON<T: Decodable>(_ name: String, as type: T.Type = T.self) -> T? {
-        ignoringErrors("Reading \(name)") { try read(name).map { try JSONDecoder().decode(type, from: $0) } }
+    func readJSON<T: Decodable>(_ name: String) -> T? {
+        ignoringErrors("Reading \(name)") { try read(name).map { try JSONDecoder().decode(T.self, from: $0) } }
     }
 
     func writeJSON(_ name: String, _ value: some Encodable) throws {
         try write(name, JSONEncoder().encode(value))
+    }
+
+    /// The first line of the file is its version, the rest is the content. Nil if there is no such file.
+    func readVersioned(_ name: String) throws -> (version: String, content: Data)? {
+        guard let data = try read(name), let end = data.firstIndex(of: UInt8(ascii: "\n")) else { return nil }
+        return (String(decoding: data[..<end], as: UTF8.self), Data(data[(end + 1)...]))
+    }
+
+    func writeVersioned(_ name: String, version: String, _ content: Data) throws {
+        try write(name, Data("\(version)\n".utf8) + content)
     }
 }

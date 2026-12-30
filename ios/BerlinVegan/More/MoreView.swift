@@ -105,12 +105,8 @@ struct WebsitePageView: View {
         }
         .contentMargins(.top, 16, for: .scrollContent)
         .navigationTitle(page.label)
-        .task(id: attempt) {
-            if case .loaded = content { return }
-            content = .loading
-            let repository = model.articlesRepository
-            let id = page.rawValue
-            content = await PageContent.load(mainPhoto: nil) { try await repository.loadPage(id) }
+        .loads($content, attempt: attempt) {
+            [repository = model.articlesRepository, id = page.rawValue] in try await repository.loadPage(id)
         }
     }
 

@@ -30,6 +30,21 @@ enum PageContent {
     }
 }
 
+extension View {
+    /// Loads the `content` of a page, and again with each new `attempt`.
+    func loads(
+        _ content: Binding<PageContent>, attempt: Int, mainPhoto: Photo? = nil,
+        html: @escaping @Sendable () async throws -> String
+    ) -> some View {
+        task(id: attempt) {
+            // It runs again when the user comes back to this page, which has to stay as it was.
+            if case .loaded = content.wrappedValue { return }
+            content.wrappedValue = .loading
+            content.wrappedValue = await PageContent.load(mainPhoto: mainPhoto, html)
+        }
+    }
+}
+
 private struct ArticlePage: View {
     let article: Article
 
@@ -40,9 +55,7 @@ private struct ArticlePage: View {
 
     var body: some View {
         TextPage(selection: $photoSelection) {
-            if let photo = mainPhoto {
-                PhotoButton(photos: photos, index: 0, aspectRatio: photo.aspectRatio, selection: $photoSelection)
-            }
+            if mainPhoto != nil { PhotoButton(photos: photos, index: 0, selection: $photoSelection) }
             Text(article.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
             Text([article.date.text(today: model.today), article.author].compactMap(\.self).joined(separator: " · "))
                 .font(.subheadline)
@@ -56,13 +69,8 @@ private struct ArticlePage: View {
         .toolbar {
             if let url = URL(string: article.link) { ShareLink(item: url, subject: Text(article.title)) }
         }
-        .task(id: attempt) {
-            // It runs again when the user comes back to this page, which has to stay as it was.
-            if case .loaded = content { return }
-            content = .loading
-            let repository = model.articlesRepository
-            let article = article
-            content = await PageContent.load(mainPhoto: article.mainPhoto) { try await repository.loadContent(article) }
+        .loads($content, attempt: attempt, mainPhoto: article.mainPhoto) {
+            [repository = model.articlesRepository, article] in try await repository.loadContent(article)
         }
     }
 
@@ -90,7 +98,7 @@ struct Blocks: View {
     @Binding var selection: PhotoSelection?
 
     var body: some View {
-        ForEach(blocks.indices, id: \.self) { view(for: blocks[$0], firstPhoto: photos.count - blocks[$0...].photoCount) }
+        ForEach(blocks.indices, id: \.self) { view(for: blocks[$0], firstPhoto: photos.count - blocks[$0...].photos.count) }
     }
 
     @ViewBuilder

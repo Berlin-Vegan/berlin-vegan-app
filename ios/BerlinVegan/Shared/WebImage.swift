@@ -8,7 +8,6 @@ actor ImageLoader {
     private let session: URLSession
     // NSCache is safe to use from several threads.
     private nonisolated(unsafe) let images = NSCache<NSString, UIImage>()
-    private var loading: [String: Task<UIImage?, Never>] = [:]
 
     private init() {
         let configuration = URLSessionConfiguration.default
@@ -24,18 +23,12 @@ actor ImageLoader {
         images.object(forKey: key(address, maxPixels) as NSString)
     }
 
+    /// Stops the download if the task is canceled, for example because the row has left the screen.
     func image(_ address: String, maxPixels: Int) async -> UIImage? {
         if let image = known(address, maxPixels: maxPixels) { return image }
-        let key = key(address, maxPixels)
-        if let task = loading[key] { return await task.value }
-        let task = Task { await download(address, maxPixels: maxPixels) }
-        loading[key] = task
-        let image = await task.value
-        loading[key] = nil
-        if let image {
-            let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
-            images.setObject(image, forKey: key as NSString, cost: cost)
-        }
+        guard let image = await download(address, maxPixels: maxPixels) else { return nil }
+        let cost = Int(image.size.width * image.size.height * image.scale * image.scale * 4)
+        images.setObject(image, forKey: key(address, maxPixels) as NSString, cost: cost)
         return image
     }
 

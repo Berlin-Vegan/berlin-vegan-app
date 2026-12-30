@@ -98,9 +98,9 @@ extension NSTextCheckingResult {
 
 extension Sequence {
     /// Keeps only the first element for each key.
-    func distinct(by key: (Element) -> some Hashable) -> [Element] {
-        var known = Set<AnyHashable>()
-        return filter { known.insert(AnyHashable(key($0))).inserted }
+    func distinct<Key: Hashable>(by key: (Element) -> Key) -> [Element] {
+        var known = Set<Key>()
+        return filter { known.insert(key($0)).inserted }
     }
 
     /// Elements with the same key keep their order.

@@ -59,7 +59,7 @@ struct LinkRow: View {
                 Image(systemName: isEmail ? "envelope" : "arrow.up.right")
                     .font(.footnote.weight(.semibold))
                     .foregroundStyle(Color(.tertiaryLabel))
-                    .accessibilityLabel(isEmail ? Text(.opensEmailApp) : Text(verbatim: ""))
+                    .accessibilityLabel(.opensEmailApp)
                     .accessibilityHidden(!isEmail)
             }
         }

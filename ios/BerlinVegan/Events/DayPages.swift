@@ -4,7 +4,7 @@ import SwiftUI
 /// The events of the selected day below the month. A swipe shows the next day or the one before.
 struct DayPages: View {
     @Binding var selectedDay: LocalDate
-    let days: ClosedRange<LocalDate>
+    let days: [LocalDate]
     let events: [LocalDate: [Event]]
 
     @State private var shownDay: LocalDate?
@@ -14,7 +14,7 @@ struct DayPages: View {
     /// Leaves space for a swipe below a day with few events.
     private static let minHeight: CGFloat = 320
 
-    init(selectedDay: Binding<LocalDate>, days: ClosedRange<LocalDate>, events: [LocalDate: [Event]]) {
+    init(selectedDay: Binding<LocalDate>, days: [LocalDate], events: [LocalDate: [Event]]) {
         _selectedDay = selectedDay
         self.days = days
         self.events = events
@@ -24,7 +24,7 @@ struct DayPages: View {
     var body: some View {
         ScrollView(.horizontal) {
             LazyHStack(alignment: .top, spacing: 0) {
-                ForEach(days.days, id: \.self) { day in
+                ForEach(days, id: \.self) { day in
                     DayPage(day: day, events: events[day] ?? [])
                         .fixedSize(horizontal: false, vertical: true)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[day] = $0 }

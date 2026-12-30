@@ -37,7 +37,9 @@ public struct PlaceFilter: Hashable, Sendable {
 }
 
 extension Set {
-    mutating func toggle(_ item: Element) {
-        if remove(item) == nil { insert(item) }
+    /// Lets a switch add and remove one element.
+    public subscript(contains element: Element) -> Bool {
+        get { contains(element) }
+        set { if newValue { insert(element) } else { remove(element) } }
     }
 }

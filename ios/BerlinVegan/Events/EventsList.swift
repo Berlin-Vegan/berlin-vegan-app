@@ -8,6 +8,7 @@ struct EventsList: View {
 
     var body: some View {
         let days = model.events.items.upcomingByDay(model.now)
+        let allDays = (model.today...(days.last?.day ?? model.today)).days
         return ScrollViewReader { scroll in
             PageList {
                 LoaderMessages(loader: model.events, message: .eventsLoadFailed)
@@ -18,7 +19,7 @@ struct EventsList: View {
             .refreshable { await model.events.load(force: true) }
             .safeAreaBar(edge: .top, spacing: 0) {
                 if !days.isEmpty {
-                    DayStrip(days: days, today: model.today, position: position) { day in
+                    DayStrip(days: days, allDays: allDays, today: model.today, position: position) { day in
                         position.day = day
                         // Without an animation, which would load all the days in between.
                         scroll.scrollTo(day, anchor: .top)

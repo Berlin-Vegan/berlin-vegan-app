@@ -63,7 +63,7 @@ public final class PlacesModel {
     public func isFavorite(_ id: Place.ID) -> Bool { state.favorites.contains(id) }
 
     public func toggleFavorite(_ id: Place.ID) {
-        state.favorites.toggle(id)
+        state.favorites[contains: id].toggle()
         let isFavorite = isFavorite(id)
         let repository = favoritesRepository
         // One at a time, so the last change wins.

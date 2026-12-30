@@ -4,6 +4,8 @@ import SwiftUI
 /// The days in a row above the list. It follows the list, and a tap leads to the events of a day.
 struct DayStrip: View {
     let days: [EventDay]
+    /// Also those without events. Calculating them takes too long to repeat it while the list scrolls.
+    let allDays: [LocalDate]
     let today: LocalDate
     let position: ListPosition
     let onSelect: (LocalDate) -> Void
@@ -21,7 +23,7 @@ struct DayStrip: View {
         let eventCounts = Dictionary(uniqueKeysWithValues: days.map { ($0.day, $0.events.count) })
         ScrollView(.horizontal) {
             LazyHStack(spacing: 4) {
-                ForEach((today...(days.last?.day ?? today)).days, id: \.self) { day in
+                ForEach(allDays, id: \.self) { day in
                     let count = eventCounts[day] ?? 0
                     Button { onSelect(day) } label: {
                         DayCell(

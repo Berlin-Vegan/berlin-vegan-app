@@ -3,8 +3,8 @@ import javax.xml.parsers.DocumentBuilderFactory
 import org.w3c.dom.Element
 
 /**
- * Writes the texts of the app as a string catalog for Xcode, so that each text exists only once. The items of a list
- * get their index, for example "months_0". A text without a translation is the same in all languages.
+ * Writes the texts of the app as a string catalog for Xcode, so that each text exists only once. A text without a
+ * translation is the same in all languages.
  */
 @CacheableTask
 abstract class ExportTextsForIos : DefaultTask() {
@@ -28,9 +28,8 @@ abstract class ExportTextsForIos : DefaultTask() {
             when (element.tagName) {
                 "string" -> put(name, mapOf("" to element.text(name)))
                 "plurals" -> put(name, element.elements().associate { it.getAttribute("quantity") to it.text(name) })
-                "string-array" -> element.elements().forEachIndexed { index, item ->
-                    put("${name}_$index", mapOf("" to item.text(name)))
-                }
+                // The names of days and months. iOS has its own.
+                "string-array" -> Unit
                 else -> throw GradleException("$name: unknown element ${element.tagName}")
             }
         }

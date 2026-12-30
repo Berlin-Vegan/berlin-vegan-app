@@ -56,8 +56,7 @@ struct EventRow: View {
         let today = model.today
         let time = event.timeText(today: today)
         guard showsDay else { return time }
-        // An event that has already started is listed under today.
-        let day = max(event.start.date, today)
+        let day = event.listedDay(today: today)
         let dayText = day == today ? String(localized: .todayShort) : day.textWithWeekday(today: today)
         return "\(dayText) · \(time)"
     }
