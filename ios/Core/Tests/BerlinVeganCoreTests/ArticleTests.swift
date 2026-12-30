@@ -91,7 +91,7 @@ struct ArticleContentTests {
             "Text", "images https://example.org/b.jpg", "More", "images https://example.org/c.jpg",
         ])
         #expect(content.photos.count == 3)
-        #expect(content.photos.count - content.blocks.photoCount == 1)
+        #expect(content.photos.count - content.blocks.photos.count == 1)
 
         // Nothing is left of the last block, and other photos stay in the text.
         #expect(try self.content(html, "c").blocks.map(outline).last == "More")

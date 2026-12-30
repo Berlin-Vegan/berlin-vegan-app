@@ -45,30 +45,22 @@ public actor PlacesRepository {
         if let lastModified = response.http.value(forHTTPHeaderField: "Last-Modified") {
             copies[kind] = Copy(lastModified: lastModified, places: places)
             ignoringErrors("Storing \(kind.fileName)") {
-                try files.write(kind.fileName, Data("\(lastModified)\n".utf8) + response.data)
+                try files.writeVersioned(kind.fileName, version: lastModified, response.data)
             }
         }
         return places
     }
 
-    /// The first line of a stored file is the date from the server, the rest is the original JSON. If the
-    /// file is unusable, the app can still download the places.
+    /// The version of a stored file is the date from the server, the content is the original JSON. If the file is
+    /// unusable, the app can still download the places.
     private func copy(of kind: PlaceKind) -> Copy? {
         if let copy = copies[kind] { return copy }
         let copy = ignoringErrors("Reading \(kind.fileName)") { () -> Copy? in
-            guard let (lastModified, json) = try files.read(kind.fileName)?.splitFirstLine() else { return nil }
-            return Copy(lastModified: lastModified, places: try parsePlaces(json, kind: kind))
+            guard let stored = try files.readVersioned(kind.fileName) else { return nil }
+            return Copy(lastModified: stored.version, places: try parsePlaces(stored.content, kind: kind))
         }
         copies[kind] = copy
         return copy
-    }
-}
-
-extension Data {
-    /// The first line as text and everything after it.
-    func splitFirstLine() -> (String, Data)? {
-        guard let end = firstIndex(of: UInt8(ascii: "\n")) else { return nil }
-        return (String(decoding: self[..<end], as: UTF8.self), Data(self[(end + 1)...]))
     }
 }
 

@@ -17,7 +17,7 @@ public actor FavoritesRepository {
 
     public func save(_ placeID: String, isFavorite: Bool) throws {
         var favorites = load()
-        if isFavorite { favorites.insert(placeID) } else { favorites.remove(placeID) }
+        favorites[contains: placeID] = isFavorite
         try files.writeJSON(fileName, favorites)
     }
 }

@@ -57,14 +57,6 @@ extension View {
     fileprivate func messageCard() -> some View { padding().glassEffect(in: .rect(cornerRadius: 20)) }
 }
 
-extension Set {
-    /// Lets a switch add and remove one element.
-    fileprivate subscript(contains element: Element) -> Bool {
-        get { contains(element) }
-        set { if newValue { insert(element) } else { remove(element) } }
-    }
-}
-
 private struct Chip: View {
     let label: LocalizedStringResource
     let icon: String?

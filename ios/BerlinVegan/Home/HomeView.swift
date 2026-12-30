@@ -48,6 +48,8 @@ struct HomeView: View {
             Section {
                 InfoCard(title: .donationTitle, text: .donationText, icon: "heart") {
                     Link(destination: WebLink.donate.url) { Text(.donate).frame(maxWidth: .infinity) }
+                        .buttonStyle(.borderedProminent)
+                        .foregroundStyle(Color(.onAccent))
                 }
             }
         }
@@ -83,6 +85,8 @@ struct HomeView: View {
                     } label: {
                         Text(.nearbyCardAction).frame(maxWidth: .infinity)
                     }
+                    .buttonStyle(.borderedProminent)
+                    .foregroundStyle(Color(.onAccent))
                     .accessibilityIdentifier("nearby-card")
                 }
             }
@@ -172,24 +176,5 @@ private struct MapCard: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("map-card")
-    }
-}
-
-/// Explains something and has one button.
-private struct InfoCard<Action: View>: View {
-    let title: LocalizedStringResource
-    let text: LocalizedStringResource
-    let icon: String
-    @ViewBuilder let action: Action
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label { Text(title).font(.headline) } icon: { Image(systemName: icon).foregroundStyle(.tint) }
-            Text(text).font(.subheadline)
-            action
-                .buttonStyle(.borderedProminent)
-                .foregroundStyle(Color(.onAccent))
-        }
-        .padding(.vertical, 4)
     }
 }

@@ -13,7 +13,14 @@ final class PagesTests: XCTestCase {
     private enum Tab: Int { case home, map, events, magazine, more }
 
     @MainActor
-    private func open(_ tab: Tab) { app.tabBars.buttons.element(boundBy: tab.rawValue).tap() }
+    private func open(_ tab: Tab) {
+        // After scrolling down, the bar at the bottom is small, and the first tap only opens it.
+        if app.tabBars.buttons.count == 1 {
+            app.tabBars.buttons.firstMatch.tap()
+            sleep(1)
+        }
+        app.tabBars.buttons.element(boundBy: tab.rawValue).tap()
+    }
 
     @MainActor
     private func waitFor(_ element: XCUIElement, _ line: UInt = #line) {
@@ -213,8 +220,7 @@ final class PagesTests: XCTestCase {
 
         app.swipeDown()
         sleep(1)
-        openTabBar()
-        app.tabBars.buttons.element(boundBy: 2).tap()
+        open(.events)
         sleep(1)
         XCTAssertEqual(selected.firstMatch.identifier, today)
         app.segmentedControls.buttons.element(boundBy: 0).tap()
@@ -222,15 +228,6 @@ final class PagesTests: XCTestCase {
         app.cells.element(boundBy: 1).tap()
         sleep(1)
         takePicture("event")
-    }
-
-    /// After scrolling down, the bar at the bottom is small, and the first tap only opens it.
-    @MainActor
-    private func openTabBar() {
-        if app.tabBars.buttons.count == 1 {
-            app.tabBars.buttons.firstMatch.tap()
-            sleep(1)
-        }
     }
 
     /// With large text, the heading of the day is behind the bar at the bottom.
@@ -303,7 +300,6 @@ final class PagesTests: XCTestCase {
         // The page stays as it was while another section is open.
         let text = app.staticTexts.allElementsBoundByIndex.first { $0.isHittable && $0.label.count > 40 }!
         let (label, position) = (text.label, text.frame.minY)
-        openTabBar()
         open(.more)
         sleep(1)
         open(.magazine)

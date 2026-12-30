@@ -123,7 +123,7 @@ final class PlaceAnnotation: NSObject, MKAnnotation {
     let coordinate: CLLocationCoordinate2D
     let title: String?
     let color: UIColor
-    private let place: Place
+    fileprivate let place: Place
 
     var id: Place.ID { place.id }
 
@@ -150,6 +150,6 @@ final class PlaceAnnotation: NSObject, MKAnnotation {
 extension [PlaceAnnotation] {
     fileprivate var isAtOneAddress: Bool {
         guard let first else { return false }
-        return allSatisfy { MKMapPoint($0.coordinate).distance(to: MKMapPoint(first.coordinate)) < sameAddressMeters }
+        return allSatisfy { $0.place.coordinates.distance(to: first.place.coordinates) < sameAddressMeters }
     }
 }

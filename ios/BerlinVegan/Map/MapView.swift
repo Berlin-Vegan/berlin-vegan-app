@@ -156,20 +156,14 @@ private struct PlacesList: View {
             .headerProminence(.increased)
             // The form of the website does not take shops.
             if model.places.kind == .restaurant && !model.places.state.places.isEmpty {
-                Section { SuggestPlace() }
+                let link = WebLink.reportPlace
+                Section {
+                    InfoCard(title: .suggestPlaceTitle, text: .suggestPlaceText, icon: link.icon) {
+                        Link(destination: link.url) { Text(.suggestPlaceAction).frame(maxWidth: .infinity) }
+                            .buttonStyle(.bordered)
+                    }
+                }
             }
         }
-    }
-}
-
-private struct SuggestPlace: View {
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Label { Text(.suggestPlaceTitle).font(.headline) } icon: { Image(systemName: WebLink.reportPlace.icon) }
-            Text(.suggestPlaceText).font(.subheadline)
-            Link(destination: WebLink.reportPlace.url) { Text(.suggestPlaceAction).frame(maxWidth: .infinity) }
-                .buttonStyle(.bordered)
-        }
-        .padding(.vertical, 4)
     }
 }

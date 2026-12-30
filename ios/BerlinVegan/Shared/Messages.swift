@@ -77,6 +77,23 @@ struct MissingContent: View {
     }
 }
 
+/// Explains something and has one button.
+struct InfoCard<Action: View>: View {
+    let title: LocalizedStringResource
+    let text: LocalizedStringResource
+    let icon: String
+    @ViewBuilder let action: Action
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Label { Text(title).font(.headline) } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+            Text(text).font(.subheadline)
+            action
+        }
+        .padding(.vertical, 4)
+    }
+}
+
 /// A small word that stands out, such as "New".
 struct Badge: View {
     let text: LocalizedStringResource
