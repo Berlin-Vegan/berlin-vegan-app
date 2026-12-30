@@ -131,11 +131,15 @@ Console. For the service account, once:
 
 ## Screenshots for the README
 
-The five images in `docs/images` show the start screen, the map with a selected place, the events as a list
-and by month, and the blog. Each exists twice, in the light theme and as `-dark` in the dark theme. The
-README shows the dark ones in a section that opens with a click. All come from an emulator with 1080 x 2400
-pixels, in German with a position in the center of Berlin. They are scaled to a width of 540 pixels.
+The images in `docs/images` show four pages of each app: the start screen, the map with a selected place, the
+events by month, and the blog. The names of the iOS ones start with `ios-`. All use the light theme, German
+and a position in the center of Berlin, and are scaled to a width of 540 pixels. Take them in the afternoon or
+set the clock to it, because the start screen shows the places that are open now.
 
-The month view shows a day with the Berlin-Vegan Stammtisch, scrolled until its whole card is visible. Start
-the emulator with `-gpu host`: the software renderer draws the numbers on the map in magenta. The start screen
-shows the open places nearby only after the map has found the position.
+The month view shows a day with the Berlin-Vegan Stammtisch, scrolled until its whole card is visible. The start
+screen shows the open places nearby only after the app has found the position.
+
+- Android: an emulator with 1080 x 2400 pixels. Start it with `-gpu host`: the software renderer draws the
+  numbers on the map in magenta.
+- iOS: a simulator of the iPhone 17 Pro. `xcrun simctl location` sets the position and
+  `xcrun simctl status_bar` the clock in the status bar. The app itself uses the clock of the Mac.
