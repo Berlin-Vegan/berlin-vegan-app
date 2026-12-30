@@ -14,27 +14,23 @@ shows all articles except the reviews, and the start screen has a selection from
 and one search for all of them. The app also works without a connection, with the last
 loaded data.
 
-The screenshots show the Android app.
+The app for Android:
 
 <p>
-<img src="docs/images/home.png" alt="Start screen with open places nearby" width="200">
-<img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="200">
-<img src="docs/images/events.png" alt="List of events by day" width="200">
-<img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch" width="200">
-<img src="docs/images/magazine.png" alt="Blog with the latest articles" width="200">
+<img src="docs/images/home.png" alt="Start screen with open places nearby, Android" width="200">
+<img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place, Android" width="200">
+<img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch, Android" width="200">
+<img src="docs/images/magazine.png" alt="Blog with the latest articles, Android" width="200">
 </p>
 
-<details>
-<summary>Screenshots in the dark theme</summary>
-<br>
+The app for iOS:
+
 <p>
-<img src="docs/images/home-dark.png" alt="Start screen with open places nearby, dark theme" width="200">
-<img src="docs/images/map-dark.png" alt="Map of Berlin with search, filters, pins and a selected place, dark theme" width="200">
-<img src="docs/images/events-dark.png" alt="List of events by day, dark theme" width="200">
-<img src="docs/images/events-month-dark.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch, dark theme" width="200">
-<img src="docs/images/magazine-dark.png" alt="Blog with the latest articles, dark theme" width="200">
+<img src="docs/images/ios-home.png" alt="Start screen with open places nearby, iOS" width="200">
+<img src="docs/images/ios-map.png" alt="Map of Berlin with search, filters, pins and a selected place, iOS" width="200">
+<img src="docs/images/ios-events-month.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch, iOS" width="200">
+<img src="docs/images/ios-magazine.png" alt="Blog with the latest articles, iOS" width="200">
 </p>
-</details>
 
 - [Android app](docs/android.md): setup, commands and map style
 - [iOS app](docs/ios.md): setup, commands, structure and differences to Android
