@@ -110,7 +110,7 @@ The app uses the bars, lists, sheets and controls of the system, so Liquid Glass
 | Places as a list | A sheet that can be pulled over the map | A button changes between map and list |
 | Selected place | Panel at the bottom | Card of glass above the tab bar. It shows all places if several share one address |
 | Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, or an arrow if the row leaves the app |
-| Website | Browser | Berlin-Vegan opens in a browser inside the app, other pages in Safari |
+| Website | Browser | Berlin-Vegan opens in a browser inside the app, donations and other pages in Safari |
 | Developer options | With a choice of the language | Without it, iOS has a setting for the language of each app |
 | Font and icons | Roboto and Material Symbols | San Francisco and SF Symbols |
 
@@ -128,7 +128,16 @@ on 2026-12-29. Keep to these points in new pages:
   of the system is much higher and shows only one dot. The days below it are pages for a swipe, so
   they do not use the rows of `List`.
 - Small icons react to touches in an area of 44 x 44 points.
-- Own drawings stand still if the user has turned on "Reduce Motion".
+- Own drawings stand still if the user has turned on "Reduce Motion". Otherwise, they limit their pictures per second
+  ([animations.md](animations.md)).
+
+These points come from the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines), checked on
+2026-12-30:
+
+- Donations are only possible outside of the app, so the page for them opens in Safari.
+- The app in the App Store must not have hidden functions, so three taps on "More" do nothing there. The developer options
+  are only available in debug builds and in the app for testers in TestFlight, which has an ID of its own.
+- The privacy policy is in the app, under "More" and "About the app".
 
 See [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
 

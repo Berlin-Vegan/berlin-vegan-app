@@ -4,6 +4,15 @@ import SwiftUI
 private let tapsToUnlock = 3
 private let longestPause = Duration.seconds(1)
 
+/// Apple does not allow hidden functions in the App Store. The app for testers in TestFlight has an ID of its own.
+private var isAvailable: Bool {
+    #if DEBUG
+    true
+    #else
+    Bundle.main.bundleIdentifier != "org.berlin-vegan.bvapp"
+    #endif
+}
+
 /// Which version of an animation to show.
 enum TimeOfDay: CaseIterable {
     case automatic, day, night
@@ -38,7 +47,7 @@ enum Design: CaseIterable {
 }
 
 /// Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Three quick
-/// taps on "More" unlock them. Nothing is stored, so a restart of the app resets everything.
+/// taps on "More" unlock them if they are available. Nothing is stored, so a restart of the app resets everything.
 @Observable
 final class DeveloperOptions {
     private(set) var isUnlocked = false
@@ -54,7 +63,7 @@ final class DeveloperOptions {
         let isQuick = lastTap.map { now - $0 <= longestPause } ?? false
         tapCount = isQuick ? tapCount + 1 : 1
         lastTap = now
-        if tapCount >= tapsToUnlock { isUnlocked = true }
+        if isAvailable && tapCount >= tapsToUnlock { isUnlocked = true }
     }
 
     /// The date for all pages. The time of day stays the real one.

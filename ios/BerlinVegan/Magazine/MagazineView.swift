@@ -24,6 +24,7 @@ struct ArticleLink: View {
     let isLarge: Bool
 
     @Environment(AppModel.self) private var model
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         NavigationLink(value: Route.article(article.id)) {
@@ -35,7 +36,9 @@ struct ArticleLink: View {
                     summary
                 }
             } else {
-                HStack(spacing: 12) {
+                let layout = textSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+                layout {
                     if let image = article.image { SmallImage(url: image.url) }
                     summary
                 }
@@ -47,7 +50,7 @@ struct ArticleLink: View {
     private var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(article.date.text(today: model.today)).font(.subheadline).foregroundStyle(Color(.muted))
-            Text(article.title).font(.headline).lineLimit(3)
+            Text(article.title).font(.headline).lineLimit(textSize.isAccessibilitySize ? nil : 3)
         }
     }
 }

@@ -118,9 +118,26 @@ struct SectionHeader: View {
         HStack(alignment: .firstTextBaseline) {
             Text(title)
             Spacer()
-            if let action { Button(action: onAction) { Text(action) }.font(.subheadline) }
+            if let action {
+                Button(action: onAction) { Text(action) }.font(.subheadline).buttonStyle(LargeTouchArea())
+            }
         }
         .textCase(nil)
+    }
+}
+
+/// A small icon or a short text that reacts to touches in the size that Apple recommends. It needs no more space than they do.
+struct LargeTouchArea: ButtonStyle {
+    private let margin = 10.0
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .foregroundStyle(.tint)
+            .opacity(configuration.isPressed ? 0.4 : 1)
+            .frame(minWidth: 44 - 2 * margin, minHeight: 44 - 2 * margin)
+            .padding(margin)
+            .contentShape(.rect)
+            .padding(-margin)
     }
 }
 
