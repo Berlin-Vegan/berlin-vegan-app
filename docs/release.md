@@ -23,6 +23,12 @@ applies to every release.
 - [ ] Run the UI tests with the shrunk app. R8 can remove code that is only found at run time, and the
   debug build of the CI does not show that.
 
+### App Store
+
+- [x] Allow the App Store in the license, because its terms conflict with the GPL. See the
+  [additional permission](../APP-STORE-EXCEPTION.md) (done on 2026-12-30, when all code was by one author).
+- [ ] Do the steps in [ios.md](ios.md#before-the-release).
+
 ### Privacy policy
 
 - [ ] Check the [draft of the privacy policy](privacy-policy-de.md). Fill in the texts in square
@@ -71,6 +77,33 @@ For every release:
 3. Check that the workflow is green, and install the APK from the release.
 
 Everyone can download the APK from the release. Testers have to allow their browser to install apps.
+
+### Internal test in Google Play
+
+`make android-play BUILD=39` builds the same app for testers, signs it with the upload key, checks the signature and
+uploads it to the internal test. Each upload needs a higher number than the last one. The Play Console shows the last
+number.
+
+The app for testers has an ID and an entry in the Play Console of its own, so it lives next to the Play Store app and the
+one from GitHub. The ID, the key and the passwords are not in this repository, because it is public. They are in
+`~/.config/berlin-vegan/play.env`, which only its owner can read (`chmod 600`):
+
+```bash
+APPLICATION_ID=    # ID of the app for testers in the Play Console
+KEY_FILE=          # Path of the keystore with the upload key
+KEY_ALIAS=upload
+KEY_PASSWORD=''    # In single quotes, for the keystore and the key
+CREDENTIALS_FILE=  # Path of the JSON file of the service account
+RELEASE_STATUS=    # DRAFT if Google refuses the upload because the app is still a draft
+```
+
+Without `CREDENTIALS_FILE`, the command only builds and signs the bundle. The first one has to be uploaded in the Play
+Console. For the service account, once:
+
+1. Create a project in the Google Cloud Console and turn on the "Google Play Android Developer API".
+2. Create a service account there without any roles, and download a key for it as JSON.
+3. Invite its email address in the Play Console under "Users and permissions", only for the app for testers and only
+   with the right to release to test tracks.
 
 ## Before every release
 

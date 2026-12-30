@@ -12,6 +12,8 @@ basics are in [concept.md](concept.md).
 | iPhone or iPad | iOS 26 or later, optional | Trying the app on a device |
 
 Java and the Android SDK are not needed on the Mac. On first opening, Xcode downloads SwiftSoup, the only library.
+`ios/BerlinVegan/Licenses` has the texts for the page with the licenses. A library can contain code of others with a
+license of its own, such as LRUCache in SwiftSoup, which then needs a file too.
 
 1. Download Xcode from the App Store, or from [Apple Developer](https://developer.apple.com/download/all/)
    with a free Apple account. **A Mac with an Intel processor** needs the download that is called "Universal".
@@ -41,6 +43,7 @@ These commands work without the window of Xcode. `make` lists them too.
 | Run the tests of the logic, without a simulator | `make ios-test` | Mac |
 | Build the app for the simulator | `make ios-build` | Mac |
 | Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac, needs a connection |
+| Upload the app for testers to TestFlight | `make ios-testflight BUILD=4` | Mac, see [TestFlight](#testflight) |
 
 CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
 test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
@@ -71,6 +74,26 @@ ssh <user>@<mac> 'cd berlin-vegan/ios/Core && caffeinate -is swift test'
 ```
 
 `caffeinate` keeps the Mac awake during a long command.
+
+### TestFlight
+
+`make ios-testflight BUILD=4` builds the app, checks its ID and number, signs it and uploads it to TestFlight for
+internal testers. Each upload needs a higher number than the last one. TestFlight shows the last number.
+
+The app for testers has an ID and an entry in App Store Connect of its own, so it does not touch the app in the
+App Store. The IDs and the key are not in this repository, because it is public. They are on the Mac in
+`~/.config/berlin-vegan/testflight.env`, which only its owner can read (`chmod 600`):
+
+```bash
+BUNDLE_ID=     # ID of the app for testers
+TEAM_ID=       # Membership details in the Apple Developer account
+KEY_FILE=      # Path of the .p8 file, from App Store Connect > Users and Access > Integrations
+KEY_ID=        # From the same page
+ISSUER_ID=     # From the same page
+```
+
+Apple signs with this key, so the Mac needs no certificate and no account in Xcode. From April 2027, Apple only accepts
+apps that were built with Xcode 27.
 
 ## Structure
 
@@ -109,9 +132,9 @@ The app uses the bars, lists, sheets and controls of the system, so Liquid Glass
 | Map | MapLibre with OpenFreeMap | Apple Maps, so there is no page "Map data" |
 | Places as a list | A sheet that can be pulled over the map | A button changes between map and list |
 | Selected place | Panel at the bottom | Card of glass above the tab bar. It shows all places if several share one address |
-| Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, or an arrow if the row leaves the app |
+| Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, or an arrow if the row leaves the app. For a place, the chevron is below the heart |
+| Route | Android asks which app opens it, unless the user has chosen one | iOS does not ask. The app that is set under "Settings", "Apps", "Default Apps", "Navigation" opens, which is Apple Maps at first. Without such an app, the browser shows the way |
 | Website | Browser | Berlin-Vegan opens in a browser inside the app, donations and other pages in Safari |
-| Developer options | With a choice of the language | Without it, iOS has a setting for the language of each app |
 | Font and icons | Roboto and Material Symbols | San Francisco and SF Symbols |
 
 The colors are those of the Android app, see `Theme.kt`. They are in `Assets.xcassets`, each for light and dark mode.
@@ -128,15 +151,15 @@ on 2026-12-29. Keep to these points in new pages:
   of the system is much higher and shows only one dot. The days below it are pages for a swipe, so
   they do not use the rows of `List`.
 - Small icons react to touches in an area of 44 x 44 points.
-- Own drawings stand still if the user has turned on "Reduce Motion". Otherwise, they limit their pictures per second
-  ([animations.md](animations.md)).
+- Own drawings and the heart stand still if the user has turned on "Reduce Motion". Otherwise, the drawings limit their
+  pictures per second ([animations.md](animations.md)).
 
 These points come from the [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines), checked on
 2026-12-30:
 
 - Donations are only possible outside of the app, so the page for them opens in Safari.
-- The app in the App Store must not have hidden functions, so three taps on "More" do nothing there. The developer options
-  are only available in debug builds and in the app for testers in TestFlight, which has an ID of its own.
+- The app in the App Store must not have functions for tests, so it has no developer options. They are only in debug builds
+  and in the app for testers in TestFlight, which has an ID of its own.
 - The privacy policy is in the app, under "More" and "About the app".
 
 See [Adopting Liquid Glass](https://developer.apple.com/documentation/technologyoverviews/adopting-liquid-glass).
@@ -181,5 +204,5 @@ it in "downloads" and are not.
 - The details about privacy in the App Store. The privacy policy has to cover the app, see the
   [draft](privacy-policy-de.md). `PrivacyInfo.xcprivacy` names the
   functions of iOS for which Apple wants a reason. So far, this is only the date of a file, see `FavoritesOfOldApp.swift`.
-- Test on a real device. So far, the app has only run in a simulator.
+- A systematic test on a real device. So far, the app for testers has only been tried on an iPhone.
 - If somebody still has the old app on a device: update it to this one and check that the favorites are still there
