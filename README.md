@@ -46,6 +46,7 @@ loaded data.
 | `composeApp` | The UI with Compose, the map and the view models. The web preview is in `src/jsMain` |
 | `androidApp` | Thin Android shell: manifest, application ID, version |
 | `ios` | The app for iPhone and iPad, written in Swift |
+| `testdata` | Test cases that the unit tests of both apps read |
 | `web` | Files for the server of the web preview |
 | `gradle/libs.versions.toml` | All library versions |
 
@@ -165,12 +166,21 @@ next to the Play Store app. The UI tests are a separate app with fixed data and 
 touch the installed one. Unlock the phone before you start them.
 
 [CI](.github/workflows/ci.yml) runs `make check`, `make web-test`, the UI tests on Android 10 and Android 17, and the tests
-of the iOS app for every pull request and every push to `main`. A pull request that does not change the iOS app skips its
-tests. CI also checks that the texts of the iOS app are up to date.
+of the iOS app for every pull request and every push to `main`. A pull request that changes neither the iOS app nor
+`testdata` skips the tests on iOS. CI also checks that the texts of the iOS app are up to date.
 [Another workflow](.github/workflows/release.yml) builds the app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).
 A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the app, so
 Dependabot can warn about vulnerabilities in them.
+
+## Bugs in both apps
+
+The apps for Android and iOS share no code, so a bug in one of them is often in the other one too. A fix covers both, or
+its pull request says why the other app is not affected.
+
+The files in `testdata` have test cases for logic that exists in both apps. So far, this is `opening-hours.json`. Add a
+case there for a bug in this logic: the unit tests of both apps read it, and a pull request can only be merged after both
+pass. For logic without such a file, add a test with the same name to both apps.
 
 ## Pins
 

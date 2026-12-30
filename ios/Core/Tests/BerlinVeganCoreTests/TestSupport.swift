@@ -6,6 +6,13 @@ func temporaryFileStore() -> FileStore {
     FileStore(directory: FileManager.default.temporaryDirectory.appending(path: "berlin-vegan-test-\(UUID())"))
 }
 
+/// Reads a file in the folder `testdata`, which the tests of the Android app read too.
+func testData<T: Decodable>(_ name: String) throws -> T {
+    // This file is in ios/Core/Tests/BerlinVeganCoreTests.
+    let project = (0..<5).reduce(URL(filePath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+    return try JSONDecoder().decode(T.self, from: Data(contentsOf: project.appending(path: "testdata/\(name)")))
+}
+
 struct Answer {
     var status = 200
     var headers: [String: String] = [:]

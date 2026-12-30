@@ -58,7 +58,11 @@ kotlin {
     }
 }
 
-// UpdateCalendarsTest reads this script. Otherwise Gradle would not run the test again after a change.
+// The tests read these files. Otherwise Gradle would not run them again after a change.
+tasks.withType<AbstractTestTask>().configureEach {
+    inputs.dir("../testdata").withPathSensitivity(PathSensitivity.RELATIVE)
+}
 tasks.withType<Test>().configureEach {
+    // For UpdateCalendarsTest
     inputs.file("../web/update-calendars.sh").withPathSensitivity(PathSensitivity.RELATIVE)
 }
