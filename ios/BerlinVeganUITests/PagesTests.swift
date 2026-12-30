@@ -86,11 +86,11 @@ final class PagesTests: XCTestCase {
         waitFor(answer)
         takePicture("nearby-question")
         answer.tap()
-        XCTAssert(card.waitForNonExistence(timeout: 10))
         sleep(1)
         takePicture("nearby-search")
-        // The search takes at least two seconds, and ten without a position.
-        sleep(5)
+        // The search takes at least two seconds, and ten without a position. The hidden card is there until it ends.
+        XCTAssert(card.waitForNonExistence(timeout: 20))
+        sleep(1)
         takePicture("nearby-places")
     }
 
