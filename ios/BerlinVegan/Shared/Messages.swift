@@ -77,6 +77,16 @@ struct MissingContent: View {
     }
 }
 
+/// Looks like the one of a list, for rows that have to draw their own.
+struct Chevron: View {
+    var body: some View {
+        Image(systemName: "chevron.forward")
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.tertiary)
+            .accessibilityHidden(true)
+    }
+}
+
 /// Explains something and has one button.
 struct InfoCard<Action: View>: View {
     let title: LocalizedStringResource
@@ -134,6 +144,8 @@ struct LargeTouchArea: ButtonStyle {
         configuration.label
             .foregroundStyle(.tint)
             .opacity(configuration.isPressed ? 0.4 : 1)
+            // The full color is back at once, so it does not hide what the tap changes.
+            .animation(nil, value: configuration.isPressed)
             .frame(minWidth: 44 - 2 * margin, minHeight: 44 - 2 * margin)
             .padding(margin)
             .contentShape(.rect)
@@ -175,6 +187,20 @@ struct LinkButton: View {
     var body: some View {
         if let address, isSafeLink(address), let url = URL(string: address) {
             ActionButton(title: title, icon: icon) { openURL(url) }
+        }
+    }
+}
+
+/// Shows the way in the navigation app of the user.
+struct RouteButton: View {
+    let link: RouteLink
+
+    var body: some View {
+        ActionButton(title: .actionRoute, icon: "arrow.triangle.turn.up.right.diamond", isMain: true) {
+            // `openURL` drops links into other apps, because they could come from the data.
+            Task {
+                if await !UIApplication.shared.open(link.app) { await UIApplication.shared.open(link.website) }
+            }
         }
     }
 }

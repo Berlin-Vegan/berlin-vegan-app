@@ -12,11 +12,13 @@ struct LinkTests {
         }
     }
 
-    @Test func opensPlacesAndAddressesInAppleMaps() {
-        let coordinates = Coordinates(latitude: 52.5, longitude: 13.4)
-        #expect(mapsLink(to: coordinates, name: "Test & Co+").absoluteString
-            == "https://maps.apple.com/?ll=52.5,13.4&q=Test%20%26%20Co%2B")
-        #expect(mapsLink(searching: "Teststr. 1").absoluteString == "https://maps.apple.com/?q=Teststr.%201")
+    @Test func showsTheWayToPlacesAndAddresses() {
+        #expect(routeLink(to: Coordinates(latitude: 52.5, longitude: 13.4)).app.absoluteString
+            == "geo-navigation:///directions?destination=52.5,13.4")
+        let link = routeLink(to: "Teststr. 1 & 2+")
+        #expect(link.app.absoluteString == "geo-navigation:///directions?destination=Teststr.%201%20%26%202%2B")
+        #expect(link.website.absoluteString
+            == "https://maps.apple.com/directions?destination=Teststr.%201%20%26%202%2B")
     }
 
     @Test func buildsPhoneLinks() {

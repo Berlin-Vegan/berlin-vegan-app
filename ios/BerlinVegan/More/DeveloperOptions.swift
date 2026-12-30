@@ -1,18 +1,6 @@
 import BerlinVeganCore
 import SwiftUI
 
-private let tapsToUnlock = 3
-private let longestPause = Duration.seconds(1)
-
-/// Apple does not allow hidden functions in the App Store. The app for testers in TestFlight has an ID of its own.
-private var isAvailable: Bool {
-    #if DEBUG
-    true
-    #else
-    Bundle.main.bundleIdentifier != "org.berlin-vegan.bvapp"
-    #endif
-}
-
 /// Which version of an animation to show.
 enum TimeOfDay: CaseIterable {
     case automatic, day, night
@@ -22,6 +10,14 @@ enum TimeOfDay: CaseIterable {
         case .automatic: .developerAutomatic
         case .day: .developerDay
         case .night: .developerNight
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .automatic: "clock"
+        case .day: "sun.max"
+        case .night: "moon"
         }
     }
 }
@@ -37,6 +33,14 @@ enum Design: CaseIterable {
         }
     }
 
+    var icon: String {
+        switch self {
+        case .system: "iphone"
+        case .light: "sun.max"
+        case .dark: "moon"
+        }
+    }
+
     var colorScheme: ColorScheme? {
         switch self {
         case .system: nil
@@ -46,24 +50,25 @@ enum Design: CaseIterable {
     }
 }
 
-/// Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Three quick
-/// taps on "More" unlock them if they are available. Nothing is stored, so a restart of the app resets everything.
+/// Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Only the app
+/// for testers has them. Nothing is stored, so a restart of the app resets everything.
 @Observable
 final class DeveloperOptions {
-    private(set) var isUnlocked = false
+    /// The app for testers in TestFlight has an ID of its own.
+    static var isAvailable: Bool {
+        #if DEBUG
+        true
+        #else
+        Bundle.main.bundleIdentifier != "org.berlin-vegan.bvapp"
+        #endif
+    }
+
     var timeOfDay = TimeOfDay.automatic
     var isWorldVeganDay = false
     var design = Design.system
-
-    @ObservationIgnored private var tapCount = 0
-    @ObservationIgnored private var lastTap: ContinuousClock.Instant?
-
-    func onMoreTapped() {
-        let now = ContinuousClock.now
-        let isQuick = lastTap.map { now - $0 <= longestPause } ?? false
-        tapCount = isQuick ? tapCount + 1 : 1
-        lastTap = now
-        if isAvailable && tapCount >= tapsToUnlock { isUnlocked = true }
+    var language: Language {
+        get { AppLanguage.shared.language }
+        set { AppLanguage.shared.language = newValue }
     }
 
     /// The date for all pages. The time of day stays the real one.
@@ -86,22 +91,82 @@ struct DeveloperView: View {
 
     var body: some View {
         @Bindable var options = model.developer
-        Form {
+        PageList {
             Section {
-                Picker(selection: $options.isWorldVeganDay) {
-                    Text(.developerDateToday).tag(false)
-                    Text(.developerDateWorldVeganDay).tag(true)
-                } label: { Text(.developerDate) }
-                .accessibilityIdentifier("world-vegan-day")
-                Picker(selection: $options.timeOfDay) {
-                    ForEach(TimeOfDay.allCases, id: \.self) { Text($0.label) }
-                } label: { Text(.developerTimeOfDay) }
-                Picker(selection: $options.design) {
-                    ForEach(Design.allCases, id: \.self) { Text($0.label) }
-                } label: { Text(.developerDesign) }
-            } footer: { Text(.developerText) }
+                Setting(title: .developerLanguage, icon: "translate", choices: Language.allCases.map {
+                    Choice(value: $0, label: $0.label, symbol: $0.code.map { .text($0.uppercased()) } ?? .icon("iphone"))
+                }, selection: $options.language)
+                Setting(title: .developerDate, icon: "calendar", choices: [
+                    Choice(value: false, label: .developerDateToday, symbol: .icon("calendar.badge.clock")),
+                    Choice(value: true, label: .developerDateWorldVeganDay, symbol: .icon("leaf")),
+                ], selection: $options.isWorldVeganDay)
+                Setting(title: .developerTimeOfDay, icon: "sparkles", choices: TimeOfDay.allCases.map {
+                    Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
+                }, selection: $options.timeOfDay)
+                Setting(title: .developerDesign, icon: "paintpalette", choices: Design.allCases.map {
+                    Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
+                }, selection: $options.design)
+            } footer: { Text(.developerText).foregroundStyle(Color(.muted)) }
         }
         .navigationTitle(.developer)
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// The switch shows only the symbol, which gets the text of the label for VoiceOver.
+private struct Choice<Value: Hashable> {
+    enum Symbol { case icon(String), text(String) }
+
+    let value: Value
+    let label: LocalizedStringResource
+    let symbol: Symbol
+}
+
+/// One row with a small switch. The name of the selected choice is below the title, so the switch needs no text.
+private struct Setting<Value: Hashable>: View {
+    let title: LocalizedStringResource
+    let icon: String
+    let choices: [Choice<Value>]
+    @Binding var selection: Value
+
+    var body: some View {
+        // With large text, the switch is below the title.
+        ViewThatFits(in: .horizontal) {
+            HStack {
+                name
+                Spacer()
+                picker
+            }
+            VStack(alignment: .leading) {
+                name
+                picker
+            }
+        }
+    }
+
+    private var name: some View {
+        Label {
+            VStack(alignment: .leading) {
+                Text(title)
+                if let selected = choices.first(where: { $0.value == selection }) {
+                    Text(selected.label).font(.subheadline).foregroundStyle(Color(.muted))
+                }
+            }
+        } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+        .accessibilityHidden(true)
+    }
+
+    private var picker: some View {
+        Picker(selection: $selection) {
+            ForEach(choices, id: \.value) { choice in
+                switch choice.symbol {
+                case .icon(let name): Image(systemName: name).accessibilityLabel(Text(choice.label))
+                case .text(let text): Text(text).accessibilityLabel(Text(choice.label))
+                }
+            }
+        } label: { Text(title) }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .frame(width: 48 * CGFloat(choices.count))
     }
 }

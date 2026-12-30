@@ -34,7 +34,7 @@ import org.berlinvegan.app.resources.more_take_part
 /** Everything around the app that has no section of its own. */
 @Composable
 internal fun MoreScreen(
-    developerOptions: DeveloperOptions,
+    hasDeveloperOptions: Boolean,
     onOpenDeveloper: () -> Unit,
     onOpenAbout: () -> Unit,
     onOpenSection: (Section) -> Unit,
@@ -48,10 +48,7 @@ internal fun MoreScreen(
             BottomBar(
                 current = Section.More,
                 onSelect = onOpenSection,
-                onSelectAgain = {
-                    developerOptions.onMoreTapped()
-                    listState.jumpToTop()
-                },
+                onSelectAgain = { listState.jumpToTop() },
             )
         },
         snackbarHost = { SnackbarHost(snackbar) },
@@ -79,7 +76,7 @@ internal fun MoreScreen(
                 LinkGroup(
                     listOfNotNull(
                         links.item(Link.Contact),
-                        developer.takeIf { developerOptions.isUnlocked },
+                        developer.takeIf { hasDeveloperOptions },
                         LinkItem(Res.drawable.info, Res.string.about_app, onClick = onOpenAbout),
                     ),
                 )

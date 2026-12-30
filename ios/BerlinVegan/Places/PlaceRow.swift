@@ -1,6 +1,16 @@
 import BerlinVeganCore
 import SwiftUI
 
+/// The row of a place in a list. It has its own chevron, so the one of the list is hidden.
+struct PlaceLink: View {
+    let place: Place
+
+    var body: some View {
+        NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place) }
+            .navigationLinkIndicatorVisibility(.hidden)
+    }
+}
+
 struct PlaceRow: View {
     let place: Place
 
@@ -16,7 +26,7 @@ struct PlaceRow: View {
                     HStack(alignment: .top) {
                         image
                         Spacer()
-                        favorite
+                        favoriteAndChevron
                     }
                     summary
                 }
@@ -24,7 +34,7 @@ struct PlaceRow: View {
                 HStack(alignment: .top, spacing: 12) {
                     image
                     summary.frame(maxWidth: .infinity, alignment: .leading)
-                    favorite
+                    favoriteAndChevron
                 }
             }
         }
@@ -36,8 +46,12 @@ struct PlaceRow: View {
         if let photo = place.photos.first { SmallImage(url: photo.url) }
     }
 
-    private var favorite: some View {
-        FavoriteButton(id: place.id).buttonStyle(LargeTouchArea()).font(.title3)
+    /// The chevron is below the heart and not next to it, so the text has more space.
+    private var favoriteAndChevron: some View {
+        VStack(alignment: .trailing, spacing: 12) {
+            FavoriteButton(id: place.id).buttonStyle(LargeTouchArea()).font(.title3)
+            Chevron()
+        }
     }
 
     private var summary: some View {
@@ -95,15 +109,29 @@ struct OpeningStatusText: View {
     }
 }
 
+/// The heart springs and the phone vibrates shortly, so the user sees and feels the tap.
 struct FavoriteButton: View {
     let id: Place.ID
 
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The same spring as in the app for Android.
+    private let bounce = Spring(mass: 1, stiffness: 400, damping: 14)
+    /// Pushes the heart to about 1.3 times its size before it springs back.
+    private let bounceSpeed = 10.0
 
     var body: some View {
         let isFavorite = model.places.isFavorite(id)
         Button { model.places.toggleFavorite(id) } label: {
-            Image(systemName: isFavorite ? "heart.fill" : "heart").contentTransition(.symbolEffect(.replace))
+            Image(systemName: isFavorite ? "heart.fill" : "heart")
+                // The button would fade slowly to the other symbol, which hides the spring.
+                .animation(nil, value: isFavorite)
+                .keyframeAnimator(initialValue: 1.0, trigger: isFavorite && !reduceMotion) { heart, scale in
+                    heart.scaleEffect(scale)
+                } keyframes: { _ in
+                    SpringKeyframe(1, duration: 1, spring: bounce, startVelocity: bounceSpeed)
+                }
         }
         .accessibilityLabel(isFavorite ? Text(.removeFavorite) : Text(.addFavorite))
         .sensoryFeedback(.selection, trigger: isFavorite)

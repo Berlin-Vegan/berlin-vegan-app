@@ -17,5 +17,8 @@ struct LicensesView: View {
         .navigationBarTitleDisplayMode(.inline)
     }
 
-    private var licenses: [URL] { Bundle.main.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [] }
+    private var licenses: [URL] {
+        (Bundle.main.urls(forResourcesWithExtension: "txt", subdirectory: nil) ?? [])
+            .sorted { $0.lastPathComponent < $1.lastPathComponent }
+    }
 }

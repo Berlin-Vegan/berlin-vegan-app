@@ -195,7 +195,7 @@ fun App(
     val eventsViewModel = viewModel { EventsViewModel(eventsRepository) }
     val articlesViewModel = viewModel { ArticlesViewModel(articlesRepository) }
     val recentSearchesViewModel = viewModel { RecentSearchesViewModel(searchFiles) }
-    val developerOptions = viewModel { DeveloperOptions(isAvailable = hasDeveloperOptions) }
+    val developerOptions = viewModel { DeveloperOptions() }
     val time by currentBerlinTime()
     val now = developerOptions.dateFor(time)
     val isDark = developerOptions.isDark(isSystemInDarkTheme())
@@ -226,7 +226,6 @@ fun App(
     var mapPage by remember { mutableStateOf<AnimatedVisibilityScope?>(null) }
 
     val openSection: (Section) -> Unit = { section ->
-        if (section == Section.More) developerOptions.onMoreTapped()
         navController.navigate(section.route) {
             popUpTo<HomeRoute> { saveState = true }
             launchSingleTop = true
@@ -370,7 +369,7 @@ fun App(
                             }
                             composable<MoreRoute> {
                                 MoreScreen(
-                                    developerOptions = developerOptions,
+                                    hasDeveloperOptions = hasDeveloperOptions,
                                     onOpenDeveloper = { openPage(DeveloperRoute) },
                                     onOpenAbout = { openPage(AboutRoute) },
                                     onOpenSection = openSection,

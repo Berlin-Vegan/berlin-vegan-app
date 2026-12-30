@@ -3,8 +3,6 @@ import SwiftUI
 
 /// Everything around the app that has no section of its own.
 struct MoreView: View {
-    @Environment(AppModel.self) private var model
-
     var body: some View {
         PageList {
             Section {
@@ -19,7 +17,7 @@ struct MoreView: View {
             } header: { GroupHeader(title: .moreOnTheWay) }
             Section {
                 LinkRow(link: .contact)
-                if model.developer.isUnlocked {
+                if DeveloperOptions.isAvailable {
                     PageRow(route: .developer, label: .developer, icon: "hammer").accessibilityIdentifier("developer")
                 }
                 PageRow(route: .about, label: .aboutApp, icon: "info.circle")
@@ -112,7 +110,7 @@ struct WebsitePageView: View {
 
     /// The bar already shows it.
     private func withoutTitle(_ blocks: [ArticleBlock]) -> [ArticleBlock] {
-        let title = String(localized: page.label)
+        let title = String(inAppLanguage: page.label)
         return Array(blocks.drop { if case .heading(let text) = $0 { text.plainText == title } else { false } })
     }
 }

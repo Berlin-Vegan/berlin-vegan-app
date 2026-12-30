@@ -40,6 +40,8 @@ struct RootView: View {
             Tab(.tabMagazine, systemImage: "book", value: .magazine) { page(.magazine) { MagazineView() } }
             Tab(.tabMore, systemImage: "ellipsis", value: .more) { page(.more) { MoreView() } }
         }
+        // The system keeps the old titles of open pages if only the language changes, so it builds all pages again.
+        .id(AppLanguage.shared.language)
         .tabBarMinimizeBehavior(.onScrollDown)
         .environment(router)
         .environment(\.openURL, OpenURLAction(handler: open))
@@ -49,7 +51,6 @@ struct RootView: View {
         Binding {
             router.section
         } set: { section in
-            if section == .more { model.developer.onMoreTapped() }
             // The system scrolls to the top, which is today in the list. The month goes back to today too.
             if section == .events && router.section == .events && router[path: .events].isEmpty {
                 router.selectedEventDay = nil

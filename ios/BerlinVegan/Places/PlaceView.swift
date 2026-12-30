@@ -103,13 +103,9 @@ private struct PlaceDetails: View {
 private struct PlaceActions: View {
     let place: Place
 
-    @Environment(\.openURL) private var openURL
-
     var body: some View {
         ActionButtons {
-            ActionButton(title: .actionRoute, icon: "arrow.triangle.turn.up.right.diamond", isMain: true) {
-                openURL(mapsLink(to: place.coordinates, name: place.name))
-            }
+            RouteButton(link: routeLink(to: place.coordinates))
             LinkButton(title: .actionCall, icon: "phone", address: place.phone.map(phoneLink))
             LinkButton(title: .actionWebsite, icon: "safari", address: place.website)
             LinkButton(title: .actionEmail, icon: "envelope", address: place.email.map { "mailto:\($0)" })
@@ -140,7 +136,7 @@ private struct OpeningTimes: View {
 
     private func name(of days: OpeningDays) -> String {
         // The first day of the source is Monday, the first one of the calendar is Sunday.
-        let names = Calendar.current.shortStandaloneWeekdaySymbols
+        let names = weekdayNames
         let first = names[(days.firstDay + 1) % 7]
         return days.firstDay == days.lastDay ? first : "\(first)–\(names[(days.lastDay + 1) % 7])"
     }

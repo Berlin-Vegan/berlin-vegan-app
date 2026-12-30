@@ -1,6 +1,13 @@
 import BerlinVeganCore
 import SwiftUI
 
+/// The short names of the days, from Sunday on.
+var weekdayNames: [String] {
+    var calendar = Calendar.current
+    calendar.locale = AppLanguage.shared.locale
+    return calendar.shortStandaloneWeekdaySymbols
+}
+
 extension LocalDate {
     /// For example "3 January", with the year if it is not the current one.
     func text(today: LocalDate) -> String { formatted(.dateTime.day().month(.wide), today: today) }
@@ -21,13 +28,14 @@ extension LocalDate {
     private func formatted(_ style: Date.FormatStyle) -> String {
         var style = style
         style.timeZone = .berlin
+        style.locale = AppLanguage.shared.locale
         return at(LocalTime(12, 0)).instant(in: .berlin).formatted(style)
     }
 }
 
 extension OpeningTime {
     var text: String {
-        isAllDay ? String(localized: .openAllDay) : String(localized: .openTime("\(start)", "\(end)"))
+        isAllDay ? String(inAppLanguage: .openAllDay) : String(inAppLanguage: .openTime("\(start)", "\(end)"))
     }
 }
 
@@ -35,14 +43,14 @@ extension Event {
     /// The time below the heading of its day.
     func timeText(today: LocalDate) -> String {
         if isAllDay {
-            return String(localized: isLong ? .eventAllDayUntil(lastDay.text(today: today)) : .eventAllDay)
+            return String(inAppLanguage: isLong ? .eventAllDayUntil(lastDay.text(today: today)) : .eventAllDay)
         }
         if isLong {
-            return String(localized: .eventFromUntil(
+            return String(inAppLanguage: .eventFromUntil(
                 start.date.text(today: today), "\(start.time)", end.date.text(today: today), "\(end.time)"
             ))
         }
-        if start == end { return String(localized: .eventStart("\(start.time)")) }
-        return String(localized: .openTime("\(start.time)", "\(end.time)"))
+        if start == end { return String(inAppLanguage: .eventStart("\(start.time)")) }
+        return String(inAppLanguage: .openTime("\(start.time)", "\(end.time)"))
     }
 }

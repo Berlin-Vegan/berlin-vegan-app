@@ -70,10 +70,7 @@ private struct DayPage: View {
                         Button { router.open(.event(event.id)) } label: {
                             HStack {
                                 EventRow(event: event).frame(maxWidth: .infinity, alignment: .leading)
-                                Image(systemName: "chevron.right")
-                                    .font(.footnote.weight(.semibold))
-                                    .foregroundStyle(.tertiary)
-                                    .accessibilityHidden(true)
+                                Chevron()
                             }
                         }
                         .buttonStyle(RowButtonStyle())

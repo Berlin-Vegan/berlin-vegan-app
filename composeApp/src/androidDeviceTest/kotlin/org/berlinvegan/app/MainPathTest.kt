@@ -255,21 +255,10 @@ class MainPathTest {
     }
 
     private fun openDeveloperOptions() {
-        val developer = By.text(text(Res.string.developer))
-        val more = By.text(text(Res.string.tab_more))
-        // Only the position, because looking for the button again would take too long between the taps.
-        val button = find(more).visibleCenter
-        device.click(button.x, button.y)
+        openSection(Res.string.tab_more)
         find(By.text(text(Res.string.link_report_event)))
-        assertTrue(device.findObject(developer) == null)
-
-        // On a slow device, the taps can be too far apart to count as quick.
-        repeatUntilShown(developer) {
-            repeat(3) { device.click(button.x, button.y) }
-            // On a small screen the entry is below the visible part.
-            if (!device.wait(Until.hasObject(developer), 2_000)) scrollDown()
-        }
-        find(developer).click()
+        scrollDown()
+        find(By.text(text(Res.string.developer))).click()
     }
 
     @Test

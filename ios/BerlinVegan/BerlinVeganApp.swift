@@ -10,6 +10,7 @@ struct BerlinVeganApp: App {
             RootView()
                 .environment(model)
                 .preferredColorScheme(model.developer.design.colorScheme)
+                .environment(\.locale, AppLanguage.shared.locale)
                 .task(id: scenePhase == .background) {
                     // Looks for changes whenever the user comes back, for example after a time without a connection.
                     // The Control Center or a question of the system only makes the app inactive for a moment.
