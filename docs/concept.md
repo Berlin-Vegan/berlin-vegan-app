@@ -17,7 +17,7 @@ and Felgo.
 | Platforms | Android and iOS, with the same content |
 | Oldest versions | Android 10 (API level 29), which introduced the system-wide dark theme, and iOS 26 |
 | Technology | Kotlin with Compose for Android, Swift with SwiftUI for iOS. The two share only the texts and some test cases |
-| Milestones | Places first, then events, then magazine and home. All three are built |
+| Milestones | Places first, then events, then blog and home. All three are built |
 | Map | MapLibre with OpenFreeMap tiles on Android, Apple Maps on iOS. Both need no API key |
 | Calendar | Load the complete iCal feeds without an API key. Old events move to an archive calendar later |
 | Design | The Stitch export is the template and is adapted to each system |
@@ -45,11 +45,11 @@ Everything below is a proposal until it is listed here.
 - List and month view, detail page
 - Add a single event to the device calendar
 
-### Milestone 3: magazine and home
+### Milestone 3: blog and home
 
-The magazine comes first, because the home screen shows its latest articles.
+The blog comes first, because the home screen shows its latest articles.
 
-- Magazine: a list of all articles and reviews with its own item in the bottom bar.
+- Blog: a list of all articles except the reviews, with its own item in the bottom bar.
   Articles open in the app, with a button to share the link to the website. The review button
   of a restaurant opens the review in the app too.
 - Home screen, which becomes the start screen. From top to bottom:
@@ -188,6 +188,7 @@ The JSON fields are specified in
 - The 179 posts from 2011 to 2026 have the categories Blog (153) and Rezension (26). The
   app does not show the category, because it is almost always the same. The RSS feed is not
   used, because the WordPress interface returns all posts and their images.
+- The date of an article always has its year, also in the current one. Dates of events only have it in other years.
 - The page of an article shows the public name of its author next to the date. For 159 posts
   this name consists only of initials. It can be changed in WordPress.
 - Most posts consist of paragraphs, headings, lists, links and images, about 70 have a
@@ -201,7 +202,9 @@ The JSON fields are specified in
   If only the photos or the authors fail, it shows the known ones and loads the list again on the next visit.
   It asks for the addresses of the images only once, because that answer is larger, 209 KB
   for 100 images. It loads the text of a post, about 6 KB, when the user opens it.
-- 15 restaurants have a review, and all 15 are among the posts.
+- The blog and the start screen leave out the reviews, which have `/rezension/` in their links. The search still finds
+  them.
+- 15 restaurants have a review, and all 15 are among the posts. The other 11 reviews only open from the search or a link.
 
 ### Donations
 
@@ -217,7 +220,7 @@ The JSON fields are specified in
 - Theme: Material 3 with the Stitch color roles, for example primary `#426600`,
   secondary `#3B692B`, tertiary `#7B5500` and background `#FBF9F1`. The smallest
   label size is 10 px and should be larger.
-- Bottom bar: Home, Map, Events, Magazine, More, with the Material indicator and
+- Bottom bar: Home, Map, Events, Blog, More, with the Material indicator and
   a filled icon on the active item. The other icons are outlined.
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: left out, because the app follows the language of the phone. Android 13
@@ -239,8 +242,8 @@ The JSON fields are specified in
 - Home: the tiles for calendar and Stammtisch are left out, because the events already lead
   there. The tiles for the city map and Google Maps are links in the section "More". The filters next to the search are left out too.
 - Detail page of a place: route, call, website, email and review are round buttons in one
-  row, only those that the place has. The page of an event has the same buttons for route,
-  website and calendar entry. The design has no detail page.
+  row, only those that the place has. The page of an event has the same buttons for route
+  and calendar entry. The address of its website is below the time and the location. The design has no detail page.
 - New: dark theme, shopping screens, detail pages, and states for loading,
   errors, no results and missing location permission
 
@@ -350,8 +353,8 @@ the map moves the pin to the center.
 - The "Berlin-Vegan Stammtisch" is an event of Berlin-Vegan itself, so it has a card of its own in the list and
   below the month, with a photo from the website and a fixed text. The app knows it by its exact title,
   because the calendars announce in the title if an event is canceled. The start screen
-  and the search show it like any other event. Its page has the photo on top, which grows out of the card. "Website"
-  leads to the page about the Stammtisch on the website, and the link from the calendar has the button "FB event".
+  and the search show it like any other event. Its page has the photo on top, which grows out of the card. "Details
+  from the organizer" has the link to the page about the Stammtisch on the website, and the link from the calendar has the button "FB event".
 - The button "Calendar" opens the calendar app with a filled entry, so the app needs no
   permission. For a recurring event it adds only the chosen date.
 - The user swipes from month to month, anywhere on the card of the month. Another month selects its first day.
@@ -373,7 +376,7 @@ the map moves the pin to the center.
   Google Calendar then added a day.
 - The entry was tested with Google Calendar on Android 10.
 
-### Magazine, start screen and More
+### Blog, start screen and More
 
 - Ksoup reads the HTML of the articles. It works on Android and in the browser. The app
   turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
@@ -436,7 +439,7 @@ the map moves the pin to the center.
   after the start screen, so the section opens at once.
 - The map fades in with its first frame, and the places and streets follow as they load. Before that, its area has the
   color of the background.
-- Going back from the map, the events or the magazine leads to the start screen.
+- Going back from the map, the events or the blog leads to the start screen.
 
 ## Testing and CI
 

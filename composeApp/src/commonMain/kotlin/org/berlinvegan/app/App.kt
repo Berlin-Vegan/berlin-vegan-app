@@ -361,7 +361,6 @@ fun App(
                                 MovingPhotos(this, entry.id) {
                                     MagazineScreen(
                                         viewModel = articlesViewModel,
-                                        today = now.date,
                                         onOpenArticle = { openArticle(it, origin = entry.id) },
                                         onOpenSection = openSection,
                                     )
@@ -372,7 +371,6 @@ fun App(
                                     ArticleScreen(
                                         viewModel = articlesViewModel,
                                         articleId = route.articleId,
-                                        today = now.date,
                                         onBack = onBack,
                                     )
                                 }

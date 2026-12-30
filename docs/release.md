@@ -117,7 +117,7 @@ Console. For the service account, once:
    higher version code, also a beta.
 6. Check that the CI is green for the commit that becomes the release.
 7. Test the release build by hand on Android 10 and on a phone with a new Android version: map, list,
-   search, filters, own location, detail page, favorites, events, magazine, start without a
+   search, filters, own location, detail page, favorites, events, blog, start without a
    connection and dark theme.
 8. Write the release notes in German and English.
 9. Upload the app bundle to the internal test track and install it from there.
@@ -132,7 +132,7 @@ Console. For the service account, once:
 ## Screenshots for the README
 
 The five images in `docs/images` show the start screen, the map with a selected place, the events as a list
-and by month, and the magazine. Each exists twice, in the light theme and as `-dark` in the dark theme. The
+and by month, and the blog. Each exists twice, in the light theme and as `-dark` in the dark theme. The
 README shows the dark ones in a section that opens with a click. All come from an emulator with 1080 x 2400
 pixels, in German with a position in the center of Berlin. They are scaled to a width of 540 pixels.
 

@@ -17,7 +17,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.CardPhotoShape
 import org.berlinvegan.app.PlaceholderBox
 import org.berlinvegan.app.PlaceholderCard
@@ -26,18 +25,18 @@ import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.SmallImageShape
 import org.berlinvegan.app.SmallImageSize
 import org.berlinvegan.app.WebImage
-import org.berlinvegan.app.dateText
+import org.berlinvegan.app.dateWithYear
 import org.berlinvegan.app.movingPhoto
 
 private val LargeImageHeight = 180.dp
 
 /** With the image above the text if it [isLarge], otherwise next to it. */
 @Composable
-internal fun ArticleCard(article: Article, today: LocalDate, isLarge: Boolean, onOpen: (Int) -> Unit) {
+internal fun ArticleCard(article: Article, isLarge: Boolean, onOpen: (Int) -> Unit) {
     RaisedCard(onClick = { onOpen(article.id) }) {
         if (isLarge) {
             ArticleImage(article, Modifier.fillMaxWidth().height(LargeImageHeight), CardPhotoShape)
-            ArticleSummary(article, today, Modifier.padding(16.dp))
+            ArticleSummary(article, Modifier.padding(16.dp))
         } else {
             Row(
                 Modifier.padding(12.dp),
@@ -45,7 +44,7 @@ internal fun ArticleCard(article: Article, today: LocalDate, isLarge: Boolean, o
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ArticleImage(article, Modifier.size(SmallImageSize).clip(SmallImageShape), SmallImageShape)
-                ArticleSummary(article, today, Modifier.weight(1f))
+                ArticleSummary(article, Modifier.weight(1f))
             }
         }
     }
@@ -84,9 +83,9 @@ private fun ArticleImage(article: Article, modifier: Modifier, cardShape: Rounde
 }
 
 @Composable
-private fun ArticleSummary(article: Article, today: LocalDate, modifier: Modifier) {
+private fun ArticleSummary(article: Article, modifier: Modifier) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        ArticleInfo(dateText(article.date, today))
+        ArticleInfo(dateWithYear(article.date))
         Text(
             text = article.title,
             style = MaterialTheme.typography.titleMedium,

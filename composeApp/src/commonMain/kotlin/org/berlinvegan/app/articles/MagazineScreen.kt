@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.BottomBar
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
@@ -34,12 +33,11 @@ import org.berlinvegan.app.resources.stored_data
 import org.berlinvegan.app.resources.tab_magazine
 import org.jetbrains.compose.resources.stringResource
 
-/** All articles and reviews, the newest first. */
+/** All articles except the reviews, the newest first. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MagazineScreen(
     viewModel: ArticlesViewModel,
-    today: LocalDate,
     onOpenArticle: (Int) -> Unit,
     onOpenSection: (Section) -> Unit,
 ) {
@@ -71,8 +69,8 @@ internal fun MagazineScreen(
                             LoadFailedCard(Res.string.articles_load_failed, viewModel::load)
                         }
                     }
-                    itemsIndexed(state.articles, key = { _, article -> article.id }) { index, article ->
-                        ArticleCard(article, today, isLarge = index == 0, onOpenArticle)
+                    itemsIndexed(state.blogArticles, key = { _, article -> article.id }) { index, article ->
+                        ArticleCard(article, isLarge = index == 0, onOpenArticle)
                     }
                 }
             }

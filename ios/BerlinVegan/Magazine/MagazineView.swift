@@ -1,15 +1,16 @@
 import BerlinVeganCore
 import SwiftUI
 
-/// All articles and reviews, the newest first.
+/// All articles except the reviews, the newest first. A review opens from its restaurant or from the search.
 struct MagazineView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
         let articles = model.articles
+        let shown = articles.items.withoutReviews
         PageList {
             LoaderMessages(loader: articles, message: .articlesLoadFailed)
-            ForEach(articles.items) { ArticleLink(article: $0, isLarge: $0.id == articles.items.first?.id) }
+            ForEach(shown) { ArticleLink(article: $0, isLarge: $0.id == shown.first?.id) }
         }
         .navigationTitle(.tabMagazine)
         .toolbarTitleDisplayMode(.large)
@@ -23,7 +24,6 @@ struct ArticleLink: View {
     let article: Article
     let isLarge: Bool
 
-    @Environment(AppModel.self) private var model
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
@@ -56,7 +56,7 @@ struct ArticleLink: View {
 
     private var summary: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(article.date.text(today: model.today)).font(.subheadline).foregroundStyle(Color(.muted))
+            Text(article.date.textWithYear).font(.subheadline).foregroundStyle(Color(.muted))
             Text(article.title).font(.headline).lineLimit(textSize.isAccessibilitySize ? nil : 3)
         }
     }

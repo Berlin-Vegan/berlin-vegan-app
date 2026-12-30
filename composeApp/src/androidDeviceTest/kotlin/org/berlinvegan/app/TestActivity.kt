@@ -33,14 +33,19 @@ private val restaurants = """[
      "latCoord":52.535,"longCoord":13.2,"vegan":5,"tags":["Imbiss"]}]"""
 private const val SHOPS = "[]"
 
-private val articles = listOf("Test review", "Test walk").mapIndexed { index, title ->
+private val articles = listOf(
+    // The review of the first restaurant.
+    "Test dinner" to "rezension",
+    "Test picnic" to "blog",
+    "Test walk" to "blog",
+).mapIndexed { index, (title, part) ->
     """{"id":$index,"date":"2026-01-01T10:00:00","modified":"2026-01-01T10:00:00","title":{"rendered":"$title"},
-        "link":"https://www.berlin-vegan.de/rezension/$index/","author":1,"featured_media":0}"""
+        "link":"https://www.berlin-vegan.de/$part/$index/","author":1,"featured_media":0}"""
 }.toString()
 private const val AUTHORS = """[{"id":1,"name":"Kim"}]"""
 private const val ARTICLE_TEXT = """{"content":{"rendered":"<p>What we ate</p>""" +
     "<p><img src='https://example.invalid/photo.jpg' width='400' height='100'></p>" +
-    """<p><a href='https://www.berlin-vegan.de/rezension/1/'>Read about the walk</a></p>"}}"""
+    """<p><a href='https://www.berlin-vegan.de/blog/2/'>Read about the walk</a></p>"}}"""
 
 /**
  * Starts tomorrow, because the app hides events that are over: one event only then, one on the first day of the next
@@ -57,6 +62,7 @@ private fun calendar() = berlinTime().date.plus(DatePeriod(days = 1)).let { tomo
     SUMMARY:Test brunch
     DESCRIPTION:Bring something
     LOCATION:Teststr. 3
+    URL:https://example.org/brunch
     DTSTART;TZID=Europe/Berlin:${day}T110000
     DTEND;TZID=Europe/Berlin:${day}T140000
     END:VEVENT

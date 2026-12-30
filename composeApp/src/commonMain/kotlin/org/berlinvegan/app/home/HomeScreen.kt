@@ -245,12 +245,12 @@ internal fun HomeScreen(
                 heading(Res.string.next_events)
                 items(EVENT_COUNT, key = { "event-placeholder-$it" }) { EventPlaceholder() }
             }
-            if (articles.articles.isNotEmpty()) {
+            if (articles.blogArticles.isNotEmpty()) {
                 heading(Res.string.new_articles, Res.string.all_articles) { onOpenSection(Section.Magazine) }
                 itemsIndexed(
-                    items = articles.articles.take(ITEM_COUNT),
+                    items = articles.blogArticles.take(ITEM_COUNT),
                     key = { _, article -> "article-${article.id}" },
-                ) { index, article -> ArticleCard(article, now.date, isLarge = index == 0, onOpenArticle) }
+                ) { index, article -> ArticleCard(article, isLarge = index == 0, onOpenArticle) }
             } else if (articles.loadState == LoadState.Loading) {
                 heading(Res.string.new_articles)
                 items(ITEM_COUNT, key = { "article-placeholder-$it" }) { ArticlePlaceholder(isLarge = it == 0) }

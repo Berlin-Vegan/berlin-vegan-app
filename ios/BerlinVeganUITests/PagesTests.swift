@@ -315,6 +315,10 @@ final class PagesTests: XCTestCase {
         waitFor(app.buttons["article"].firstMatch)
         sleep(2)
         takePicture("magazine")
+        // Every article shows its year, also in the current one.
+        XCTAssertNotNil(app.buttons["article"].firstMatch.label.range(
+            of: #"\d{1,2}\D{2,12}\d{4}"#, options: .regularExpression
+        ))
         app.buttons["article"].firstMatch.tap()
         sleep(3)
         takePicture("article")

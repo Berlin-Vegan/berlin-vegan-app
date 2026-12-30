@@ -24,7 +24,8 @@ struct MapView: View {
                     selection: $places.selection,
                     showsUser: model.location.isAuthorized,
                     locateCount: locateCount,
-                    covered: bars
+                    covered: bars,
+                    isCovered: showsList
                 )
                 .ignoresSafeArea()
                 .accessibilityHidden(showsList)

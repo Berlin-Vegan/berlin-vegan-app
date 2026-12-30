@@ -233,6 +233,13 @@ struct ArticlesRepositoryTests {
         await #expect(throws: AppError.self) { _ = try await repository.loadContent(unknown) }
     }
 
+    @Test func leavesOutTheReviews() async throws {
+        let review = try await repository.loadArticles(now).items[0]
+        var article = review
+        article.link = "https://www.berlin-vegan.de/blog/walk/"
+        #expect([review, article].withoutReviews == [article])
+    }
+
     @Test func findsArticles() async throws {
         let articles = try await repository.loadArticles(now).items
         var article = articles[0]

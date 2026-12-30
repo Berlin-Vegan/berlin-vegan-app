@@ -49,6 +49,9 @@ private struct EventDetails: View {
             if let location = event.location {
                 Section { Text(location).textSelection(.enabled) } header: { GroupHeader(title: .eventLocation) }
             }
+            if let address = event.websitePage, let url = safeURL(address) {
+                Section { Link(address, destination: url) } header: { GroupHeader(title: .eventOrganizer) }
+            }
             if let description = event.description {
                 Section { Text(AttributedString(FormattedText(linking: description))).textSelection(.enabled) }
             }
@@ -63,7 +66,6 @@ private struct EventDetails: View {
             if let location = event.location {
                 RouteButton(link: routeLink(to: location))
             }
-            LinkButton(title: .actionWebsite, icon: "safari", address: event.websitePage)
             LinkButton(title: .actionFacebookEvent, icon: "person.2", address: event.facebookPage)
             ActionButton(title: .actionAddToCalendar, icon: "calendar.badge.plus") { addsToCalendar = true }
         }

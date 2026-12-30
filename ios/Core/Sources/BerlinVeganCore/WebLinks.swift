@@ -10,6 +10,9 @@ public func isSafeLink(_ link: String) -> Bool {
     return safeSchemes.contains(link[..<colon].lowercased())
 }
 
+/// The address of a `link` from the data, or nil if it is not safe to open.
+public func safeURL(_ link: String) -> URL? { isSafeLink(link) ? URL(string: link) : nil }
+
 /// The same way in an app and in the browser.
 public struct RouteLink: Equatable, Sendable {
     public let app: URL
