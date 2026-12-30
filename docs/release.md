@@ -31,8 +31,8 @@ applies to every release.
   the website. [Google Play](https://support.google.com/googleplay/android-developer/answer/10144311)
   asks for a public web page, not a PDF, and the app has to show the policy or link to it. One page
   can do both.
-- [ ] Change the ID and the address of the page in `WebsitePageScreen.kt`.
-- [ ] Enter the address in the Play Console.
+- [ ] Change the ID and the address of the page in `WebsitePageScreen.kt`, and for iOS in `MoreView.swift`.
+- [ ] Enter the address in the Play Console and in App Store Connect.
 
 ### Tests that are still missing
 

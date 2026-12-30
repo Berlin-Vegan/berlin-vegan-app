@@ -1,5 +1,5 @@
 <!--
-Draft from 2026-12-27, in German because it is meant for the website. It is not legal advice.
+Draft from 2026-12-27, with the iOS app since 2026-12-30, in German because it is meant for the website. It is not legal advice.
 Before it is published:
 - Replace every text in [square brackets].
 - Let somebody with legal knowledge check it.
@@ -11,7 +11,7 @@ The facts come from the source code, the sources are at the end of this file.
 
 Stand: [Datum der Veröffentlichung]
 
-Diese Erklärung gilt für die Android-App „Berlin-Vegan“. Für die Website
+Diese Erklärung gilt für die App „Berlin-Vegan“ für Android, iPhone und iPad. Für die Website
 [berlin-vegan.de](https://www.berlin-vegan.de) gilt eine eigene Datenschutzerklärung.
 
 ## Kurz gesagt
@@ -38,37 +38,41 @@ Die folgenden Daten speichert oder nutzt die App nur auf deinem Gerät. Wir beko
 Die App fragt nach deinem Standort, damit sie dich auf der Karte zeigen und Lokale nach
 Entfernung sortieren kann. Du kannst das ablehnen oder nur den ungefähren Standort freigeben. Alle
 anderen Funktionen gehen auch ohne Standort. Die App nutzt ihn nur, solange du sie verwendest, und
-legt keinen Verlauf an. Für den Blickwinkel auf der Karte liest sie außerdem den Kompass.
+legt keinen Verlauf an. Für den Blickwinkel auf der Karte liest die Android-App außerdem den Kompass.
 
-Deine Freigabe kannst du jederzeit in den Android-Einstellungen unter „Apps“, „Berlin-Vegan“,
-„Berechtigungen“ zurücknehmen. Wie Android selbst den Standort bestimmt, regeln die
-Einstellungen deines Geräts.
+Deine Freigabe kannst du jederzeit zurücknehmen:
+
+- **Android:** in den Einstellungen unter „Apps“, „Berlin-Vegan“, „Berechtigungen“
+- **iPhone und iPad:** in den Einstellungen unter „Datenschutz & Sicherheit“, „Ortungsdienste“,
+  „Berlin-Vegan“
+
+Wie Android oder iOS selbst den Standort bestimmt, regeln die Einstellungen deines Geräts.
 
 ### Favoriten
 
 Deine Favoriten liegen als Liste auf dem Gerät. Hattest du schon eine ältere Version der App,
 übernimmt die neue deren Favoriten.
 
-Wenn du in Android die Sicherung eingeschaltet hast, kann Android die Favoriten in deinem
-Google-Konto sichern. Darauf haben wir keinen Zugriff. Du kannst die Sicherung in den
-Android-Einstellungen ausschalten.
+Hast du die Sicherung deines Geräts eingeschaltet, können die Favoriten darin enthalten sein: bei
+Android in deinem Google-Konto, bei iPhone und iPad in iCloud oder auf deinem Computer. Darauf haben
+wir keinen Zugriff. Du kannst die Sicherung in den Einstellungen deines Geräts ausschalten.
 
 ### Letzte Suchen
 
 Die App merkt sich für die Suche auf der Startseite und die Suche bei den Events jeweils die
 letzten vier Suchbegriffe. Für die Suche auf der Karte merkt sie sich nichts. Mit „Löschen“
-entfernst du sie.
-Sie werden nicht gesichert.
+entfernst du sie. Auf iPhone und iPad gehören sie zur Sicherung deines Geräts, bei Android nicht.
 
 ### Zwischengespeicherte Inhalte
 
-Lokale, Events, Artikel, Fotos und Kartenausschnitte speichert die App zwischen, damit sie
-schneller startet und zum Teil ohne Verbindung funktioniert.
+Lokale, Events, Artikel, Fotos und Kartenausschnitte werden auf dem Gerät zwischengespeichert, damit
+die App schneller startet und zum Teil ohne Verbindung funktioniert.
 
 ### Alles löschen
 
-Du löschst alle Daten der App in den Android-Einstellungen über „Speicherinhalt löschen“ oder
-indem du die App deinstallierst. Eine Sicherung in deinem Google-Konto verwaltest du dort.
+Du löschst alle Daten der App, indem du sie deinstallierst. Bei Android geht das auch in den
+Einstellungen über „Speicherinhalt löschen“. Eine Sicherung verwaltest du in deinem Google-Konto, in
+iCloud oder auf deinem Computer.
 
 ## Welche Daten gehen ins Internet?
 
@@ -102,9 +106,9 @@ Daten auch in den USA verarbeiten. Google LLC ist nach dem Datenschutzrahmen zwi
 den USA (EU-US Data Privacy Framework) zertifiziert. Mehr dazu in der
 [Datenschutzerklärung von Google](https://policies.google.com/privacy?hl=de).
 
-### Karte von OpenFreeMap
+### Karte bei Android: OpenFreeMap
 
-**Wofür:** Die Karte besteht aus vielen kleinen Kacheln. Die App lädt sie, sobald du die Karte
+**Wofür:** Die Karte der Android-App besteht aus vielen kleinen Kacheln. Die App lädt sie, sobald du die Karte
 öffnest oder verschiebst.
 
 **Welche Daten:** OpenFreeMap erhält die oben genannten Zugriffsdaten. Die abgerufenen Kacheln
@@ -120,12 +124,28 @@ stehen in Deutschland und Finnland, die Auslieferung läuft über Cloudflare. Cl
 Sitz in den USA. Mehr dazu in der
 [Datenschutzerklärung von OpenFreeMap](https://openfreemap.org/privacy/).
 
+### Karte auf iPhone und iPad: Apple Karten
+
+**Wofür:** Auf iPhone und iPad zeigt die App die Karte von Apple. Sie wird geladen, sobald du die
+Karte öffnest oder verschiebst.
+
+**Welche Daten:** Die Verbindung zu Apple baut das Betriebssystem auf. Apple erhält dabei die oben
+genannten Zugriffsdaten und erfährt, welchen Ausschnitt der Karte du ansiehst. Die App selbst übergibt
+Apple deinen Standort nicht. Zeigt die Karte deine Umgebung, passt der Ausschnitt aber ungefähr dazu.
+
+**Anbieter:** Apple Distribution International Limited, [Anschrift in Irland eintragen]. Apple kann
+Daten auch in den USA verarbeiten und stützt sich dafür nach eigenen Angaben auf
+Standardvertragsklauseln. Mehr dazu in den Hinweisen zu
+[Apple Karten und Datenschutz](https://www.apple.com/legal/privacy/data/de/apple-maps/) und in der
+[Datenschutzrichtlinie von Apple](https://www.apple.com/legal/privacy/de-ww/).
+
 ## Links und andere Apps
 
 Manche Knöpfe öffnen eine andere App oder eine Website, zum Beispiel für die Route, einen Anruf,
 eine E-Mail, den Kalender, ein Video bei YouTube oder eine Spende. Erst wenn du darauf tippst,
 gibt die App die nötigen Angaben weiter, etwa die Adresse des Lokals. Danach gelten die
-Datenschutzregeln des jeweiligen Anbieters.
+Datenschutzregeln des jeweiligen Anbieters. Seiten von berlin-vegan.de öffnet die App auf iPhone und
+iPad in einem Browser innerhalb der App. Dort gilt die Datenschutzerklärung der Website.
 
 Trägst du ein Event in deinen Kalender ein, füllt die App den Eintrag nur aus. Du speicherst ihn
 selbst. Die App kann deinen Kalender nicht lesen.
@@ -154,12 +174,18 @@ Postfächer in den USA so zulässig ist, vor allem bei AOL]
 Wir löschen die Nachricht, wenn wir sie nicht mehr brauchen und keine gesetzliche Pflicht
 dagegen spricht.
 
-## Google Play
+## Google Play und App Store
 
 Lädst du die App bei Google Play, verarbeitet Google dabei Daten in eigener Verantwortung. Wir
 sehen in Google Play zusammengefasste Zahlen, etwa zu Installationen. Hast du in Android
 zugestimmt, Nutzungs- und Diagnosedaten zu teilen, kann Google uns auch Berichte über Abstürze
-anzeigen. Die App selbst sendet keine Absturzberichte.
+anzeigen.
+
+Lädst du die App im App Store, verarbeitet Apple dabei Daten in eigener Verantwortung. Auch dort sehen
+wir zusammengefasste Zahlen. Hast du auf dem Gerät zugestimmt, Analysedaten mit App-Entwicklern zu
+teilen, kann Apple uns Berichte über Abstürze anzeigen.
+
+Die App selbst sendet keine Absturzberichte.
 
 ## Rechtsgrundlagen
 
@@ -223,4 +249,10 @@ Sources, read on 2026-12-27:
 - AOL, controller in the USA: https://legal.aol.com/privacy/index.html?locale=de-de
 - Microsoft, company for Europe: https://www.microsoft.com/en-gb/privacy/faq. Its privacy policy could not
   be read by a script, so check the company name there.
+
+For the iOS app, read on 2026-12-30:
+- App Review Guidelines, 5.1.1 (i): https://developer.apple.com/app-store/review/guidelines/#data-collection-and-storage
+- Apple Maps: https://www.apple.com/legal/privacy/data/de/apple-maps/. The page is about the app Maps. It does not say
+  what Apple stores for a map inside another app, so the text names no storage period.
+- Apple, controller in the EEA and transfer to the USA: https://www.apple.com/legal/privacy/de-ww/
 -->
