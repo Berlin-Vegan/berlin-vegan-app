@@ -154,13 +154,13 @@ struct ArticlesRepositoryTests {
 
     init() { repository = ArticlesRepository(files: temporaryFileStore(), client: server.client) }
 
-    /// The part of each request that matters here.
+    /// The part of each request that matters here, sorted because the app loads articles and authors at the same time.
     private func requests() async -> [String] {
         await server.requests.map { request in
             let path = String(request.url!.path().split(separator: "/wp/v2/").last!)
             guard let detail = request.parameter("page") ?? request.parameter("include") else { return path }
             return "\(path) \(detail)"
-        }
+        }.sorted()
     }
 
     @Test func loadsAllPagesWithTheirImages() async throws {
@@ -171,7 +171,7 @@ struct ArticlesRepositoryTests {
         #expect(loaded.items.map(\.author) == ["Alex", "Kim", nil])
         #expect(loaded.items[0].image?.largeURL == "original-7")
         #expect(await repository.storedArticles() == loaded)
-        #expect(await requests() == ["posts 1", "posts 2", "media 7,8", "users"])
+        #expect(await requests() == ["media 7,8", "posts 1", "posts 2", "users"])
     }
 
     @Test func asksOnlyForNewImages() async throws {
