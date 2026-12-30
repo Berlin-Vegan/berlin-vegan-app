@@ -78,6 +78,17 @@ struct CalendarReaderTests {
         #expect(event.description == nil)
     }
 
+    /// Some descriptions in the real calendars contain this character.
+    @Test func readsTextWithTheLineSeparatorOfUnicode() throws {
+        let events = try read("""
+            UID:1
+            SUMMARY:Brunch
+            DTSTART:20270115T180000Z
+            DESCRIPTION:Bring a cake\u{2028}and friends
+            """)
+        #expect(events.map(\.description) == ["Bring a cake\u{2028}and friends"])
+    }
+
     @Test func repeatsAtTheSameLocalTimeWithoutExceptions() throws {
         let events = try read("""
             UID:1
