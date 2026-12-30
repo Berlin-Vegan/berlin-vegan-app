@@ -83,18 +83,6 @@ class PlaceDetailsTest {
     }
 
     @Test
-    fun groupsNeighboringDaysWithTheSameTime() {
-        val a = "10:00 - 20:00".toOpeningTime()
-        val b = "12:00 - 22:00".toOpeningTime()
-        val hours = OpeningHours(listOf(null, a, a, b, a, a, a))
-
-        assertEquals(
-            listOf(OpeningDays(0, 0, null), OpeningDays(1, 2, a), OpeningDays(3, 3, b), OpeningDays(4, 6, a)),
-            hours.grouped(),
-        )
-    }
-
-    @Test
     fun buildsPhoneLinks() {
         assertEquals("tel:03034540564", phoneUri("(030) 34540564\u202C"))
         assertEquals("tel:015209260619", phoneUri("(0)152 09260619"))

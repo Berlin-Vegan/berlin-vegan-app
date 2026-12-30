@@ -44,8 +44,11 @@ These commands work without the window of Xcode. `make` lists them too.
 
 CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
 test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
-the run. A pull request skips these tests if it changes nothing in `ios`, the `Makefile` or the CI workflow. After the
-merge, they run on `main` in any case, unless only documentation has changed.
+the run. A pull request skips these tests if it changes nothing in `ios`, the `Makefile` or the CI workflow. A change in
+`testdata` starts only the tests of the logic. After the merge, all run on `main` in any case, unless only documentation
+has changed.
+
+A pull request can only be merged if the tests of the logic have passed or were skipped. The UI tests are not required.
 
 If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
 terminal:
@@ -57,14 +60,14 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 ### From a computer with Linux
 
 The code can be written on Linux and built on a Mac over SSH. Turn on "Remote Login" in the settings of the Mac under
-"General" > "Sharing". Copy the folder and start the build:
+"General" > "Sharing". Copy the folders and start the tests:
 
 ```bash
-rsync --archive --exclude .build ios/ <user>@<mac>:berlin-vegan-ios/
+rsync --archive --exclude .build ios testdata <user>@<mac>:berlin-vegan/
 ```
 
 ```bash
-ssh <user>@<mac> 'cd berlin-vegan-ios/Core && caffeinate -is swift test'
+ssh <user>@<mac> 'cd berlin-vegan/ios/Core && caffeinate -is swift test'
 ```
 
 `caffeinate` keeps the Mac awake during a long command.
@@ -84,6 +87,7 @@ Xcode reads the folders as they are, so a new file needs no change to the projec
 The app shares no code with Android. At first, it was to use the Kotlin module `shared`. But Kotlin 2.5 has no
 compiler for iOS that runs on Macs with an Intel processor, and every contributor on a Mac would need the
 tools of both worlds. Now a developer for iOS needs only Xcode. The price: a change to the logic has to be made twice.
+The test cases in `testdata` are for both apps, see [Bugs in both apps](../README.md#bugs-in-both-apps).
 
 `ios/Core` was written after `shared` and compared with it on 2026-12-29. With the data of that day, both read the same
 places, opening hours and 22,042 dates of events. Two differences are known,

@@ -25,6 +25,7 @@ jobs:
     outputs:
       code: ${{ steps.files.outputs.code }}
       ios: ${{ steps.files.outputs.ios }}
+      ios-logic: ${{ steps.files.outputs.ios-logic }}
     steps:
       - id: files
         env:
@@ -33,14 +34,18 @@ jobs:
         run: |
           code=true
           ios=true
+          ios_logic=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
             files=$(gh api --paginate "$FILES" --jq '.[] | .filename, .previous_filename // empty')
             files=$(grep -vE '^docs/|\.md$' <<< "$files") || code=false
             # The iOS app shares no code with the Android app, and its tests take long.
             grep -qE '^ios/|^Makefile$|^\.github/workflows/ci\.yml$' <<< "$files" || ios=false
+            # The unit tests of both apps read the cases in testdata.
+            [ "$ios" = true ] || grep -q '^testdata/' <<< "$files" || ios_logic=false
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
           echo "ios=$ios" >> "$GITHUB_OUTPUT"
+          echo "ios-logic=$ios_logic" >> "$GITHUB_OUTPUT"
 
   check:
     name: Tests, lint and build
@@ -134,18 +139,30 @@ jobs:
             composeApp/build/reports/
             composeApp/build/outputs/androidTest-results/
 
-  ios:
-    name: Unit and UI tests on iOS
+  ios-unit-test:
+    name: Unit tests on iOS
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.ios-logic == 'true'
     runs-on: macos-26
-    timeout-minutes: 45
+    timeout-minutes: 20
     env:
       # The version in docs/ios.md. The runner has several.
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: make ios-test
+
+  ios-ui-test:
+    name: UI tests on iOS
+    needs: changes
+    if: needs.changes.outputs.ios == 'true'
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # The same version as for the unit tests.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # These tests load the real data, so a short problem with the connection must not fail them.
       - run: make ios-ui-test
         env:
@@ -156,11 +173,11 @@ jobs:
           name: ios-ui-test-report
           path: ios-ui-tests.xcresult
 
-  # The rule for main asks for this job only. A skipped job counts as passed here, a cancelled one does not. The tests on
-  # iOS are not part of it, because GitHub does not always have a free Mac.
+  # The rule for main asks for this job only. A skipped job counts as passed here, a cancelled one does not. The UI tests
+  # on iOS are not part of it, because they take long and load the real data.
   required:
     name: Required checks
-    needs: [changes, check, ui-test]
+    needs: [changes, check, ui-test, ios-unit-test]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

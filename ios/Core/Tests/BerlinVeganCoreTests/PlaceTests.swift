@@ -103,51 +103,77 @@ struct PlaceSearchTests {
     }
 }
 
+/// The cases are in `testdata/opening-hours.json`. The Android app has to pass them too.
 struct OpeningStatusTests {
-    private let hours = OpeningHours(days: [
-        "12:00 - 22:00", nil, "00:00 - 00:00", "18:00 - 00:00", "18:00 - 02:00", nil, "10:00 - 16:00",
-    ].map { $0.flatMap(OpeningTime.init) })
-
-    /// 2026-12-07 is a Monday, and the week has no public holiday.
-    private func status(_ day: Int, _ hour: Int, _ minute: Int = 0) -> OpeningStatus? {
-        hours.status(at: LocalDateTime(2026, 12, 6 + day, hour, minute))
+    private struct Cases: Decodable {
+        let status: [StatusCases]
+        let groups: [GroupCase]
     }
 
-    @Test func opensAndClosesOnTheSameDay() {
-        #expect(status(1, 11, 59) == .closed(opensAt: LocalTime(12, 0)))
-        #expect(status(1, 12) == .open(until: LocalTime(22, 0)))
-        #expect(status(1, 22) == .closed(opensAt: nil))
-        #expect(status(2, 13) == .closed(opensAt: nil))
+    private struct StatusCases: Decodable {
+        let name: String
+        let days: [String?]
+        let cases: [StatusCase]
     }
 
-    @Test func handlesMidnight() {
-        #expect(status(3, 4) == .open(until: nil))
-        #expect(status(4, 23, 59) == .open(until: LocalTime(0, 0)))
-        #expect(status(5, 0) == .closed(opensAt: LocalTime(18, 0)))
-        #expect(status(5, 23) == .open(until: LocalTime(2, 0)))
-        #expect(status(6, 1, 59) == .open(until: LocalTime(2, 0)))
-        #expect(status(6, 2) == .closed(opensAt: nil))
+    private struct StatusCase: Decodable {
+        let now: LocalDateTime
+        let status: String?
+        let until: String?
+        let opensAt: String?
+
+        func expected() throws -> OpeningStatus? {
+            switch status {
+            case "open": return .open(until: try until.map(time))
+            case "closed": return .closed(opensAt: try opensAt.map(time))
+            case nil: return nil
+            case let status?: throw AppError("Unknown status \(status)")
+            }
+        }
+
+        private func time(_ text: String) throws -> LocalTime { try #require(LocalTime(iso: text)) }
     }
 
-    @Test func usesSundayOnPublicHolidays() {
-        // Christmas Day 2026 is a Friday. The bar would be open from 18:00 to 02:00.
-        #expect(status(19, 12) == .open(until: LocalTime(16, 0)))
-        #expect(status(19, 19) == .closed(opensAt: nil))
-        // The night after a holiday also follows Sunday.
-        #expect(status(20, 1) == .closed(opensAt: LocalTime(10, 0)))
+    private struct GroupCase: Decodable {
+        let name: String
+        let days: [String?]
+        let expected: [Group]
     }
 
-    @Test func saysNothingWithoutTimes() {
-        #expect(OpeningHours(note: "By appointment").status(at: LocalDateTime(2026, 12, 7, 12, 0)) == nil)
+    private struct Group: Decodable {
+        let firstDay: Int
+        let lastDay: Int
+        let time: String?
     }
 
-    @Test func groupsNeighboringDaysWithTheSameTime() {
-        let a = OpeningTime("10:00 - 20:00")
-        let b = OpeningTime("12:00 - 22:00")
-        #expect(OpeningHours(days: [nil, a, a, b, a, a, a]).grouped() == [
-            OpeningDays(firstDay: 0, lastDay: 0, time: nil), OpeningDays(firstDay: 1, lastDay: 2, time: a),
-            OpeningDays(firstDay: 3, lastDay: 3, time: b), OpeningDays(firstDay: 4, lastDay: 6, time: a),
-        ])
+    private let cases: Cases
+
+    init() throws { cases = try testData("opening-hours.json") }
+
+    private func openingTime(_ text: String) throws -> OpeningTime { try #require(OpeningTime(text)) }
+
+    private func openingHours(_ days: [String?]) throws -> OpeningHours {
+        OpeningHours(days: try days.map { try $0.map(openingTime) })
+    }
+
+    @Test func knowsWhetherAPlaceIsOpen() throws {
+        for group in cases.status {
+            let hours = try openingHours(group.days)
+            for item in group.cases {
+                let expected = try item.expected()
+                #expect(hours.status(at: item.now) == expected, "\(group.name), \(item.now)")
+            }
+        }
+    }
+
+    @Test func groupsNeighboringDaysWithTheSameTime() throws {
+        for item in cases.groups {
+            let expected = try item.expected.map { group in
+                OpeningDays(firstDay: group.firstDay, lastDay: group.lastDay, time: try group.time.map(openingTime))
+            }
+            let groups = try openingHours(item.days).grouped()
+            #expect(groups == expected, "\(item.name)")
+        }
     }
 }
 
