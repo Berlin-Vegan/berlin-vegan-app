@@ -1,6 +1,7 @@
 # Berlin-Vegan app
 
-The [README](README.md) has the project structure and all commands.
+The [README](README.md) has the project structure. The commands are in [docs/android.md](docs/android.md) and
+[docs/ios.md](docs/ios.md).
 
 ## A fix concerns both apps
 

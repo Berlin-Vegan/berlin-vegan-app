@@ -1,9 +1,21 @@
-# Web preview on a server
+# Web preview
 
 The web preview is for testers without an Android phone. It is a folder of static files for Apache on the server of
 `www.berlin-vegan.de`. It has no password: only people who know the address find it.
 
-## Build
+## On this computer
+
+It needs the same setup as the [Android app](android.md#requirements).
+
+| Task | Command |
+|---|---|
+| Start the web preview on <http://localhost:8080> | `make web` |
+| Run the unit tests in the browser | `make web-test` |
+
+The browser shows the app at the size of a phone, see the [concept](concept.md#later-web-version). `make web` runs until
+you stop it with Ctrl+C. `make web-test` needs Chrome, or another Chromium with its path in `CHROME_BIN`.
+
+## Build for the server
 
 ```bash
 make web-package

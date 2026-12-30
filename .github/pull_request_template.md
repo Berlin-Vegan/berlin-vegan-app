@@ -10,3 +10,9 @@
 
 - Fixed in both apps
 - The other app is not affected, because ...
+
+## License
+
+My changes are under the [license of this repository](https://github.com/Berlin-Vegan/berlin-vegan-app/blob/main/LICENSE),
+including the
+[permission for the App Store](https://github.com/Berlin-Vegan/berlin-vegan-app/blob/main/APP-STORE-EXCEPTION.md).

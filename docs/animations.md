@@ -19,7 +19,7 @@ All animations of the app, and where to find them in the code. File names are in
 |---|---|---|
 | Tap on a photo in an article or on the page of a place or of the Berlin-Vegan Stammtisch | The photo grows from its place to the full screen in 300 ms, and back when it closes. After a swipe to another photo or a zoom, it fades out instead | `PhotoGrowth` in `PhotoViewer.kt` |
 | Photo on the full screen pulled down | The photo follows the finger and gets smaller, the background fades | `Pull` in `PhotoViewer.kt` |
-| Tap on the heart | The heart springs, and the phone vibrates shortly | `places/FavoriteButton.kt` |
+| Tap on the heart | The heart springs, and the phone vibrates shortly | `places/FavoriteButton.kt`, for iOS `ios/BerlinVegan/Places/PlaceRow.swift` with the same spring |
 | Other day or month in the calendar | The month slides to the side, its height adapts. The row of days scrolls to the day if it is near | `events/MonthGrid.kt`, `events/DayStrip.kt` |
 
 ## Map
@@ -27,7 +27,7 @@ All animations of the app, and where to find them in the code. File names are in
 | Trigger | What moves | Code |
 |---|---|---|
 | Tap on a pin | The pin springs to its larger size | `PinGrowth` in `map/PlacesMap.kt` |
-| Filter or search changes the number of places | Each digit rolls to the new one like in a slot machine, the last digit stops last | `places/RollingCount.kt` |
+| Filter or search changes the number of places | Each digit rolls to the new one like in a slot machine, the last digit stops last. On iOS, the system rolls the digits that change | `places/RollingCount.kt`, for iOS `ios/BerlinVegan/Map/RollingCount.swift` |
 | Place selected or closed | The sheet changes its height | `peekHeight` in `map/MapScreen.kt` |
 | Tap on a group of pins or on the location button, or a pin that the sheet would cover | The map moves there | `animateCamera` in `map/PlacesMap.kt` |
 | First opening of the map | A cover in the background color fades out after the first frame | `MapCover` in `map/PlacesMap.kt` |
@@ -40,7 +40,8 @@ All animations of the app, and where to find them in the code. File names are in
 | Start screen on 1 November (World Vegan Day) | By day, animals walk on a blooming earth. After sunset, vegetables light up as fireworks. A tap starts it again | `home/WorldVeganDayCard.kt`, `home/Doodles.kt` |
 | Very first start, until the data is there | Gray placeholders get lighter and darker | `Placeholder.kt` |
 
-The developer options (three quick taps on "More") show the skyline and World Vegan Day by day and by night at any time.
+In the app for testers, the developer options under "More" show the skyline and World Vegan Day by day and by night at
+any time.
 
 These pictures never end, so they limit how often they change: the shimmer to 15 times per second, World Vegan Day to 30.
 Otherwise they need energy all the time.

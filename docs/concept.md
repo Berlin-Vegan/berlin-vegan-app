@@ -1,13 +1,12 @@
 # Concept
 
-Status: draft for discussion, 2026-12-26. All counts and sizes were measured on
-that day.
+Status: draft for discussion. All counts and sizes were measured on 2026-12-26.
 
 ## Goal
 
-Show what a new native Android app for Berlin-Vegan could look like. It uses the
+Show what new native apps for Android and iOS could look like for Berlin-Vegan. They use the
 existing data from berlin-vegan.de and the look of the Google Stitch design. If
-Berlin-Vegan decides for it, it replaces the current app, which is built with Qt
+Berlin-Vegan decides for them, they replace the current app, which is built with Qt
 and Felgo.
 
 ## Decisions
@@ -15,13 +14,13 @@ and Felgo.
 | Topic | Decision |
 |---|---|
 | Role | Proposal for the successor of the current Berlin-Vegan app, not decided yet |
-| Platform | Android first. The iOS app is in development |
-| Oldest Android version | Android 10 (API level 29), which introduced the system-wide dark theme |
+| Platforms | Android and iOS, with the same content |
+| Oldest versions | Android 10 (API level 29), which introduced the system-wide dark theme, and iOS 26 |
 | Technology | Kotlin with Compose for Android, Swift with SwiftUI for iOS. The two share only the texts and some test cases |
-| Releases | Several milestones: places first, then events, then magazine and home |
-| Map | MapLibre with OpenFreeMap tiles, no account or API key |
+| Milestones | Places first, then events, then magazine and home. All three are built |
+| Map | MapLibre with OpenFreeMap tiles on Android, Apple Maps on iOS. Both need no API key |
 | Calendar | Load the complete iCal feeds without an API key. Old events move to an archive calendar later |
-| Design | The Stitch export is the template and is adapted to Android |
+| Design | The Stitch export is the template and is adapted to each system |
 | Privacy | No tracking and no crash reports for now. The app does not send the user's location anywhere |
 
 Everything below is a proposal until it is listed here.
@@ -80,8 +79,8 @@ the first release, as Material 3 recommends for wide screens:
 
 The app also runs in the browser, so people can try it without installing it. A first preview exists.
 It is made for a computer and shows the app at the size of a phone, 412 x 900 px, in the middle of
-the window. In a narrow window it fills the window. It is not published yet. `make web` starts it on
-<http://localhost:8080>.
+the window. In a narrow window it fills the window. It is not published yet. See
+[web preview](web-preview.md) for the commands.
 
 How it works:
 
@@ -218,7 +217,7 @@ The JSON fields are specified in
   secondary `#3B692B`, tertiary `#7B5500` and background `#FBF9F1`. The smallest
   label size is 10 px and should be larger.
 - Bottom bar: Home, Map, Events, Magazine, More, with the Material indicator and
-  a filled icon on the active item. The other icons are outlined. Items appear with their milestone.
+  a filled icon on the active item. The other icons are outlined.
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: left out, because the app follows the language of the phone. Android 13
   and newer can also set the language for a single app. Only the developer options have one, for tests.
@@ -243,24 +242,27 @@ The JSON fields are specified in
 
 ## Technology
 
-| Area | Proposal |
+This is about the Android app and the web preview. [ios.md](ios.md) describes the iOS app.
+
+| Area | Used |
 |---|---|
 | Language and UI | Kotlin, Compose Multiplatform, Material 3 |
 | Modules | `shared` for data and logic without a UI, `composeApp` for the UI of Android and the web preview, `androidApp` as a thin Android shell |
 | Structure | UI, logic and data are separate. The iOS app in `ios` has code of its own, see [ios.md](ios.md) |
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
 | Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos, on Android directly with OkHttp |
-| Local storage | SQLite through Room or SQLDelight |
+| Local storage | Small files of our own, without a database |
 | iCal | A small reader of our own for the file, lib-recur for recurring events |
-| Tests | Unit tests for parsing, opening hours, recurring events and duplicates |
+| Tests | Unit tests, also in the browser, and UI tests in the emulator, see [Testing and CI](#testing-and-ci) |
 
 Library versions are pinned in a Gradle version catalog.
 
-### State of milestone 1, 2026-12-26
+## How the app works
 
-All features of milestone 1 are built. Almost all of it is shared code, only the
-start of the app and the screen rotation are Android code. It was tested by hand on
-emulators with Android 10 and Android 17 and starts on a Pixel 8. iOS is untested.
+This describes the Android app. The iOS app has the same content, and [ios.md](ios.md#look-and-behavior) lists what
+looks or works differently there.
+
+### Places and map
 
 The map and the list show the same places. Search, switch and filters above them are
 shared, so a choice on the map also applies to the list.
@@ -329,10 +331,7 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
   about 300 ms for a double tap, so the app detects taps on pins itself. A double tap
   still zooms in.
 
-### State of milestone 2, 2026-12-26
-
-List, month view, detail page and calendar entry are built. A bar at the bottom switches
-between the map and the events.
+### Events
 
 - lib-recur calculates the dates of recurring events. It is a Java library, so the web
   preview uses ical.js behind the function `recurrences`.
@@ -367,10 +366,7 @@ between the map and the events.
   Google Calendar then added a day.
 - The entry was tested with Google Calendar on Android 10.
 
-### State of milestone 3, 2026-12-26
-
-The magazine, the start screen and the section "More" are built. The bar at the bottom has
-five sections: home, map, events, magazine and more.
+### Magazine, start screen and More
 
 - Ksoup reads the HTML of the articles. It works on Android and in the browser. The app
   turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
@@ -415,8 +411,8 @@ five sections: home, map, events, magazine and more.
   take its place. The app calculates this from the date and the time (`BerlinNight.kt`), without a connection or the
   position of the phone. If animations are switched off in Android, the finished picture appears at once. It is drawn
   in code (`Skyline.kt`), without another library.
-- Three quick taps on "More" show the entry "Developer options" above "About the app". The app in the store does not have
-  them, because Google Play and Apple do not allow hidden functions. With these options, the app can be set to 1
+- The app for testers has the entry "Developer options" under "More", above "About the app". The app in the store does not
+  have it, because users have no need for it. With these options, the app can be set to 1
   November of the current year (World Vegan Day), the animations to day or night, the design to light or dark, and the
   language to German or English.
   This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.
@@ -440,7 +436,8 @@ five sections: home, map, events, magazine and more.
 The CI pipeline is a GitHub Actions workflow, `.github/workflows/ci.yml`. It runs for
 every pull request and every push to `main`. The tests are skipped if only documentation has changed:
 
-1. Unit tests, Android lint and a debug build
+1. Unit tests on Android and in the browser, Android lint, a debug build, and a check that the texts of the iOS app are
+   up to date
 2. UI tests in the emulator on Android 10, the oldest supported version, and on the
    newest Android version
 3. The unit tests of the iOS app, for a pull request only if it changes that app or `testdata`, see
@@ -494,8 +491,9 @@ app still builds and passes the tests.
 - The name, the logo and the content are not part of that license. Berlin-Vegan has the rights to the logo.
   The imprint of the website allows the use of texts, images and videos only with a written permission.
   It says nothing about the name and the logo.
-- The GPL is hard to combine with the terms of the App Store. An iOS version is possible as long as
-  every author of the code agrees, so contributions from others need that consent.
+- The terms of the App Store put restrictions on the users that the GPL does not allow. So the license has an
+  [additional permission](../APP-STORE-EXCEPTION.md) under section 7 of the GPL. Code under the GPL
+  from other projects does not have this permission and must not get into the iOS app.
 - OpenStreetMap requires attribution that is visible at first. Under its
   [guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) it may collapse after
   five seconds or when the user moves the map. The app does both, and a button shows it again.
