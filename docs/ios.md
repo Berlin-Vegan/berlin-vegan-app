@@ -164,6 +164,7 @@ it in "downloads" and are not.
 ## Before the release
 
 - An account in the Apple Developer Program
-- The details about privacy in the App Store. The privacy policy has to cover the app.
+- The details about privacy in the App Store. The privacy policy has to cover the app. `PrivacyInfo.xcprivacy` names the
+  functions of iOS for which Apple wants a reason. So far, this is only the date of a file, see `FavoritesOfOldApp.swift`.
 - Test on a real device. So far, the app has only run in a simulator.
 - If somebody still has the old app on a device: update it to this one and check that the favorites are still there
