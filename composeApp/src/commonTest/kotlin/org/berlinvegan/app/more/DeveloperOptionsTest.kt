@@ -34,6 +34,13 @@ class DeveloperOptionsTest {
     }
 
     @Test
+    fun tapsDoNothingInTheStore() {
+        val options = DeveloperOptions(time, isAvailable = false)
+        repeat(3) { options.onMoreTapped() }
+        assertFalse(options.isUnlocked)
+    }
+
+    @Test
     fun changesOnlyTheDate() {
         val now = LocalDateTime(2026, 12, 27, 14, 30)
         assertEquals(now, options.dateFor(now))

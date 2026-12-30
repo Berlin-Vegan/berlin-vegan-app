@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
@@ -89,7 +90,8 @@ private fun ArticleSummary(article: Article, today: LocalDate, modifier: Modifie
         Text(
             text = article.title,
             style = MaterialTheme.typography.titleMedium,
-            maxLines = 3,
+            // With very large text, three lines are too short for many titles.
+            maxLines = if (LocalDensity.current.fontScale > 1.5f) Int.MAX_VALUE else 3,
             overflow = TextOverflow.Ellipsis,
         )
     }

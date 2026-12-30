@@ -82,6 +82,9 @@ struct RootView: View {
             router.open(.article(article.id))
             return .handled
         }
-        return .systemAction(prefersInApp: url.absoluteString.hasPrefix(website))
+        // Apple only allows donations outside of the app, so this page opens in Safari.
+        // `path` leaves out the slash at the end, which is missing in some links.
+        let isDonation = url.path == WebLink.donate.url.path
+        return .systemAction(prefersInApp: url.absoluteString.hasPrefix(website) && !isDonation)
     }
 }

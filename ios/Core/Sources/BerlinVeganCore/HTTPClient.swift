@@ -14,6 +14,8 @@ public struct HTTPClient: Sendable {
     public static func live() -> HTTPClient {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
+        // Google sends one with the calendar.
+        configuration.httpCookieStorage = nil
         let session = URLSession(configuration: configuration)
         return HTTPClient { try await session.data(for: $0) }
     }

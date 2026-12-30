@@ -176,7 +176,7 @@ private val MapScreenDelay = 1.seconds
 
 /**
  * Calls [onReady] when the start screen shows the stored data, and [onDesignChange] at the start and whenever the app
- * changes between light and dark. The bars of the system must follow it.
+ * changes between light and dark. The bars of the system must follow it. The app in the store has no developer options.
  */
 @Composable
 fun App(
@@ -186,6 +186,7 @@ fun App(
     articlesRepository: ArticlesRepository,
     searchFiles: FileStore,
     version: String,
+    hasDeveloperOptions: Boolean = true,
     onReady: () -> Unit = {},
     onDesignChange: (isDark: Boolean) -> Unit = {},
 ) {
@@ -194,7 +195,7 @@ fun App(
     val eventsViewModel = viewModel { EventsViewModel(eventsRepository) }
     val articlesViewModel = viewModel { ArticlesViewModel(articlesRepository) }
     val recentSearchesViewModel = viewModel { RecentSearchesViewModel(searchFiles) }
-    val developerOptions = viewModel { DeveloperOptions() }
+    val developerOptions = viewModel { DeveloperOptions(isAvailable = hasDeveloperOptions) }
     val time by currentBerlinTime()
     val now = developerOptions.dateFor(time)
     val isDark = developerOptions.isDark(isSystemInDarkTheme())

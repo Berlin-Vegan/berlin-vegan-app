@@ -20,6 +20,9 @@ import org.berlinvegan.app.places.favoritesOfOldApps
 /** Rather an unfinished screen than one that seems to hang. */
 private const val LONGEST_SPLASH_MILLIS = 1000L
 
+/** The builds for tests have an ID with an ending. */
+private const val ID_IN_STORE = "org.berlin_vegan.bvapp"
+
 class MainActivity : ComponentActivity() {
 
     private var isReady = false
@@ -44,6 +47,8 @@ class MainActivity : ComponentActivity() {
                 articlesRepository = articles,
                 searchFiles = localFiles,
                 version = version,
+                // Google Play does not allow hidden functions.
+                hasDeveloperOptions = packageName != ID_IN_STORE,
                 onReady = { isReady = true },
                 onDesignChange = ::showSystemBars,
             )

@@ -415,7 +415,8 @@ five sections: home, map, events, magazine and more.
   take its place. The app calculates this from the date and the time (`BerlinNight.kt`), without a connection or the
   position of the phone. If animations are switched off in Android, the finished picture appears at once. It is drawn
   in code (`Skyline.kt`), without another library.
-- Three quick taps on "More" show the entry "Developer options" above "About the app". There, the app can be set to 1
+- Three quick taps on "More" show the entry "Developer options" above "About the app". The app in the store does not have
+  them, because Google Play and Apple do not allow hidden functions. With these options, the app can be set to 1
   November of the current year (World Vegan Day), the animations to day or night, the design to light or dark, and the
   language to German or English.
   This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.

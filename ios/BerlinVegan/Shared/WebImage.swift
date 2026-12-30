@@ -14,6 +14,7 @@ actor ImageLoader {
         configuration.urlCache = URLCache(memoryCapacity: 0, diskCapacity: 200_000_000)
         // The address of an image changes when somebody replaces it.
         configuration.requestCachePolicy = .returnCacheDataElseLoad
+        configuration.httpCookieStorage = nil
         session = URLSession(configuration: configuration)
         images.totalCostLimit = 100_000_000
     }

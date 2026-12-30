@@ -55,21 +55,6 @@ struct PlaceRow: View {
     }
 }
 
-/// A small icon that reacts to touches in the size that Apple recommends. It needs no more space than the icon.
-private struct LargeTouchArea: ButtonStyle {
-    private let margin = 10.0
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .foregroundStyle(.tint)
-            .opacity(configuration.isPressed ? 0.4 : 1)
-            .frame(minWidth: 44 - 2 * margin, minHeight: 44 - 2 * margin)
-            .padding(margin)
-            .contentShape(.rect)
-            .padding(-margin)
-    }
-}
-
 /// A long street gets shorter, so the distance is always visible. With very large text, each has a line of its own.
 private struct StreetAndDistance: View {
     let place: Place
