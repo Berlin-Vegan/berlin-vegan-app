@@ -1769,6 +1769,23 @@
                 }
             }
         },
+        "location_not_found": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Dein Standort ist noch nicht bekannt. Sobald er da ist, erscheinen hier die Restaurants in deiner Nähe."
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Your location is not known yet. As soon as it is, the restaurants near you appear here."
+                    }
+                }
+            }
+        },
         "location_off": {
             "extractionState": "manual",
             "localizations": {
@@ -2313,23 +2330,6 @@
                 }
             }
         },
-        "nearby": {
-            "extractionState": "manual",
-            "localizations": {
-                "de": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "In deiner Nähe"
-                    }
-                },
-                "en": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "Near you"
-                    }
-                }
-            }
-        },
         "nearby_card_action": {
             "extractionState": "manual",
             "localizations": {
@@ -2360,6 +2360,23 @@
                     "stringUnit": {
                         "state": "translated",
                         "value": "With your location, you see here which restaurants around you are open. It stays on your device."
+                    }
+                }
+            }
+        },
+        "nearby_searching": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Restaurants in deiner Nähe werden gesucht"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Searching for restaurants near you"
                     }
                 }
             }
@@ -3156,40 +3173,6 @@
                     "stringUnit": {
                         "state": "translated",
                         "value": "Near me"
-                    }
-                }
-            }
-        },
-        "sorted_by_distance": {
-            "extractionState": "manual",
-            "localizations": {
-                "de": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "nach Entfernung sortiert"
-                    }
-                },
-                "en": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "nearest first"
-                    }
-                }
-            }
-        },
-        "sorted_by_name": {
-            "extractionState": "manual",
-            "localizations": {
-                "de": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "nach Namen sortiert"
-                    }
-                },
-                "en": {
-                    "stringUnit": {
-                        "state": "translated",
-                        "value": "sorted by name"
                     }
                 }
             }

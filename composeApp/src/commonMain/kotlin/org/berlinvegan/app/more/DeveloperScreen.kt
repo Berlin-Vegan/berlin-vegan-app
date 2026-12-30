@@ -19,9 +19,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
+import org.berlinvegan.app.ConnectedButtons
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.PagePadding
-import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.animation
@@ -132,7 +132,7 @@ private fun <T> Setting(
             Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },
         trailingContent = {
-            SegmentedSwitch(
+            ConnectedButtons(
                 options = choices,
                 selected = current,
                 onSelect = { onSelect(it.value) },

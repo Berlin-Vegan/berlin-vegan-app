@@ -26,7 +26,7 @@ class PlacesGeoJsonTest {
         assertEquals(
             """{"type":"FeatureCollection","features":[{"type":"Feature",""" +
                 """"geometry":{"type":"Point","coordinates":[13.4,52.5]},""" +
-                """"properties":{"id":"p\"1","veganStatus":"Vegetarian"}}]}""",
+                """"properties":{"id":"p\"1","name":"Shop","veganStatus":"Vegetarian"}}]}""",
             listOf(place).toGeoJson().toJson(),
         )
     }

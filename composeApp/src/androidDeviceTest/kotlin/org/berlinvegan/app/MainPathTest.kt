@@ -24,7 +24,6 @@ import org.berlinvegan.app.resources.action_review
 import org.berlinvegan.app.resources.action_share
 import org.berlinvegan.app.resources.add_favorite
 import org.berlinvegan.app.resources.address
-import org.berlinvegan.app.resources.all_places
 import org.berlinvegan.app.resources.back
 import org.berlinvegan.app.resources.close_photo
 import org.berlinvegan.app.resources.developer
@@ -55,6 +54,7 @@ import org.berlinvegan.app.resources.tab_magazine
 import org.berlinvegan.app.resources.tab_map
 import org.berlinvegan.app.resources.tab_more
 import org.berlinvegan.app.resources.today
+import org.berlinvegan.app.resources.view_list
 import org.berlinvegan.app.resources.view_month
 import org.berlinvegan.app.resources.world_vegan_day_title_night
 import org.jetbrains.compose.resources.StringResource
@@ -90,26 +90,23 @@ class MainPathTest {
 
     @Test
     fun opensAPlaceFromTheMapAndComesBackToTheSameSection() {
-        // The heading of the list makes room for the selected place.
-        val listHeading = By.text(text(Res.string.all_places))
+        val selectedPlace = placeNamed("Café Mitte")
         val address = By.text(text(Res.string.address))
 
         openSection(Res.string.tab_map)
-        find(listHeading)
         // The pin appears as soon as the map is ready.
         val end = System.currentTimeMillis() + MAP_TIMEOUT
         do {
             tapCenterPin()
-        } while (!device.wait(Until.gone(listHeading), 2_000) && System.currentTimeMillis() < end)
-        find(placeNamed("Café Mitte")).click()
+        } while (!device.wait(Until.hasObject(selectedPlace), 2_000) && System.currentTimeMillis() < end)
+        find(selectedPlace).click()
         find(address)
         // On a slow device, the address is already there while the page still opens. A person would wait for it.
         device.waitForIdle()
 
         device.pressBack()
-        find(placeNamed("Café Mitte"))
+        find(selectedPlace)
         assertGone(address)
-        assertGone(listHeading)
 
         // The pin is still at the same position, and another tap on it opens the place.
         tapCenterPin()
@@ -130,14 +127,17 @@ class MainPathTest {
     fun findsAPlaceInTheListAndKeepsItAsFavorite() {
         val bistro = placeNamed("Bistro Spandau")
 
-        // The search key of the keyboard opens the list.
         openSection(Res.string.tab_map)
         // While the pages fade, a tap still goes to the old one. On a slow device this can take longer.
         val focusedField = By.clazz(EditText::class.java).focused(true)
         repeatUntilShown(focusedField) { find(By.clazz(EditText::class.java)).click() }
         find(focusedField).text = "spandau"
-        // The key can get lost while the keyboard still starts.
-        repeatUntilShown(bistro) { device.pressEnter() }
+        // The search key only closes the keyboard, which covers the button for the list. The key can get lost while
+        // the keyboard still starts.
+        val list = By.desc(text(Res.string.view_list))
+        repeatUntilShown(list) { device.pressEnter() }
+        find(list).click()
+        find(bistro)
         assertGone(placeNamed("Café Mitte"))
         // The end of the list, also after a search.
         find(By.text(text(Res.string.suggest_place_action)))
@@ -152,6 +152,12 @@ class MainPathTest {
         assertGone(bistro)
 
         find(By.text(text(Res.string.reset))).click()
+        find(placeNamed("Café Mitte"))
+
+        // The button leads to the map and back to the list. The section has the same name, but as a text.
+        find(By.desc(text(Res.string.tab_map))).click()
+        assertGone(placeNamed("Café Mitte"))
+        find(By.desc(text(Res.string.view_list))).click()
         find(placeNamed("Café Mitte"))
     }
 

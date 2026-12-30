@@ -51,11 +51,10 @@ private struct ArticlePage: View {
     @Environment(AppModel.self) private var model
     @State private var content = PageContent.loading
     @State private var attempt = 0
-    @State private var photoSelection: PhotoSelection?
 
     var body: some View {
-        TextPage(selection: $photoSelection) {
-            if mainPhoto != nil { PhotoButton(photos: photos, index: 0, selection: $photoSelection) }
+        TextPage {
+            if mainPhoto != nil { PhotoButton(photos: photos, index: 0) }
             Text(article.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
             Text([article.date.text(today: model.today), article.author].compactMap(\.self).joined(separator: " · "))
                 .font(.subheadline)
@@ -63,7 +62,7 @@ private struct ArticlePage: View {
             switch content {
             case .loading: ProgressView().frame(maxWidth: .infinity).padding(32)
             case .failed: LoadFailedRow(message: .articleLoadFailed) { attempt += 1 }
-            case .loaded(let text): Blocks(blocks: text.blocks, photos: photos, selection: $photoSelection)
+            case .loaded(let text): Blocks(blocks: text.blocks, photos: photos)
             }
         }
         .toolbar {
@@ -95,7 +94,6 @@ struct Blocks: View {
     let blocks: [ArticleBlock]
     /// Those of the `blocks` at the end, maybe after the main photo.
     let photos: [Photo]
-    @Binding var selection: PhotoSelection?
 
     var body: some View {
         ForEach(blocks.indices, id: \.self) { view(for: blocks[$0], firstPhoto: photos.count - blocks[$0...].photos.count) }
@@ -121,13 +119,13 @@ struct Blocks: View {
         case .images(let images):
             if images.count == 1 {
                 VStack(alignment: .leading, spacing: 6) {
-                    PhotoButton(photos: photos, index: firstPhoto, selection: $selection)
+                    PhotoButton(photos: photos, index: firstPhoto)
                     if let caption = images[0].caption {
                         Text(caption).font(.footnote).foregroundStyle(Color(.muted))
                     }
                 }
             } else {
-                PhotoRow(photos: photos, indices: firstPhoto..<firstPhoto + images.count, selection: $selection)
+                PhotoRow(photos: photos, indices: firstPhoto..<firstPhoto + images.count)
             }
         case .video(let title, let address):
             if let url = URL(string: address) {

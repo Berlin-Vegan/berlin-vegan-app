@@ -28,6 +28,7 @@ struct EventRow: View {
                 Text(.stammtischText).font(.subheadline)
             }
             .padding(.vertical, 4)
+            .zooms(to: .event(event.id))
         } else {
             summary.padding(.vertical, 2)
         }

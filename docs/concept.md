@@ -58,7 +58,8 @@ The magazine comes first, because the home screen shows its latest articles.
      those added in the last six months
   3. Up to four places nearby that are open now. As long as the user has not decided about the location, a card
      explains what it is good for, and its button asks for the permission. After a "no" this part is missing.
-     After a "yes" it also says if nothing is open. The design does not have it.
+     After a "yes", a short animation shows that the app searches for places. It also says if nothing is open or if
+     the position is not found. The design does not have it.
   4. The next three events
   5. The latest articles, one large and three small
   6. A small card about donations. Its button opens the donation page of the website in
@@ -143,8 +144,8 @@ The JSON fields are specified in
   because it would be the same for all.
 - 122 restaurants and 23 shops have photos. Entries without one use the compact
   card from the design.
-- The list on the map shows the photo large above the text. The start screen and the search show it small next to the
-  text and use the same font for the name as events and articles, so all their cards look alike and stay low.
+- The list on the map, the start screen and the search show the photo small next to the text. They use the same font for
+  the name as events and articles, so all cards look alike and stay low.
 - Opening hours can be missing completely. The app then shows `openComment` if it is
   set and never claims that the place is closed. If only some days are missing, the
   place is closed on these days.
@@ -221,11 +222,14 @@ The JSON fields are specified in
 - Top bar: name of the current section instead of the logo on every screen
 - Language switch: left out, because the app follows the language of the phone. Android 13
   and newer can also set the language for a single app. Only the developer options have one, for tests.
-- List and month switch: Material segmented buttons next to the title, which saves a row
-- Map: teardrop pins in the colors of the website map. The user's location is a blue
-  dot instead of a green one, as in most map apps and easy to tell from the pins.
-- List: a sheet that slides over the full-screen map instead of a page with a small map
-  above the list. Star ratings, menus and neighborhoods are missing in the data and
+- List and month switch: next to the title, which saves a row. All switches are connected
+  button groups, which replace the segmented buttons in Material 3 (`ConnectedButtons.kt`).
+- Map: teardrop pins in the colors of the website map, with the name of the place below if
+  there is space. The user's location is a blue dot instead of a green one, as in most map
+  apps and easy to tell from the pins.
+- List: a button changes between the full-screen map and the list, instead of a page with a
+  small map above the list. This leaves more space for the map than a sheet at its bottom.
+  Star ratings, menus and neighborhoods are missing in the data and
   left out.
 - Fonts: the system font of the phone instead of Plus Jakarta Sans and Inter.
 - Rows with links: a segmented list from Material 3 with small gaps and no arrows, as in the
@@ -264,14 +268,17 @@ looks or works differently there.
 
 ### Places and map
 
-The map and the list show the same places. Search, switch and filters above them are
+The map and the list show the same places. Switch, search and filters above them are
 shared, so a choice on the map also applies to the list.
 
-The list is a sheet at the bottom of the map. It opens with a pull, a tap on its heading
-or the search key of the keyboard, and closes with a pull down or the back gesture. A tap
-on a pin shows the place in the same sheet. A tap there, a swipe up or another tap on the
-pin opens the detail page. A swipe down, the back gesture or a tap beside the pin brings
-the list back. If the sheet would cover the pin, the map moves the pin to the center.
+A button at the bottom left changes between the map and the list. It always shows the
+number of places, and its icon shows the view that a tap opens. The back gesture closes the
+list. The search key only closes the keyboard, because the map already shows the results
+while the user types. The list and the map keep
+their position. A tap on a pin shows the place in a panel at the bottom. A tap there, a
+swipe up or another tap on the pin opens the detail page. A swipe down, the back gesture
+or a tap beside the pin closes the panel. If the panel or the buttons would cover the pin,
+the map moves the pin to the center.
 
 - The search looks at name, address, category, description and directions. Every word
   has to match. Case and accents do not matter.
@@ -308,9 +315,9 @@ the list back. If the sheet would cover the pin, the map moves the pin to the ce
 - A long press on a button that has only an icon shows its name (`TooltipIconButton.kt`).
 - The app follows the font size of the phone, up to 200 %. Only the labels of the bottom bar stop at 130 %, because five
   of them share the width. The switch between list and month gets its own row if large text leaves no space for it.
-- The app stays in portrait. In landscape the header and the sheet cover most of
+- The app stays in portrait. In landscape the header and the panel cover most of
   the map, so rotation needs its own layout first. Android 16 and newer ignore the lock
-  on tablets, there the search and the switch are next to each other.
+  on tablets, there the switch and the search are next to each other.
 - On wide screens, the content of a page is at most 608 dp wide and in the middle, like the list above
   the map. Only the space on both sides grows (`SidePadding`), so the user can also scroll there.
 - The app is built with Android SDK platform 37.2, because Compose 1.13.0 needs at least
@@ -498,6 +505,10 @@ app still builds and passes the tests.
   [guidelines](https://osmfoundation.org/wiki/Licence/Attribution_Guidelines) it may collapse after
   five seconds or when the user moves the map. The app does both, and a button shows it again.
   OpenMapTiles must be named too. OpenFreeMap is optional, so only the page "Map data" names it.
+- MapLibre does [not require](https://maplibre.org/maplibre-gl-js/docs/API/type-aliases/MapOptions/) its logo on the map,
+  so the app does not show it.
+- The Android app draws the map into a texture (`BlurredTop.android.kt`), so it can blur the map behind the search. With
+  the default of MapLibre, Compose cannot reach the pixels of the map. Android 11 and older show a tint without a blur.
 
 ## Open questions
 

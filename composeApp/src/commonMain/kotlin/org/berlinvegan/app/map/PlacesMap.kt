@@ -11,10 +11,16 @@ import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -23,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -32,15 +39,18 @@ import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
 import org.berlinvegan.app.WithTooltip
+import org.berlinvegan.app.hasNoAnimations
 import org.berlinvegan.app.isDark
 import org.berlinvegan.app.places.Bounce
 import org.berlinvegan.app.places.Place
@@ -77,11 +87,10 @@ import org.maplibre.compose.map.MapState
 import org.maplibre.compose.map.MaplibreMap
 import org.maplibre.compose.map.rememberMapState
 import org.maplibre.compose.overlay.AttributionDefaults
+import org.maplibre.compose.overlay.AttributionLinks
 import org.maplibre.compose.overlay.CompassDefaults
 import org.maplibre.compose.overlay.DisappearingCompassButton
 import org.maplibre.compose.overlay.ExpandingAttributionButton
-import org.maplibre.compose.overlay.MapOverlay
-import org.maplibre.compose.overlay.MaplibreLogo
 import org.maplibre.compose.sources.GeoJsonData
 import org.maplibre.compose.sources.GeoJsonSource
 import org.maplibre.compose.sources.rememberGeoJsonSource
@@ -104,8 +113,17 @@ private const val USER_ZOOM = 14.0
 /** The map needs a bit less to show a new symbol. */
 private val SymbolFadeTime = 500.milliseconds
 
-/** Smallest distance between a selected pin and the panel below it. */
+/** The map shows its picture some frames late. On a slow phone, they take longer than [SymbolFadeTime]. */
+private const val FRAMES_UNTIL_MAP_SHOWS = 10
+
+/** Smallest distance between a selected pin and what covers the map below it. */
 private val PinMargin = 24.dp
+
+/** The filters at the end of the header react to touches in 48 dp, but are only 32 dp high. */
+private val ChipTouchMargin = 8.dp
+
+/** Height of the button that names the sources of the map. */
+internal val AttributionSize = 40.dp
 
 /** OpenFreeMap leaves it to the app whether it appears here. The page about the map names it. */
 private val OptionalSource = Regex("""<a [^>]*>OpenFreeMap</a>\s*""")
@@ -128,8 +146,9 @@ fun PlacesMap(
     onCenteredOnUser: () -> Unit,
     contentPadding: PaddingValues,
     headerHeight: Dp,
-    sheetHeight: Dp,
-    panelHeight: Dp,
+    coveredHeight: Dp,
+    attributionPadding: PaddingValues,
+    attributionLift: () -> Dp,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -138,7 +157,6 @@ fun PlacesMap(
     val baseStyle = remember(style) { BaseStyle.Uri(Res.getUri("files/$style")) }
     val placesData = remember(places) { GeoJsonData.Features(places.toGeoJson()) }
     val growth = remember(selectedPlace?.id) { PinGrowth() }
-    if (selectedPlace != null) LaunchedEffect(growth) { growth.run() }
     val selectedData = remember(selectedPlace, growth.isInMap) {
         GeoJsonData.Features(listOfNotNull(selectedPlace.takeIf { growth.isInMap }).toGeoJson())
     }
@@ -154,17 +172,23 @@ fun PlacesMap(
         SelectedPlaceLayer(selectedData)
     }
 
-    // The panel would cover a pin near the bottom, so the pin moves to the center.
-    LaunchedEffect(selectedPlace?.id, panelHeight) {
+    if (selectedPlace != null) LaunchedEffect(growth) { growth.run() }
+
+    // The panel and the buttons above it would cover a pin near the bottom, so the pin moves to the center.
+    LaunchedEffect(selectedPlace?.id, coveredHeight) {
         val pin = selectedPlace?.coordinates?.toPosition() ?: return@LaunchedEffect
         val mapHeight = mapState.viewport?.size?.height ?: return@LaunchedEffect
         val pinTip = mapState.screenLocationFromPosition(pin)?.y ?: return@LaunchedEffect
-        if (mapHeight - pinTip < panelHeight + PinMargin) mapState.animateCamera(CameraUpdate(center = pin))
+        if (mapHeight - pinTip < coveredHeight + PinMargin) mapState.moveCamera(center = pin)
     }
 
     MaplibreMap(
-        modifier = modifier,
+        modifier = modifier.blurredTop(
+            height = contentPadding.calculateTopPadding() + headerHeight - ChipTouchMargin,
+            tint = colors.background.copy(alpha = 0.3f),
+        ),
         state = mapState,
+        uiOptions = DrawnByCompose,
         viewportInsets = contentPadding,
         interactions = MapInteractions {
             callbacks {
@@ -193,20 +217,17 @@ fun PlacesMap(
                 onPlaceSelected = onPlaceSelected,
                 onOpenPlace = onOpenPlace,
             )
-            // The default controls would move up with the keyboard.
-            if (sheetHeight > 0.dp) {
-                Box(
-                    Modifier.fillMaxSize()
-                        .padding(contentPadding)
-                        .padding(bottom = sheetHeight)
-                        .padding(MapOverlay.Spacing),
-                ) {
-                    MaplibreLogo(Modifier.align(Alignment.BottomStart))
-                    MapAttribution(Modifier.align(Alignment.BottomEnd))
-                }
+            // Not the default controls, because the search and the buttons would cover them.
+            Box(Modifier.fillMaxSize().padding(contentPadding).padding(attributionPadding)) {
+                MapAttribution(
+                    Modifier.align(Alignment.BottomEnd).offset { IntOffset(0, -attributionLift().roundToPx()) },
+                )
             }
-            // Not part of the default controls, because the search would cover it there.
-            Box(Modifier.fillMaxSize().padding(contentPadding).padding(top = headerHeight, end = 16.dp)) {
+            Box(
+                Modifier.fillMaxSize()
+                    .padding(contentPadding)
+                    .padding(top = headerHeight, end = 16.dp),
+            ) {
                 WithTooltip(CompassDefaults.contentDescription(), Modifier.align(Alignment.TopEnd)) {
                     DisappearingCompassButton()
                 }
@@ -230,6 +251,7 @@ private class PinGrowth {
         scale.animateTo(SELECTED_PIN_SCALE, Bounce)
         isInMap = true
         delay(SymbolFadeTime)
+        repeat(FRAMES_UNTIL_MAP_SHOWS) { withFrameNanos {} }
         isAboveMap = false
     }
 }
@@ -264,6 +286,11 @@ private fun MapCover(mapState: MapState) {
 @Composable
 private fun MapAttribution(modifier: Modifier) {
     var isTextVisible by remember { mutableStateOf(false) }
+    // MapLibre always uses dark text on white.
+    val style = AttributionDefaults.expandedStyle().copy(
+        containerColor = MaterialTheme.colorScheme.raised,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    )
     ExpandingAttributionButton(
         modifier = modifier,
         toggleButton = { toggle ->
@@ -271,17 +298,30 @@ private fun MapAttribution(modifier: Modifier) {
                 delay(AttributionTime)
                 if (isTextVisible) toggle()
             }
-            WithTooltip(AttributionDefaults.contentDescription()) { AttributionDefaults.button(toggle) }
+            val label = AttributionDefaults.contentDescription()
+            WithTooltip(label) {
+                // As large as the location button above it. Compose still reacts to touches in 48 dp.
+                CompositionLocalProvider(LocalMinimumInteractiveComponentSize provides AttributionSize) {
+                    IconButton(onClick = toggle, modifier = Modifier.size(AttributionSize)) {
+                        Icon(AttributionDefaults.icon(), label, tint = style.contentColor)
+                    }
+                }
+            }
         },
         expandedContent = { sources, textStyle ->
             DisposableEffect(Unit) {
                 isTextVisible = true
                 onDispose { isTextVisible = false }
             }
-            AttributionDefaults.content(sources.map { it.replace(OptionalSource, "") }, textStyle)
+            // The last argument lets the text break into lines. Otherwise, a narrow phone cuts off its end.
+            AttributionLinks(
+                sources.map { it.replace(OptionalSource, "") },
+                Modifier, textStyle, AttributionDefaults.LinkStyles, 8.dp, true,
+            )
         },
-        // Keeps the bright background, so the button is also visible on the dark map.
-        collapsedStyle = AttributionDefaults.expandedStyle(),
+        expandedStyle = style,
+        // Keeps the background, so the button stands out from the map.
+        collapsedStyle = style,
     )
 }
 
@@ -356,7 +396,15 @@ private fun PlaceLayers(places: GeoJsonData, colors: ColorScheme, isGroupTap: ()
         iconImage = pinImage(),
         iconAnchor = const(SymbolAnchor.Bottom),
         iconAllowOverlap = const(true),
-        iconIgnorePlacement = const(true),
+        // The name only appears where it covers neither another name nor another pin.
+        textField = format(span(feature[PLACE_NAME].asString())),
+        textOptional = const(true),
+        textFont = const(listOf("Noto Sans Bold")),
+        textSize = const(12.sp),
+        textColor = const(colors.onSurface),
+        textHaloColor = const(colors.background),
+        textHaloWidth = const(1.5.dp),
+        textAnchor = const(SymbolAnchor.Top),
         // PlaceTapArea has already selected the place. Without this, the map would report a tap on nothing.
         onClick = { ClickResult.Consume },
     )
@@ -382,7 +430,8 @@ private fun PlaceLayers(places: GeoJsonData, colors: ColorScheme, isGroupTap: ()
         textSize = const(14.sp),
         textColor = const(colors.onPrimary),
         textAllowOverlap = const(true),
-        textIgnorePlacement = const(true),
+        // About the size of the circle, so it does not cover the name of a place.
+        textPadding = const(12.dp),
     )
 }
 
@@ -416,7 +465,7 @@ private fun UserLocationLayer(state: LocationState, center: Boolean, onCentered:
         if (center && position != null) {
             onCentered()
             // Outlives this effect, which ends when the caller resets the flag.
-            scope.launch { mapState.animateCamera(CameraUpdate(center = position, zoom = USER_ZOOM)) }
+            scope.launch { mapState.moveCamera(position, USER_ZOOM) }
         }
     }
 }
@@ -456,5 +505,14 @@ private suspend fun MapState.zoomIntoGroup(source: GeoJsonSource, group: Feature
     val handle = style.sources[source] ?: return
     val zoom = handle.getClusterExpansionZoom(group) ?: return
     val center = (group.geometry as? Point)?.coordinates ?: return
-    animateCamera(CameraUpdate(center = center, zoom = zoom))
+    moveCamera(center, zoom)
+}
+
+/** The map does not know whether the user has switched off animations. Without them, it jumps. */
+private suspend fun MapState.moveCamera(center: Position, zoom: Double? = null) {
+    if (currentCoroutineContext().hasNoAnimations) {
+        setCameraPosition(cameraPosition.copy(center = center, zoom = zoom ?: cameraPosition.zoom))
+    } else {
+        animateCamera(CameraUpdate(center = center, zoom = zoom))
+    }
 }

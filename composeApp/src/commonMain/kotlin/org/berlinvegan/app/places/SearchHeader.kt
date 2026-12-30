@@ -28,9 +28,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import kotlinx.datetime.LocalDate
+import org.berlinvegan.app.ConnectedButtons
 import org.berlinvegan.app.MessageCard
 import org.berlinvegan.app.SearchTextField
-import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.WithTooltip
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
@@ -53,14 +53,16 @@ import org.jetbrains.compose.resources.stringResource
 
 private val WideLayout = 600.dp
 
-/** Search, switch and filters. The map and the list show the same header and the same places. */
+/**
+ * Switch, search and filters. The switch comes first, because the search only finds places of the selected kind. The
+ * map and the list show the same header and the same places.
+ */
 @Composable
 internal fun SearchHeader(
     viewModel: PlacesViewModel,
     state: PlacesUiState,
     resultCount: Int,
     today: LocalDate,
-    onSearch: () -> Unit,
 ) {
     var isFilterSheetOpen by rememberSaveable { mutableStateOf(false) }
 
@@ -69,7 +71,6 @@ internal fun SearchHeader(
             SearchField(
                 query = viewModel.query,
                 onQueryChanged = viewModel::onQueryChanged,
-                onSearch = onSearch,
                 sheetFilterCount = state.filter.sheetCount,
                 onOpenFilters = { isFilterSheetOpen = true },
                 modifier = fieldModifier,
@@ -77,9 +78,12 @@ internal fun SearchHeader(
         }
         BoxWithConstraints(Modifier.padding(horizontal = 16.dp)) {
             if (maxWidth < WideLayout) {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    searchField(Modifier)
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
                     KindSwitch(state.kind, viewModel::onKindSelected)
+                    searchField(Modifier)
                 }
             } else {
                 // A tablet has enough width for both.
@@ -87,8 +91,8 @@ internal fun SearchHeader(
                     horizontalArrangement = Arrangement.spacedBy(16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
+                    KindSwitch(state.kind, viewModel::onKindSelected)
                     searchField(Modifier.weight(1f))
-                    KindSwitch(state.kind, viewModel::onKindSelected, Modifier.weight(1f))
                 }
             }
         }
@@ -118,7 +122,6 @@ internal fun SearchHeader(
 private fun SearchField(
     query: String,
     onQueryChanged: (String) -> Unit,
-    onSearch: () -> Unit,
     sheetFilterCount: Int,
     onOpenFilters: () -> Unit,
     modifier: Modifier = Modifier,
@@ -128,7 +131,6 @@ private fun SearchField(
             query = query,
             onQueryChanged = onQueryChanged,
             hint = stringResource(Res.string.search_hint),
-            onSearch = onSearch,
             leadingIcon = { Icon(painterResource(Res.drawable.search), contentDescription = null) },
         ) {
             WithTooltip(stringResource(Res.string.filter)) {
@@ -143,8 +145,8 @@ private fun SearchField(
 }
 
 @Composable
-private fun KindSwitch(selected: PlaceKind, onSelect: (PlaceKind) -> Unit, modifier: Modifier = Modifier) =
-    SegmentedSwitch(PlaceKind.entries, selected, { it.switchLabel }, onSelect, modifier.fillMaxWidth())
+private fun KindSwitch(selected: PlaceKind, onSelect: (PlaceKind) -> Unit) =
+    ConnectedButtons(PlaceKind.entries, selected, { it.switchLabel }, onSelect)
 
 @Composable
 private fun QuickFilters(

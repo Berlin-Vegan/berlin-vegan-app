@@ -39,7 +39,7 @@ enum WebLink {
         case .reportPlace: "mappin.circle"
         case .reportEvent: "calendar.badge.plus"
         case .joinTeam: "person.2"
-        case .donate: "heart"
+        case .donate: "gift"
         case .contact: "person.crop.rectangle"
         case .feedback: "bubble.left.and.text.bubble.right"
         }

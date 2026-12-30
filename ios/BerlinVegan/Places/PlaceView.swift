@@ -16,20 +16,19 @@ struct PlaceView: View {
     }
 }
 
-/// The page shows these in a section of their own.
-private let featuresWithSection: Set<PlaceFeature> = [.wheelchairAccessible, .accessibleToilet, .outdoorSeats]
+/// The page shows these with a text or an icon of their own.
+private let featuresWithIcon: Set<PlaceFeature> = [.wheelchairAccessible, .accessibleToilet, .outdoorSeats]
 
 private struct PlaceDetails: View {
     let place: Place
 
     @Environment(AppModel.self) private var model
-    @State private var photoSelection: PhotoSelection?
 
     var body: some View {
         PageList {
             PageHeader {
                 if !place.photos.isEmpty {
-                    PhotoButton(photos: place.photos, index: 0, aspectRatio: 4 / 3, selection: $photoSelection)
+                    PhotoButton(photos: place.photos, index: 0, aspectRatio: 4 / 3)
                 }
                 VStack(alignment: .leading, spacing: 4) {
                     Text(place.name).font(.title.bold()).accessibilityAddTraits(.isHeader)
@@ -50,38 +49,67 @@ private struct PlaceDetails: View {
                         .accessibilityLabel(Text("\(Text(.publicTransport)): \(transport)"))
                 }
             } header: { GroupHeader(title: .address) }
-            if place.seatsIndoor != nil || place.seatsOutdoor != nil {
-                Section {
-                    if let seats = place.seatsIndoor { row(.seatsIndoor(seats), "chair") }
-                    if let seats = place.seatsOutdoor { row(.seatsOutdoor(seats), "sun.max") }
-                } header: { GroupHeader(title: .seats) }
-            }
-            if !accessibility.isEmpty {
-                Section {
-                    ForEach(accessibility, id: \.icon) { row($0.text, $0.icon) }
-                } header: { GroupHeader(title: .accessibility) }
-            }
-            if !otherFeatures.isEmpty {
-                Section {
-                    ForEach(otherFeatures, id: \.self) { row($0.label, "checkmark") }
-                } header: { GroupHeader(title: .features) }
+            if hasSeats || !accessibility.isEmpty || !otherFeatures.isEmpty {
+                Section { goodToKnow } header: { GroupHeader(title: .features) }
             }
             if place.photos.count > 1 {
-                PhotoRow(photos: place.photos, indices: 1..<place.photos.count, selection: $photoSelection)
+                PhotoRow(photos: place.photos, indices: 1..<place.photos.count)
                     .listRowInsets(EdgeInsets())
                     .listRowBackground(Color.clear)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
-        .photoViewer($photoSelection)
+        .photoViewer()
     }
 
-    private func row(_ text: LocalizedStringResource, _ icon: String) -> some View {
-        Label(text, systemImage: icon)
+    /// One card for everything, because most places have only one or two facts of each kind.
+    private var goodToKnow: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            if hasSeats {
+                FlowLayout(spacing: 24) {
+                    if let seats = place.seatsIndoor { seatsText(.seatsIndoor(seats), "chair") }
+                    if let seats = place.seatsOutdoor { seatsText(.seatsOutdoor(seats), "sun.max") }
+                }
+            }
+            if !accessibility.isEmpty {
+                FlowLayout(spacing: 24) {
+                    ForEach(accessibility, id: \.icon) { iconText($0.text, $0.icon) }
+                }
+            }
+            if !otherFeatures.isEmpty {
+                FlowLayout(spacing: 8, rowSpacing: 8) {
+                    ForEach(otherFeatures, id: \.self) { feature in
+                        Text(feature.label)
+                            .font(.subheadline.weight(.medium))
+                            .padding(.horizontal, 10)
+                            .padding(.vertical, 6)
+                            .foregroundStyle(Color(.onSoftGreen))
+                            .background(Color(.softGreen), in: .rect(cornerRadius: 10))
+                    }
+                }
+            }
+        }
+        .padding(.vertical, 4)
     }
+
+    private func iconText(_ text: LocalizedStringResource, _ icon: String) -> some View {
+        HStack(spacing: 8) {
+            Image(systemName: icon).foregroundStyle(.tint).accessibilityHidden(true)
+            Text(text)
+        }
+    }
+
+    /// The icon shows what the number means. VoiceOver needs a word for it.
+    private func seatsText(_ text: LocalizedStringResource, _ icon: String) -> some View {
+        iconText(text, icon)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text("\(Text(.seats)): \(Text(text))"))
+    }
+
+    private var hasSeats: Bool { place.seatsIndoor != nil || place.seatsOutdoor != nil }
 
     private var otherFeatures: [PlaceFeature] {
-        PlaceFeature.allCases.filter(place.features.subtracting(featuresWithSection).contains)
+        PlaceFeature.allCases.filter(place.features.subtracting(featuresWithIcon).contains)
     }
 
     /// What the source says about wheelchairs. Empty if it is unknown.

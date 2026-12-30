@@ -87,6 +87,10 @@ final class PagesTests: XCTestCase {
         takePicture("nearby-question")
         answer.tap()
         XCTAssert(card.waitForNonExistence(timeout: 10))
+        sleep(1)
+        takePicture("nearby-search")
+        // The search takes at least two seconds, and ten without a position.
+        sleep(5)
         takePicture("nearby-places")
     }
 
@@ -168,11 +172,11 @@ final class PagesTests: XCTestCase {
         app.segmentedControls.buttons.element(boundBy: 1).tap()
         sleep(1)
         filters.tap()
-        let filter = app.switches.firstMatch
+        let filter = app.buttons["filter-option"].firstMatch
         waitFor(filter)
-        filter.switches.firstMatch.tap()
+        filter.tap()
         sleep(1)
-        XCTAssertEqual(filter.value as? String, "1")
+        XCTAssert(filter.isSelected)
         takePicture("filters")
     }
 

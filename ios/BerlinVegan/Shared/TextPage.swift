@@ -3,7 +3,6 @@ import SwiftUI
 
 /// A long text with photos, in lines that are not too long on an iPad.
 struct TextPage<Content: View>: View {
-    @Binding var selection: PhotoSelection?
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -16,6 +15,6 @@ struct TextPage<Content: View>: View {
         }
         .pageBackground()
         .navigationBarTitleDisplayMode(.inline)
-        .photoViewer($selection)
+        .photoViewer()
     }
 }

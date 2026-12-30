@@ -60,6 +60,7 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.plus
 import org.berlinvegan.app.BottomBar
+import org.berlinvegan.app.ConnectedButtons
 import org.berlinvegan.app.Hint
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadState
@@ -68,7 +69,6 @@ import org.berlinvegan.app.PlaceholderCard
 import org.berlinvegan.app.PlaceholderLine
 import org.berlinvegan.app.RaisedCard
 import org.berlinvegan.app.Section
-import org.berlinvegan.app.SegmentedSwitch
 import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.TitleBar
 import org.berlinvegan.app.TooltipIconButton
@@ -113,7 +113,7 @@ internal fun EventsScreen(
     }
 
     val viewSwitch = @Composable { modifier: Modifier ->
-        SegmentedSwitch(
+        ConnectedButtons(
             options = listOf(false, true),
             selected = state.showsMonth,
             label = { showsMonth -> if (showsMonth) Res.string.view_month else Res.string.view_list },

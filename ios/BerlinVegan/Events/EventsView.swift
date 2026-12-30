@@ -19,6 +19,7 @@ struct EventsView: View {
             }
         }
         .navigationTitle(.tabEvents)
+        // In one line with the picker. The large title would take a line of its own below it.
         .toolbarTitleDisplayMode(.inlineLarge)
         // Always visible: while the search field slides in, the list below the row of days would tremble.
         .searchable(

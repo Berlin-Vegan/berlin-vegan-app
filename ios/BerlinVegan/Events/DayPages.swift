@@ -29,6 +29,8 @@ struct DayPages: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[day] = $0 }
                         .containerRelativeFrame(.horizontal)
+                        // VoiceOver would go on to the days that are out of sight.
+                        .accessibilityHidden(day != currentDay)
                 }
             }
             .scrollTargetLayout()
@@ -45,9 +47,11 @@ struct DayPages: View {
         .onChange(of: selectedDay) { shownDay = selectedDay }
     }
 
+    private var currentDay: LocalDate { shownDay ?? selectedDay }
+
     /// During a swipe, the days next to this one are also visible.
     private var height: CGFloat {
-        let day = shownDay ?? selectedDay
+        let day = currentDay
         let visible = isMoving ? [day.adding(.day, -1), day, day.adding(.day, 1)] : [day]
         return max(visible.compactMap { heights[$0] }.max() ?? 0, Self.minHeight)
     }

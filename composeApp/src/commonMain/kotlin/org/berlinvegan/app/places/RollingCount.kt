@@ -17,12 +17,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -38,12 +36,9 @@ private const val EXTRA_ROLL_MILLIS = 150
 
 /** A [text] that contains the [count]. When it changes, each digit rolls to the new one. */
 @Composable
-internal fun RollingCount(
-    text: String,
-    count: Int,
-    style: TextStyle = LocalTextStyle.current,
-    color: Color = LocalContentColor.current,
-) {
+internal fun RollingCount(text: String, count: Int) {
+    val style = LocalTextStyle.current
+    val color = LocalContentColor.current
     val start = text.indexOf("$count")
     val length = "$count".length
     if (start < 0 || length > MAX_DIGITS) return Text(text, color = color, style = style)

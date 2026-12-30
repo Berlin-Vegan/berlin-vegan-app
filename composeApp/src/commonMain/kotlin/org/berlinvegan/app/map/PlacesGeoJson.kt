@@ -11,6 +11,7 @@ import org.maplibre.spatialk.geojson.Point
 import org.maplibre.spatialk.geojson.Position
 
 internal const val PLACE_ID = "id"
+internal const val PLACE_NAME = "name"
 internal const val PLACE_VEGAN_STATUS = "veganStatus"
 
 internal fun Coordinates.toPosition() = Position(longitude = longitude, latitude = latitude)
@@ -22,6 +23,7 @@ internal fun List<Place>.toGeoJson(): FeatureCollection<Point, JsonObject> = Fea
             geometry = Point(place.coordinates.toPosition()),
             properties = buildJsonObject {
                 put(PLACE_ID, place.id)
+                put(PLACE_NAME, place.name)
                 put(PLACE_VEGAN_STATUS, place.veganStatus.name)
             },
         )

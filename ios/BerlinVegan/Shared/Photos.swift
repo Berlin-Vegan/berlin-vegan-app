@@ -1,35 +1,64 @@
+import AVFoundation
 import BerlinVeganCore
 import SwiftUI
 
-/// The photos of a page and the one that the user looks at on the full screen.
-struct PhotoSelection: Identifiable {
-    let photos: [Photo]
-    let first: Int
+/// The photos on a page. Opens them on the full screen, where each one grows out of its place and shrinks back into it.
+///
+/// UIKit does this, because the zoom of SwiftUI cannot say where the photo is on the full screen. The photo would be
+/// visible twice while the screen grows.
+private final class PagePhotos {
+    private let views = NSMapTable<NSNumber, UIView>.strongToWeakObjects()
 
-    var id: Int { first }
+    func add(_ view: UIView, at index: Int) { views.setObject(view, forKey: index as NSNumber) }
+
+    func open(_ photos: [Photo], at index: Int) {
+        let page = sequence(first: views.object(forKey: index as NSNumber) as UIResponder?) { $0?.next }
+            .lazy.compactMap { $0 as? UIViewController }.first
+        guard let page, page.presentedViewController == nil else { return }
+
+        let shown = ShownPhoto(index: index)
+        let viewer = UIHostingController(
+            rootView: PhotoViewer(photos: photos, shown: shown).environment(\.locale, AppLanguage.shared.locale)
+        )
+        viewer.modalPresentationStyle = .fullScreen
+        viewer.overrideUserInterfaceStyle = .dark
+        let options = UIViewController.Transition.ZoomOptions()
+        options.alignmentRectProvider = { context in
+            let screen = context.zoomedViewController.view.bounds
+            let shape = CGSize(width: photos[shown.index].aspectRatio, height: 1)
+            let photo = AVMakeRect(aspectRatio: shape, insideRect: screen)
+            // The page may only show the middle of the photo.
+            return AVMakeRect(aspectRatio: context.sourceView.bounds.size, insideRect: photo)
+        }
+        // It shrinks back to the photo that the user looked at last, unless the page has scrolled too far away from it.
+        viewer.preferredTransition = .zoom(options: options) { [views] _ in
+            let view = views.object(forKey: shown.index as NSNumber)
+            return view?.window == nil ? nil : view
+        }
+        page.present(viewer, animated: true)
+    }
+}
+
+@Observable
+private final class ShownPhoto {
+    var index: Int
+
+    init(index: Int) { self.index = index }
 }
 
 extension EnvironmentValues {
-    /// Connects the photos of a page with the full screen, so a photo can grow out of its place.
-    @Entry fileprivate var photoTransition: Namespace.ID?
+    @Entry fileprivate var pagePhotos: PagePhotos?
 }
 
 extension View {
-    /// Shows the selected photo of this page on the full screen.
-    func photoViewer(_ selection: Binding<PhotoSelection?>) -> some View {
-        modifier(PhotoViewerModifier(selection: selection))
-    }
+    /// Lets the photos of this page open on the full screen.
+    func photoViewer() -> some View { modifier(PhotoViewerModifier()) }
 }
 
 private struct PhotoViewerModifier: ViewModifier {
-    @Binding var selection: PhotoSelection?
-    @Namespace private var transition
+    @State private var photos = PagePhotos()
 
-    func body(content: Content) -> some View {
-        content
-            .environment(\.photoTransition, transition)
-            .fullScreenCover(item: $selection) { PhotoViewer(selection: $0, transition: transition) }
-    }
+    func body(content: Content) -> some View { content.environment(\.pagePhotos, photos) }
 }
 
 /// A photo in its own shape. A tap shows it on the full screen.
@@ -37,21 +66,50 @@ struct PhotoButton: View {
     let photos: [Photo]
     let index: Int
     var aspectRatio: Double?
-    @Binding var selection: PhotoSelection?
 
-    @Environment(\.photoTransition) private var transition
-    @Namespace private var noTransition
+    @Environment(\.pagePhotos) private var pagePhotos
+    @State private var loaded: UIImage?
 
     var body: some View {
-        Button { selection = PhotoSelection(photos: photos, first: index) } label: {
-            WebImage(url: photos[index].url)
-                .aspectRatio(aspectRatio ?? photos[index].aspectRatio, contentMode: .fit)
-                .clipShape(.rect(cornerRadius: 16))
+        let url = photos[index].url
+        Button { pagePhotos?.open(photos, at: index) } label: {
+            PagePhoto(image: loaded ?? ImageLoader.shared.known(url, maxPixels: ImageLoader.pagePixels)) {
+                pagePhotos?.add($0, at: index)
+            }
+            .aspectRatio(aspectRatio ?? photos[index].aspectRatio, contentMode: .fit)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .matchedTransitionSource(id: index, in: transition ?? noTransition)
+        .task(id: url) { loaded = await ImageLoader.shared.image(url, maxPixels: ImageLoader.pagePixels) }
         .accessibilityLabel(Text(.photoDescription(index + 1, photos.count)))
+        // The system takes the start of a `PageHeader` for a heading.
+        .accessibilityRemoveTraits(.isHeader)
         .accessibilityIdentifier("photo")
+    }
+}
+
+/// Like `WebImage`, but as a view of UIKit, so the full screen can grow out of it.
+private struct PagePhoto: UIViewRepresentable {
+    let image: UIImage?
+    let onUpdate: (UIView) -> Void
+
+    func makeUIView(context: Context) -> UIImageView {
+        let view = UIImageView()
+        view.contentMode = .scaleAspectFill
+        view.clipsToBounds = true
+        view.backgroundColor = UIColor(resource: .placeholder)
+        view.layer.cornerRadius = 16
+        view.layer.cornerCurve = .continuous
+        return view
+    }
+
+    func updateUIView(_ view: UIImageView, context: Context) {
+        view.image = image
+        onUpdate(view)
+    }
+
+    func sizeThatFits(_ proposal: ProposedViewSize, uiView: UIImageView, context: Context) -> CGSize? {
+        proposal.replacingUnspecifiedDimensions()
     }
 }
 
@@ -59,13 +117,12 @@ struct PhotoButton: View {
 struct PhotoRow: View {
     let photos: [Photo]
     let indices: Range<Int>
-    @Binding var selection: PhotoSelection?
 
     var body: some View {
         ScrollView(.horizontal) {
             HStack(alignment: .top, spacing: 10) {
                 ForEach(indices, id: \.self) { index in
-                    PhotoButton(photos: photos, index: index, selection: $selection).frame(height: 160)
+                    PhotoButton(photos: photos, index: index).frame(height: 160)
                 }
             }
             .scrollTargetLayout()
@@ -77,25 +134,18 @@ struct PhotoRow: View {
 
 /// Shows the photos on the full screen. The user can swipe between them and zoom in.
 private struct PhotoViewer: View {
-    let selection: PhotoSelection
-    let transition: Namespace.ID
+    let photos: [Photo]
+    @Bindable var shown: ShownPhoto
 
     @Environment(\.dismiss) private var dismiss
-    @State private var index: Int
-
-    init(selection: PhotoSelection, transition: Namespace.ID) {
-        self.selection = selection
-        self.transition = transition
-        _index = State(initialValue: selection.first)
-    }
 
     var body: some View {
         NavigationStack {
-            TabView(selection: $index) {
-                ForEach(selection.photos.indices, id: \.self) { index in
-                    ZoomableImage(url: selection.photos[index].largeURL)
+            TabView(selection: $shown.index) {
+                ForEach(photos.indices, id: \.self) { index in
+                    ZoomableImage(photo: photos[index])
                         .ignoresSafeArea()
-                        .accessibilityLabel(Text(.photoDescription(index + 1, selection.photos.count)))
+                        .accessibilityLabel(Text(.photoDescription(index + 1, photos.count)))
                         .tag(index)
                 }
             }
@@ -103,7 +153,7 @@ private struct PhotoViewer: View {
             .ignoresSafeArea()
             .background(.black, ignoresSafeAreaEdges: .all)
             .safeAreaInset(edge: .bottom) {
-                if let caption = selection.photos[index].caption {
+                if let caption = photos[shown.index].caption {
                     Text(caption).font(.footnote).padding(12).glassEffect(in: .rect(cornerRadius: 16)).padding()
                 }
             }
@@ -111,22 +161,19 @@ private struct PhotoViewer: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }.accessibilityLabel(.closePhoto)
                 }
-                if selection.photos.count > 1 {
+                if photos.count > 1 {
                     ToolbarItem(placement: .principal) {
-                        Text(verbatim: "\(index + 1) / \(selection.photos.count)").monospacedDigit()
+                        Text(verbatim: "\(shown.index + 1) / \(photos.count)").monospacedDigit()
                     }
                 }
             }
         }
-        // It shrinks back to the photo that the user looked at last.
-        .navigationTransition(.zoom(sourceID: index, in: transition))
-        .preferredColorScheme(.dark)
     }
 }
 
 /// An image with the usual gestures to zoom, which only UIKit has.
 private struct ZoomableImage: UIViewRepresentable {
-    let url: String
+    let photo: Photo
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -152,8 +199,10 @@ private struct ZoomableImage: UIViewRepresentable {
         doubleTap.numberOfTapsRequired = 2
         view.addGestureRecognizer(doubleTap)
 
-        context.coordinator.loading = Task { [url, weak image] in
-            image?.image = await ImageLoader.shared.image(url, maxPixels: 3000)
+        // The photo from the page is there at once. The sharp one replaces it as soon as it is loaded.
+        image.image = ImageLoader.shared.known(photo.url, maxPixels: ImageLoader.pagePixels)
+        context.coordinator.loading = Task { [url = photo.largeURL, weak image] in
+            if let large = await ImageLoader.shared.image(url, maxPixels: 3000) { image?.image = large }
         }
         return view
     }
@@ -170,11 +219,12 @@ private struct ZoomableImage: UIViewRepresentable {
 
         @objc func zoom(_ gesture: UITapGestureRecognizer) {
             guard let view = gesture.view as? UIScrollView else { return }
-            if view.zoomScale > 1 { return view.setZoomScale(1, animated: true) }
+            let isAnimated = !UIAccessibility.isReduceMotionEnabled
+            if view.zoomScale > 1 { return view.setZoomScale(1, animated: isAnimated) }
             let point = gesture.location(in: imageView)
             let size = CGSize(width: view.bounds.width / 2.5, height: view.bounds.height / 2.5)
             let origin = CGPoint(x: point.x - size.width / 2, y: point.y - size.height / 2)
-            view.zoom(to: CGRect(origin: origin, size: size), animated: true)
+            view.zoom(to: CGRect(origin: origin, size: size), animated: isAnimated)
         }
     }
 }

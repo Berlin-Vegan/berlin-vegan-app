@@ -4,6 +4,8 @@ import SwiftUI
 /// Loads images, makes them as small as the screen needs, and keeps them on the device.
 actor ImageLoader {
     static let shared = ImageLoader()
+    /// The size of the photos on a page. An image is only known again in the same size.
+    static let pagePixels = 1200
 
     private let session: URLSession
     // NSCache is safe to use from several threads.
@@ -53,7 +55,7 @@ actor ImageLoader {
 /// An image from the web that fills its frame. Until it is there, the frame is gray.
 struct WebImage: View {
     let url: String
-    var maxPixels = 1200
+    var maxPixels = ImageLoader.pagePixels
 
     @State private var loaded: UIImage?
 

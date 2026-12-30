@@ -9,29 +9,34 @@ struct WorldVeganDayCard: View {
     @State private var start = Date.now
 
     var body: some View {
-        Button { start = .now } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                TimelineView(.animation(minimumInterval: 1 / 30, paused: reducesMotion)) { timeline in
-                    let seconds = reducesMotion ? stillPicture : timeline.date.timeIntervalSince(start)
-                    Canvas { context, size in
-                        context.scaleBy(x: size.width / width, y: size.width / width)
-                        let drawing = Drawing(context: context)
-                        if isNight { drawing.fireworks(seconds) } else { drawing.earth(seconds) }
-                    }
-                }
-                .aspectRatio(width / height, contentMode: .fit)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(isNight ? .worldVeganDayTitleNight : .worldVeganDayTitleDay).font(.title2.bold())
-                    Text(isNight ? .worldVeganDayTextNight : .worldVeganDayTextDay).font(.subheadline)
-                }
-                .foregroundStyle(SkylineDrawing.light)
-                .padding()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(SkylineDrawing.background)
+        // Without motion, there is nothing to play again.
+        if reducesMotion {
+            card.accessibilityElement(children: .combine)
+        } else {
+            Button { start = .now } label: { card }.buttonStyle(.plain).accessibilityHint(.playAgain)
         }
-        .buttonStyle(.plain)
-        .accessibilityHint(.playAgain)
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            TimelineView(.animation(minimumInterval: 1 / 30, paused: reducesMotion)) { timeline in
+                let seconds = reducesMotion ? stillPicture : timeline.date.timeIntervalSince(start)
+                Canvas { context, size in
+                    context.scaleBy(x: size.width / width, y: size.width / width)
+                    let drawing = Drawing(context: context)
+                    if isNight { drawing.fireworks(seconds) } else { drawing.earth(seconds) }
+                }
+            }
+            .aspectRatio(width / height, contentMode: .fit)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(isNight ? .worldVeganDayTitleNight : .worldVeganDayTitleDay).font(.title2.bold())
+                Text(isNight ? .worldVeganDayTextNight : .worldVeganDayTextDay).font(.subheadline)
+            }
+            .foregroundStyle(SkylineDrawing.light)
+            .padding()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(SkylineDrawing.background)
     }
 }
 

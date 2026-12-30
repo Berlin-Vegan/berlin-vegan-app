@@ -11,20 +11,29 @@ struct SkylineView: View {
     @State private var isComplete = false
 
     var body: some View {
-        Button { start = .now } label: {
-            TimelineView(.animation(minimumInterval: isComplete ? 1 / 15 : 1 / 60, paused: reducesMotion)) { timeline in
-                let seconds = reducesMotion ? duration : timeline.date.timeIntervalSince(start)
-                Canvas { context, size in
-                    context.scaleBy(x: size.width / width, y: size.width / width)
-                    context.translateBy(x: -left, y: -top)
-                    SkylineDrawing.draw(in: context, seconds: seconds, isNight: isNight)
-                }
-            }
-            .aspectRatio(width / height, contentMode: .fit)
-            .background(SkylineDrawing.background)
-            .clipShape(.rect(cornerRadius: 20))
+        // Without motion, there is nothing to play again.
+        if reducesMotion {
+            picture.accessibilityElement().accessibilityLabel(.skyline).accessibilityAddTraits(.isImage)
+        } else {
+            Button { start = .now } label: { picture }
+                .buttonStyle(.plain)
+                .accessibilityLabel(.skyline)
+                .accessibilityHint(.playAgain)
         }
-        .buttonStyle(.plain)
+    }
+
+    private var picture: some View {
+        TimelineView(.animation(minimumInterval: isComplete ? 1.0 / 15 : 1.0 / 60, paused: reducesMotion)) { timeline in
+            let seconds = reducesMotion ? duration : timeline.date.timeIntervalSince(start)
+            Canvas { context, size in
+                context.scaleBy(x: size.width / width, y: size.width / width)
+                context.translateBy(x: -left, y: -top)
+                SkylineDrawing.draw(in: context, seconds: seconds, isNight: isNight)
+            }
+        }
+        .aspectRatio(width / height, contentMode: .fit)
+        .background(SkylineDrawing.background)
+        .clipShape(.rect(cornerRadius: 20))
         // The shimmer never ends, and with fewer pictures it needs much less energy.
         // This also runs when the user comes back to the page, and then the picture is complete already.
         .task(id: start) {
@@ -33,8 +42,6 @@ struct SkylineView: View {
             try? await Task.sleep(for: .seconds(max(remaining, 0)))
             if !Task.isCancelled { isComplete = true }
         }
-        .accessibilityLabel(.skyline)
-        .accessibilityHint(.playAgain)
     }
 }
 

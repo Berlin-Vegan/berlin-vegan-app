@@ -34,11 +34,13 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: section) {
-            Tab(.tabHome, systemImage: "house", value: .home) { page(.home) { HomeView() } }
-            Tab(.tabMap, systemImage: "map", value: .map) { page(.map) { MapView() } }
-            Tab(.tabEvents, systemImage: "calendar", value: .events) { page(.events) { EventsView() } }
-            Tab(.tabMagazine, systemImage: "book", value: .magazine) { page(.magazine) { MagazineView() } }
-            Tab(.tabMore, systemImage: "ellipsis", value: .more) { page(.more) { MoreView() } }
+            Tab(.tabHome, systemImage: "house", value: .home) { SectionPages(section: .home) { HomeView() } }
+            Tab(.tabMap, systemImage: "map", value: .map) { SectionPages(section: .map) { MapView() } }
+            Tab(.tabEvents, systemImage: "calendar", value: .events) { SectionPages(section: .events) { EventsView() } }
+            Tab(.tabMagazine, systemImage: "book", value: .magazine) {
+                SectionPages(section: .magazine) { MagazineView() }
+            }
+            Tab(.tabMore, systemImage: "ellipsis", value: .more) { SectionPages(section: .more) { MoreView() } }
         }
         // The system keeps the old titles of open pages if only the language changes, so it builds all pages again.
         .id(AppLanguage.shared.language)
@@ -59,23 +61,6 @@ struct RootView: View {
         }
     }
 
-    private func page(_ section: AppSection, @ViewBuilder content: () -> some View) -> some View {
-        @Bindable var router = router
-        return NavigationStack(path: $router[path: section]) {
-            content().navigationDestination(for: Route.self) { route in
-                switch route {
-                case .place(let id): PlaceView(id: id)
-                case .event(let id): EventView(id: id)
-                case .article(let id): ArticleView(id: id)
-                case .websitePage(let page): WebsitePageView(page: page)
-                case .about: AboutView()
-                case .licenses: LicensesView()
-                case .developer: DeveloperView()
-                }
-            }
-        }
-    }
-
     /// Every link to an article of the website opens in the app.
     private func open(_ url: URL) -> OpenURLAction.Result {
         guard isSafeLink(url.absoluteString) else { return .discarded }
@@ -87,5 +72,65 @@ struct RootView: View {
         // `path` leaves out the slash at the end, which is missing in some links.
         let isDonation = url.path == WebLink.donate.url.path
         return .systemAction(prefersInApp: url.absoluteString.hasPrefix(website) && !isDonation)
+    }
+}
+
+/// The first page of a section and all pages that open on top of it.
+private struct SectionPages<Content: View>: View {
+    let section: AppSection
+    @ViewBuilder let content: Content
+
+    @Environment(Router.self) private var router
+    /// Of its own for each section, because the start page and the magazine show the same articles.
+    @Namespace private var zoom
+
+    var body: some View {
+        @Bindable var router = router
+        NavigationStack(path: $router[path: section]) {
+            content.navigationDestination(for: Route.self) { route in
+                switch route {
+                case .place(let id): PlaceView(id: id).zooms(from: route)
+                case .event(let id): EventView(id: id)
+                case .article(let id): ArticleView(id: id).zooms(from: route)
+                case .websitePage(let page): WebsitePageView(page: page)
+                case .about: AboutView()
+                case .licenses: LicensesView()
+                case .developer: DeveloperView()
+                }
+            }
+        }
+        .environment(\.pageZoom, zoom)
+    }
+}
+
+extension EnvironmentValues {
+    @Entry fileprivate var pageZoom: Namespace.ID?
+}
+
+extension View {
+    /// The page of the `route` grows out of this view if it has `zooms(from:)`. All other pages slide in from the side.
+    func zooms(to route: Route) -> some View { modifier(ZoomSource(route: route)) }
+
+    /// This page grows out of the view with `zooms(to:)`.
+    func zooms(from route: Route) -> some View { modifier(ZoomTarget(route: route)) }
+}
+
+private struct ZoomSource: ViewModifier {
+    let route: Route
+
+    @Environment(\.pageZoom) private var zoom
+    @Namespace private var noZoom
+
+    func body(content: Content) -> some View { content.matchedTransitionSource(id: route, in: zoom ?? noZoom) }
+}
+
+private struct ZoomTarget: ViewModifier {
+    let route: Route
+
+    @Environment(\.pageZoom) private var zoom
+    @Namespace private var noZoom
+
+    func body(content: Content) -> some View {
+        content.navigationTransition(.zoom(sourceID: route, in: zoom ?? noZoom))
     }
 }

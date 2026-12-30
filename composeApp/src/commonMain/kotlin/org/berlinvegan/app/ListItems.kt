@@ -35,6 +35,7 @@ internal fun LazyListScope.heading(
             Text(
                 text = stringResource(title),
                 modifier = Modifier.weight(1f).semantics { heading() },
+                color = MaterialTheme.colorScheme.onBackground,
                 style = MaterialTheme.typography.titleLarge,
             )
             if (action != null) TextButton(onClick = onAction) { Text(stringResource(action)) }
