@@ -96,7 +96,7 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Run Android lint | `make lint` |
 | Run unit tests, lint and build | `make check` |
 | Build the small and fast app for testers | `make beta` |
-| Upload the app for testers to Google Play, see [release.md](release.md#internal-test-in-google-play) | `make android-play BUILD=39` |
+| Upload the app for testers to Google Play, see [release.md](release.md#internal-test-in-google-play) | `make android-play` |
 | Update the texts of the iOS app after a change in `strings.xml` | `make ios-texts` |
 | Update the list of licenses after adding or removing a library | `make licenses` |
 | Delete the build output | `make clean` |

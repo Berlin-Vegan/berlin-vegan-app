@@ -1,7 +1,12 @@
+import com.github.triplet.gradle.androidpublisher.ResolutionStrategy
+
 plugins {
     alias(libs.plugins.androidApplication)
     alias(libs.plugins.playPublisher)
 }
+
+// The ID of the app for testers in Google Play. Only play.sh sets it.
+val playTestId = providers.environmentVariable("PLAY_APPLICATION_ID").orNull
 
 android {
     namespace = "org.berlinvegan.app.android"
@@ -13,11 +18,10 @@ android {
 
     defaultConfig {
         // Same ID as the current Play Store app, so the new app replaces it as an update.
-        applicationId = "org.berlin_vegan.bvapp"
+        applicationId = playTestId ?: "org.berlin_vegan.bvapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        // Google Play needs a higher number for each upload, so play.sh sets its own.
-        versionCode = providers.gradleProperty("versionCode").map { it.toInt() }.getOrElse(38)
+        versionCode = 38
         versionName = "4.0.0-beta.1"
     }
     compileOptions {
@@ -43,9 +47,10 @@ android {
         }
         // The same app for testers in Google Play. Its ID and its key come from play.sh, which only works on the computer
         // of the person who uploads. Without them, this build type does not exist.
-        providers.environmentVariable("PLAY_APPLICATION_ID").orNull?.let { id ->
+        if (playTestId != null) {
             create("play") {
                 initWith(beta)
+                applicationIdSuffix = null
                 signingConfig = signingConfigs.create("play") {
                     storeFile = file(providers.environmentVariable("PLAY_KEY_FILE").get())
                     storePassword = providers.environmentVariable("PLAY_KEY_PASSWORD").get()
@@ -53,9 +58,13 @@ android {
                     keyPassword = storePassword
                 }
             }
-            androidComponents.onVariants(androidComponents.selector().withBuildType("play")) { it.applicationId.set(id) }
         }
     }
+}
+
+// Google Play needs a higher number for each upload, so it says which one is free. Without a login, the one above counts.
+if (providers.environmentVariable("ANDROID_PUBLISHER_CREDENTIALS").isPresent) {
+    play { resolutionStrategy = ResolutionStrategy.AUTO }
 }
 
 dependencies {

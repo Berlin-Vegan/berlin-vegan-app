@@ -1,13 +1,6 @@
 #!/usr/bin/env bash
 # Builds the iOS app for testers and uploads it to TestFlight. Runs on a Mac, see docs/ios.md.
-# Usage: ios/testflight.sh <build number>
 set -euo pipefail
-
-build="${1:-}"
-if ! [[ "$build" =~ ^[1-9][0-9]*$ ]]; then
-    echo "Name the number of the build, for example: make ios-testflight BUILD=4" >&2
-    exit 1
-fi
 
 # The repository is public, so the IDs and the key are only on the Mac.
 settings="$HOME/.config/berlin-vegan/testflight.env"
@@ -22,21 +15,21 @@ source "$settings"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 output="build/testflight"
-archive="$output/BerlinVegan-$build.xcarchive"
+archive="$output/BerlinVegan.xcarchive"
 mkdir -p "$output"
 
 # Signing happens during the export, so the Mac needs no certificate.
 xcodebuild archive -quiet -project ios/BerlinVegan.xcodeproj -scheme BerlinVegan \
     -destination "generic/platform=iOS" -derivedDataPath "$output/data" -archivePath "$archive" \
-    CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID" CURRENT_PROJECT_VERSION="$build"
+    CODE_SIGNING_ALLOWED=NO PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_ID"
 
-info="$archive/Products/Applications/BerlinVegan.app/Info.plist"
-found="$(plutil -extract CFBundleIdentifier raw "$info") $(plutil -extract CFBundleVersion raw "$info")"
-if [ "$found" != "$BUNDLE_ID $build" ]; then
-    echo "The archive has another ID or number than expected: $found" >&2
+found="$(plutil -extract CFBundleIdentifier raw "$archive/Products/Applications/BerlinVegan.app/Info.plist")"
+if [ "$found" != "$BUNDLE_ID" ]; then
+    echo "The archive has another ID than expected: $found" >&2
     exit 1
 fi
 
+# Xcode asks App Store Connect for the next free build number.
 cat > "$output/upload.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
 <plist version="1.0"><dict>
@@ -45,11 +38,11 @@ cat > "$output/upload.plist" <<PLIST
 <key>teamID</key><string>$TEAM_ID</string>
 <key>signingStyle</key><string>automatic</string>
 <key>testFlightInternalTestingOnly</key><true/>
-<key>manageAppVersionAndBuildNumber</key><false/>
+<key>manageAppVersionAndBuildNumber</key><true/>
 </dict></plist>
 PLIST
 
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$output/upload.plist" \
     -exportPath "$output/upload" -allowProvisioningUpdates \
     -authenticationKeyPath "$KEY_FILE" -authenticationKeyID "$KEY_ID" -authenticationKeyIssuerID "$ISSUER_ID"
-echo "Uploaded build $build. It appears in TestFlight as soon as Apple has processed it."
+echo "Uploaded. The build appears in TestFlight as soon as Apple has processed it."

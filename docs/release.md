@@ -80,9 +80,8 @@ Everyone can download the APK from the release. Testers have to allow their brow
 
 ### Internal test in Google Play
 
-`make android-play BUILD=39` builds the same app for testers, signs it with the upload key, checks the signature and
-uploads it to the internal test. Each upload needs a higher number than the last one. The Play Console shows the last
-number.
+`make android-play` builds the same app for testers, signs it with the upload key, checks the signature and uploads it to
+the internal test. It asks Google Play for the next free version code, so the number in `build.gradle.kts` stays as it is.
 
 The app for testers has an ID and an entry in the Play Console of its own, so it lives next to the Play Store app and the
 one from GitHub. The ID, the key and the passwords are not in this repository, because it is public. They are in
