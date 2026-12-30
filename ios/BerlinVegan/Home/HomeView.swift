@@ -31,7 +31,7 @@ struct HomeView: View {
     private var overview: some View {
         PageList {
             if hasFailed(whenEmpty: true) {
-                Section { LoadFailedRow(message: .homeLoadFailed, onRetry: model.load) }
+                Section { LoadFailedRow(message: .homeLoadFailed) { await model.load() } }
             } else if hasFailed(whenEmpty: false) {
                 Section { Hint.storedData }
             }
@@ -52,7 +52,7 @@ struct HomeView: View {
             }
         }
         .contentMargins(.top, 12, for: .scrollContent)
-        .refreshable { await model.load() }
+        .refreshable { await model.load(force: true) }
     }
 
     private func hasFailed(whenEmpty: Bool) -> Bool {
