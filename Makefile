@@ -21,8 +21,8 @@ build: ## Build the debug app
 beta: ## Build the app for testers, as small and fast as the release
 	$(GRADLE) :androidApp:assembleBeta
 
-android-play: ## Upload the Android app for testers to Google Play, for example with BUILD=39
-	androidApp/play.sh "$(BUILD)"
+android-play: ## Upload the Android app for testers to Google Play
+	androidApp/play.sh
 
 test: ## Run the unit tests
 	$(GRADLE) :shared:testAndroidHostTest :composeApp:testAndroidHostTest
@@ -62,8 +62,8 @@ ios-build: ## Build the iOS app for the simulator (only on a Mac)
 ios-ui-test: ## Open all pages of the iOS app in a simulator (only on a Mac)
 	$(XCODEBUILD) -destination "platform=iOS Simulator,name=$(SIMULATOR)" -parallel-testing-enabled NO $(TEST_OPTIONS) test
 
-ios-testflight: ## Upload the iOS app for testers, for example with BUILD=4 (only on a Mac)
-	ios/testflight.sh "$(BUILD)"
+ios-testflight: ## Upload the iOS app for testers to TestFlight (only on a Mac)
+	ios/testflight.sh
 
 licenses: ## Update the list of libraries and licenses in the app
 	$(GRADLE) :composeApp:exportLibraryDefinitions

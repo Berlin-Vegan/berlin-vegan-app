@@ -43,7 +43,7 @@ These commands work without the window of Xcode. `make` lists them too.
 | Run the tests of the logic, without a simulator | `make ios-test` | Mac |
 | Build the app for the simulator | `make ios-build` | Mac |
 | Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac, needs a connection |
-| Upload the app for testers to TestFlight | `make ios-testflight BUILD=4` | Mac, see [TestFlight](#testflight) |
+| Upload the app for testers to TestFlight | `make ios-testflight` | Mac, see [TestFlight](#testflight) |
 
 CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
 test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
@@ -77,8 +77,8 @@ ssh <user>@<mac> 'cd berlin-vegan/ios/Core && caffeinate -is swift test'
 
 ### TestFlight
 
-`make ios-testflight BUILD=4` builds the app, checks its ID and number, signs it and uploads it to TestFlight for
-internal testers. Each upload needs a higher number than the last one. TestFlight shows the last number.
+`make ios-testflight` builds the app, checks its ID, signs it and uploads it to TestFlight for internal testers. Xcode gives
+it the next free build number.
 
 The app for testers has an ID and an entry in App Store Connect of its own, so it does not touch the app in the
 App Store. The IDs and the key are not in this repository, because it is public. They are on the Mac in
