@@ -31,6 +31,7 @@ import org.berlinvegan.app.resources.developer_date_world_vegan_day
 import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
 import org.berlinvegan.app.resources.event_has_description
+import org.berlinvegan.app.resources.event_organizer
 import org.berlinvegan.app.resources.filter_favorites
 import org.berlinvegan.app.resources.licenses
 import org.berlinvegan.app.resources.link_privacy
@@ -269,16 +270,18 @@ class MainPathTest {
 
     @Test
     fun opensAnArticleAndAnotherOneFromItsText() {
-        val review = By.text("Test review")
+        val picnic = By.text("Test picnic")
         val articleText = By.text("What we ate")
         // On Android 10 the button of the system has the same description.
         val back = By.desc(text(Res.string.back)).pkg(instrumentation.targetContext.packageName)
 
         openSection(Res.string.tab_magazine)
         find(By.text("Test walk"))
-        find(review).click()
+        // The blog leaves out the reviews of restaurants.
+        assertGone(By.text("Test dinner"))
+        find(picnic).click()
         find(articleText)
-        find(By.textEndsWith(" · Kim"))
+        find(By.textEndsWith("2026 · Kim"))
         find(By.desc(text(Res.string.action_share)))
 
         // A tap on a photo shows it on the full screen.
@@ -295,13 +298,13 @@ class MainPathTest {
         assertGone(close)
 
         find(By.text("Read about the walk")).click()
-        assertGone(review)
+        assertGone(picnic)
         val walk = By.text("Test walk")
         find(walk)
         device.pressBack()
         // Until the page has moved away, there are two buttons to go back.
         assertGone(walk)
-        find(review)
+        find(picnic)
         find(back).click()
         assertGone(back)
 
@@ -309,7 +312,7 @@ class MainPathTest {
         openSection(Res.string.tab_home)
         find(By.text(text(Res.string.next_events)))
         openSection(Res.string.tab_magazine)
-        find(review)
+        find(picnic)
         device.pressBack()
         find(By.text(text(Res.string.next_events)))
     }
@@ -326,6 +329,8 @@ class MainPathTest {
         find(addToCalendar)
         find(By.text("Bring something"))
         find(address)
+        find(By.text(text(Res.string.event_organizer)))
+        find(By.text("https://example.org/brunch"))
         device.pressBack()
         assertGone(addToCalendar)
 

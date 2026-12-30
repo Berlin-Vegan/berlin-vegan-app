@@ -185,7 +185,7 @@ struct LinkButton: View {
     @Environment(\.openURL) private var openURL
 
     var body: some View {
-        if let address, isSafeLink(address), let url = URL(string: address) {
+        if let url = address.flatMap(safeURL) {
             ActionButton(title: title, icon: icon) { openURL(url) }
         }
     }

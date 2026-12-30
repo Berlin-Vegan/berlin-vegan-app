@@ -207,7 +207,7 @@ internal fun SearchScreen(
                 EventCard(event, now.date, remembering(onOpenEvent), day)
             }
             results(Res.string.tab_magazine, foundArticles, key = { "article-${it.id}" }) { article ->
-                ArticleCard(article, now.date, isLarge = false, remembering(onOpenArticle))
+                ArticleCard(article, isLarge = false, remembering(onOpenArticle))
             }
         }
     }

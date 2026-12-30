@@ -135,7 +135,7 @@ struct HomeView: View {
 
     @ViewBuilder
     private var articles: some View {
-        let newest = model.articles.items.prefix(itemCount)
+        let newest = model.articles.items.withoutReviews.prefix(itemCount)
         if !newest.isEmpty || model.articles.state == .loading {
             Section {
                 if newest.isEmpty { LoadingRow() }

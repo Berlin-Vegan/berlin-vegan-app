@@ -1078,13 +1078,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Wir haben keine regelmäßigen Einnahmen. Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden. Du kannst uns dabei unterstützen."
+                        "value": "Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden. Du kannst uns dabei unterstützen."
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "We have no regular income. Private donations pay for the server, information stands and printing the city map. You can help us with that."
+                        "value": "Private donations pay for the server, information stands and printing the city map. You can help us with that."
                     }
                 }
             }
@@ -1187,6 +1187,23 @@
                     "stringUnit": {
                         "state": "translated",
                         "value": "Location"
+                    }
+                }
+            }
+        },
+        "event_organizer": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Details vom Anbietenden"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Details from the organizer"
                     }
                 }
             }
@@ -1690,13 +1707,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Team kennenlernen"
+                        "value": "Mach mit!"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Meet the team"
+                        "value": "Join us!"
                     }
                 }
             }
@@ -2387,13 +2404,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Neu im Magazin"
+                        "value": "Neu im Blog"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "New in the magazine"
+                        "value": "New on the blog"
                     }
                 }
             }
@@ -3438,13 +3455,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Magazin"
+                        "value": "Blog"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Magazine"
+                        "value": "Blog"
                     }
                 }
             }

@@ -39,11 +39,12 @@ internal class DateTexts(
     private val monthAndYear: String,
     private val dayWithEvents: String,
 ) {
-    /** For example "3 January", with the year if it is not the current one. */
-    fun date(date: LocalDate, today: LocalDate): String {
-        val text = this.date.fill(date.day, monthName(date))
-        return if (date.year == today.year) text else dateWithYear.fill(text, date.year)
-    }
+    /** For example "January 3", with the year if it is not the current one. */
+    fun date(date: LocalDate, today: LocalDate): String =
+        if (date.year == today.year) withoutYear(date) else withYear(date)
+
+    /** For example "January 3, 2026". */
+    fun withYear(date: LocalDate): String = dateWithYear.fill(withoutYear(date), date.year)
 
     fun withWeekday(date: LocalDate, today: LocalDate): String =
         dateWithWeekday.fill(weekdays.getOrElse(date.dayOfWeek.isoDayNumber - 1) { "" }, date(date, today))
@@ -52,6 +53,8 @@ internal class DateTexts(
 
     fun withEvents(date: LocalDate, today: LocalDate, count: Int): String =
         dayWithEvents.fill(withWeekday(date, today), count)
+
+    private fun withoutYear(date: LocalDate) = this.date.fill(date.day, monthName(date))
 
     private fun monthName(date: LocalDate) = months.getOrElse(date.month.ordinal) { "" }
 }
@@ -63,6 +66,9 @@ private fun String.fill(vararg values: Any): String =
 
 @Composable
 internal fun dateText(date: LocalDate, today: LocalDate): String = rememberDateTexts().date(date, today)
+
+@Composable
+internal fun dateWithYear(date: LocalDate): String = rememberDateTexts().withYear(date)
 
 @Composable
 internal fun dateWithWeekday(date: LocalDate, today: LocalDate): String = rememberDateTexts().withWeekday(date, today)

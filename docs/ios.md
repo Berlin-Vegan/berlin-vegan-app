@@ -132,6 +132,7 @@ The app uses the bars, lists, sheets and controls of the system, so Liquid Glass
 | Title of a section | Same size all the time | Large title of the system, which becomes small while the user scrolls. For the events, it shares a line with the switch between list and month |
 | Map | MapLibre with OpenFreeMap | Apple Maps, so there is no page "Map data" |
 | Pins | Drops drawn like on the website | Balloons of the system with the V of the website for fully vegan places. In both apps, the name is below if there is space |
+| Own location | Blue dot with a cone in the viewing direction | The same. The dot is the one of the system, and the app draws the cone (`UserLocationView.swift`), because the system shows the direction only while it also turns the map |
 | More filters | Chips in a sheet | The same, but without glass, because the sheet is already made of it |
 | Selected place | Panel at the bottom | Card of glass above the tab bar. It shows all places if several share one address |
 | Seats, accessibility and features of a place | Three sections without cards | One card, because three cards with a heading each need much more space |

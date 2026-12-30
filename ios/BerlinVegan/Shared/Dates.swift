@@ -12,6 +12,9 @@ extension LocalDate {
     /// For example "3 January", with the year if it is not the current one.
     func text(today: LocalDate) -> String { formatted(.dateTime.day().month(.wide), today: today) }
 
+    /// For example "3 January 2026".
+    var textWithYear: String { formatted(.dateTime.day().month(.wide).year()) }
+
     func textWithWeekday(today: LocalDate) -> String {
         formatted(.dateTime.weekday(.wide).day().month(.wide), today: today)
     }

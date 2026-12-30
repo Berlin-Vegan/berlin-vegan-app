@@ -115,6 +115,7 @@
     <string name="event_from_until">%1$s, %2$s, until %3$s, %4$s</string>
     <string name="event_time">Date and time</string>
     <string name="event_location">Location</string>
+    <string name="event_organizer">Details from the organizer</string>
     <string name="event_has_description">Has a description</string>
     <string name="stammtisch_label">By Berlin-Vegan</string>
     <string name="stammtisch_text">Eat vegan food together and meet new people. Vegan or just curious, everyone is welcome. Just drop by!</string>
@@ -146,7 +147,7 @@
     </string-array>
     <string name="app_title">Berlin-Vegan</string>
     <string name="tab_home">Home</string>
-    <string name="tab_magazine">Magazine</string>
+    <string name="tab_magazine">Blog</string>
     <string name="articles_load_failed">The articles could not be loaded.</string>
     <string name="article_load_failed">The article could not be loaded.</string>
     <string name="article_video">Video on YouTube</string>
@@ -158,7 +159,7 @@
     <string name="nothing_open_nearby">No restaurant near you is open right now.</string>
     <string name="next_events">Next events</string>
     <string name="all_events">All events</string>
-    <string name="new_articles">New in the magazine</string>
+    <string name="new_articles">New on the blog</string>
     <string name="all_articles">All articles</string>
     <string name="home_load_failed">Some of the content could not be loaded.</string>
     <string name="link_city_map">Berlin-Vegan city map</string>
@@ -168,7 +169,7 @@
     <string name="suggest_place_text">Help the community in Berlin and add new vegan places.</string>
     <string name="suggest_place_action">Suggest a new vegan place</string>
     <string name="donation_title">Independent and run by volunteers</string>
-    <string name="donation_text">We have no regular income. Private donations pay for the server, information stands and printing the city map. You can help us with that.</string>
+    <string name="donation_text">Private donations pay for the server, information stands and printing the city map. You can help us with that.</string>
     <string name="donate">Donate</string>
     <string name="tab_more">More</string>
     <string name="search_all_hint">Places, events and articles</string>
@@ -188,7 +189,7 @@
     <string name="more_on_the_way">For on the way</string>
     <string name="more_about">About Berlin-Vegan</string>
     <string name="link_report_event">Suggest an event</string>
-    <string name="link_join_team">Meet the team</string>
+    <string name="link_join_team">Join us!</string>
     <string name="link_contact">Contact</string>
     <string name="link_feedback">Send feedback about the app</string>
     <string name="opens_email_app">Opens the email app</string>

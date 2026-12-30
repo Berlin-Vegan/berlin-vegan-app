@@ -115,6 +115,7 @@
     <string name="event_from_until">%1$s, %2$s Uhr, bis %3$s, %4$s Uhr</string>
     <string name="event_time">Zeit</string>
     <string name="event_location">Ort</string>
+    <string name="event_organizer">Details vom Anbietenden</string>
     <string name="event_has_description">Mit Beschreibung</string>
     <string name="stammtisch_label">Von Berlin-Vegan</string>
     <string name="stammtisch_text">Zusammen vegan essen und neue Leute kennenlernen. Ob vegan oder nur neugierig: Komm einfach vorbei!</string>
@@ -145,7 +146,7 @@
         <item>Dezember</item>
     </string-array>
     <string name="tab_home">Start</string>
-    <string name="tab_magazine">Magazin</string>
+    <string name="tab_magazine">Blog</string>
     <string name="articles_load_failed">Die Artikel konnten nicht geladen werden.</string>
     <string name="article_load_failed">Der Artikel konnte nicht geladen werden.</string>
     <string name="article_video">Video auf YouTube</string>
@@ -157,7 +158,7 @@
     <string name="nothing_open_nearby">In deiner Nähe hat gerade kein Restaurant geöffnet.</string>
     <string name="next_events">Nächste Events</string>
     <string name="all_events">Alle Events</string>
-    <string name="new_articles">Neu im Magazin</string>
+    <string name="new_articles">Neu im Blog</string>
     <string name="all_articles">Alle Artikel</string>
     <string name="home_load_failed">Ein Teil der Inhalte konnte nicht geladen werden.</string>
     <string name="link_city_map">Berlin-Vegan-Stadtplan</string>
@@ -167,7 +168,7 @@
     <string name="suggest_place_text">Hilf der Berliner Community und trage neue Lokale ein.</string>
     <string name="suggest_place_action">Neuen veganen Ort vorschlagen</string>
     <string name="donation_title">Unabhängig und ehrenamtlich</string>
-    <string name="donation_text">Wir haben keine regelmäßigen Einnahmen. Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden. Du kannst uns dabei unterstützen.</string>
+    <string name="donation_text">Server, Infostände und den Druck des Stadtplans bezahlen wir aus privaten Spenden. Du kannst uns dabei unterstützen.</string>
     <string name="donate">Spenden</string>
     <string name="tab_more">Mehr</string>
     <string name="search_all_hint">Orte, Events und Artikel</string>
@@ -187,7 +188,7 @@
     <string name="more_on_the_way">Für unterwegs</string>
     <string name="more_about">Über Berlin-Vegan</string>
     <string name="link_report_event">Event vorschlagen</string>
-    <string name="link_join_team">Team kennenlernen</string>
+    <string name="link_join_team">Mach mit!</string>
     <string name="link_contact">Kontakt</string>
     <string name="link_feedback">Feedback zur App senden</string>
     <string name="opens_email_app">Öffnet die E-Mail-App</string>

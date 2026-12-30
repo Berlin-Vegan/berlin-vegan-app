@@ -12,12 +12,15 @@ import org.berlinvegan.app.berlinTime
 import org.berlinvegan.app.ignoringErrors
 
 data class ArticlesUiState(
-    /** The newest first. */
+    /** All articles and reviews, the newest first. */
     val articles: List<Article> = emptyList(),
     val loadState: LoadState = LoadState.Loading,
     /** False until the stored data from the last download was read, if there is any. */
     val isRestored: Boolean = false,
-)
+) {
+    /** What the blog and the start screen show. A review opens from its restaurant or from the search. */
+    val blogArticles: List<Article> = articles.withoutReviews()
+}
 
 class ArticlesViewModel(
     private val repository: ArticlesRepository,

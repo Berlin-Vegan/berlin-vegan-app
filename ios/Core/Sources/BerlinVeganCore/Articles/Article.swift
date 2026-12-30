@@ -23,6 +23,9 @@ public struct ArticleImage: Hashable, Codable, Sendable {
 }
 
 extension [Article] {
+    /// Without the reviews of restaurants. The website has them in a part of its own, which is in their links.
+    public var withoutReviews: [Article] { filter { !$0.link.contains("/rezension/") } }
+
     /// The article behind a `link` on the website, no matter how the link is written.
     public func find(byLink link: String) -> Article? {
         let path = path(of: link)

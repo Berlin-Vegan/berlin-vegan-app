@@ -157,4 +157,12 @@ class ArticlesRepositoryTest {
         assertEquals(3, articles.findByLink("http://berlin-vegan.de/rezension/post-3?ref=1#top")?.id)
         assertNull(articles.findByLink("https://www.berlin-vegan.de/rezension/"))
     }
+
+    @Test
+    fun leavesOutTheReviews() = runTest {
+        val review = repository.loadArticles(Now).items.first()
+        val article = review.copy(link = "https://www.berlin-vegan.de/blog/walk/")
+
+        assertEquals(listOf(article), listOf(review, article).withoutReviews())
+    }
 }

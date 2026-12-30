@@ -9,8 +9,8 @@ They would be the fourth generation of the app, see [the earlier versions](docs/
 
 The app shows restaurants and shops from the live data on a map and in a list, with
 search, filters, favorites and a detail page. It shows the events of the next 12 months
-as a list and by month, and can add them to the calendar of the phone. The magazine
-shows all articles and reviews, and the start screen has a selection from all sections
+as a list and by month, and can add them to the calendar of the phone. The blog
+shows all articles except the reviews, and the start screen has a selection from all sections
 and one search for all of them. The app also works without a connection, with the last
 loaded data.
 
@@ -21,7 +21,7 @@ The screenshots show the Android app.
 <img src="docs/images/map.png" alt="Map of Berlin with search, filters, pins and a selected place" width="200">
 <img src="docs/images/events.png" alt="List of events by day" width="200">
 <img src="docs/images/events-month.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch" width="200">
-<img src="docs/images/magazine.png" alt="Magazine with the latest articles" width="200">
+<img src="docs/images/magazine.png" alt="Blog with the latest articles" width="200">
 </p>
 
 <details>
@@ -32,7 +32,7 @@ The screenshots show the Android app.
 <img src="docs/images/map-dark.png" alt="Map of Berlin with search, filters, pins and a selected place, dark theme" width="200">
 <img src="docs/images/events-dark.png" alt="List of events by day, dark theme" width="200">
 <img src="docs/images/events-month-dark.png" alt="Events by month, with more dots and a darker color on days with more events, and the card of the Berlin-Vegan Stammtisch, dark theme" width="200">
-<img src="docs/images/magazine-dark.png" alt="Magazine with the latest articles, dark theme" width="200">
+<img src="docs/images/magazine-dark.png" alt="Blog with the latest articles, dark theme" width="200">
 </p>
 </details>
 

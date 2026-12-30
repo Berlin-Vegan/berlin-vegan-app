@@ -34,7 +34,6 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.datetime.LocalDate
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.LoadFailedCard
 import org.berlinvegan.app.LoadingCircle
@@ -47,7 +46,7 @@ import org.berlinvegan.app.PhotoRow
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.SidePadding
 import org.berlinvegan.app.TooltipIconButton
-import org.berlinvegan.app.dateText
+import org.berlinvegan.app.dateWithYear
 import org.berlinvegan.app.linkStyles
 import org.berlinvegan.app.rememberPhotoViewer
 import org.berlinvegan.app.resources.Res
@@ -69,7 +68,6 @@ internal sealed interface Content {
 fun ArticleScreen(
     viewModel: ArticlesViewModel,
     articleId: Int,
-    today: LocalDate,
     onBack: () -> Unit,
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -89,7 +87,7 @@ fun ArticleScreen(
         },
     ) { padding, _ ->
         if (article != null) {
-            LoadedArticle(viewModel, article, today, listState, padding)
+            LoadedArticle(viewModel, article, listState, padding)
         } else {
             MissingContent(
                 loadState = state.loadState,
@@ -106,7 +104,6 @@ fun ArticleScreen(
 private fun LoadedArticle(
     viewModel: ArticlesViewModel,
     article: Article,
-    today: LocalDate,
     listState: LazyListState,
     contentPadding: PaddingValues,
 ) {
@@ -135,7 +132,7 @@ private fun LoadedArticle(
                     MainPhoto(it, article.id, count = 1, showPhoto, Modifier.padding(bottom = 8.dp))
                 }
                 Text(article.title, Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineSmall)
-                ArticleInfo(listOfNotNull(dateText(article.date, today), article.author).joinToString(" · "))
+                ArticleInfo(listOfNotNull(dateWithYear(article.date), article.author).joinToString(" · "))
             }
         }
         when (val current = content) {

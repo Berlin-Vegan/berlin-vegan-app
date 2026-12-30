@@ -20,6 +20,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.unit.dp
@@ -40,14 +41,13 @@ import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.action_add_to_calendar
 import org.berlinvegan.app.resources.action_facebook_event
 import org.berlinvegan.app.resources.action_route
-import org.berlinvegan.app.resources.action_website
 import org.berlinvegan.app.resources.calendar_add_on
 import org.berlinvegan.app.resources.directions
 import org.berlinvegan.app.resources.event_location
+import org.berlinvegan.app.resources.event_organizer
 import org.berlinvegan.app.resources.event_time
 import org.berlinvegan.app.resources.events_load_failed
 import org.berlinvegan.app.resources.facebook
-import org.berlinvegan.app.resources.language
 import org.jetbrains.compose.resources.stringResource
 
 /** Shows everything the calendar knows about one event. */
@@ -98,14 +98,12 @@ private fun EventDetails(
             Text(event.timeText(today))
         }
         event.location?.let { Section(stringResource(Res.string.event_location)) { SelectionContainer { Text(it) } } }
+        event.websitePage?.let { Section(stringResource(Res.string.event_organizer)) { Text(link(it)) } }
         Row {
             event.location?.let {
                 ActionButton(Res.drawable.directions, Res.string.action_route, isMain = true) {
                     links.openUri(mapsSearchUri(it))
                 }
-            }
-            event.websitePage?.let {
-                ActionButton(Res.drawable.language, Res.string.action_website) { links.openUri(it) }
             }
             event.facebookPage?.let {
                 ActionButton(Res.drawable.facebook, Res.string.action_facebook_event) { links.openUri(it) }
@@ -119,15 +117,25 @@ private fun EventDetails(
 }
 
 @Composable
+private fun link(address: String): AnnotatedString {
+    val styles = linkStyles()
+    return buildAnnotatedString { appendLink(address, styles) }
+}
+
+@Composable
 private fun withLinks(text: String): AnnotatedString {
     val styles = linkStyles()
     return buildAnnotatedString {
         var end = 0
         WebAddress.findAll(text).forEach { match ->
             append(text.substring(end, match.range.first))
-            withLink(LinkAnnotation.Url(match.value, styles)) { append(match.value) }
+            appendLink(match.value, styles)
             end = match.range.last + 1
         }
         append(text.substring(end))
     }
+}
+
+private fun AnnotatedString.Builder.appendLink(address: String, styles: TextLinkStyles) {
+    withLink(LinkAnnotation.Url(address, styles)) { append(address) }
 }

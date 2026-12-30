@@ -56,7 +56,7 @@ private struct ArticlePage: View {
         TextPage {
             if mainPhoto != nil { PhotoButton(photos: photos, index: 0) }
             Text(article.title).font(.title.bold()).accessibilityAddTraits(.isHeader)
-            Text([article.date.text(today: model.today), article.author].compactMap(\.self).joined(separator: " · "))
+            Text([article.date.textWithYear, article.author].compactMap(\.self).joined(separator: " · "))
                 .font(.subheadline)
                 .foregroundStyle(Color(.muted))
             switch content {

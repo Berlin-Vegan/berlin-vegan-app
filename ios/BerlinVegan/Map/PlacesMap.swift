@@ -48,6 +48,8 @@ struct PlacesMap: UIViewRepresentable {
     let locateCount: Int
     /// The bars at the edges. The name of the map and its sources have to stay visible between them.
     let covered: EdgeInsets
+    /// Whether the list hides the whole map.
+    let isCovered: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -57,6 +59,8 @@ struct PlacesMap: UIViewRepresentable {
         map.region = berlin
         map.pointOfInterestFilter = MKPointOfInterestFilter(including: [.publicTransport])
         map.showsCompass = false
+        // The circle for the accuracy has this color too.
+        map.tintColor = userLocationBlue
         map.insetsLayoutMarginsFromSafeArea = false
         map.register(
             MKMarkerAnnotationView.self,
@@ -77,6 +81,8 @@ struct PlacesMap: UIViewRepresentable {
         let coordinator = context.coordinator
         coordinator.onSelect = { selection = $0 }
         map.showsUserLocation = showsUser
+        coordinator.isCovered = isCovered
+        map.userLocationView?.isCovered = isCovered
         map.layoutMargins = UIEdgeInsets(
             top: covered.top, left: covered.leading + 8, bottom: covered.bottom, right: covered.trailing + 8
         )
@@ -105,6 +111,7 @@ struct PlacesMap: UIViewRepresentable {
     final class Coordinator: NSObject, MKMapViewDelegate, UIGestureRecognizerDelegate {
         var annotations: [Place.ID: PlaceAnnotation] = [:]
         var locateCount = 0
+        var isCovered = false
         var onSelect: ([Place.ID]) -> Void = { _ in }
         /// The last pin or group that `selectTappedPin` has selected, and when.
         private var lastTap: (annotation: any MKAnnotation, date: Date)?
@@ -129,6 +136,12 @@ struct PlacesMap: UIViewRepresentable {
         ) -> Bool { true }
 
         func mapView(_ map: MKMapView, viewFor annotation: any MKAnnotation) -> MKAnnotationView? {
+            if annotation is MKUserLocation {
+                let view = UserLocationView(annotation: annotation, reuseIdentifier: nil)
+                view.mapHeading = map.camera.heading
+                view.isCovered = isCovered
+                return view
+            }
             let isCluster = annotation is MKClusterAnnotation
             guard isCluster || annotation is PlaceAnnotation else { return nil }
             let view = map.dequeueReusableAnnotationView(
@@ -157,6 +170,11 @@ struct PlacesMap: UIViewRepresentable {
             return marker
         }
 
+        /// Runs all the time while the user turns the map.
+        func mapViewDidChangeVisibleRegion(_ map: MKMapView) {
+            map.userLocationView?.mapHeading = map.camera.heading
+        }
+
         func mapView(_ map: MKMapView, didSelect annotation: any MKAnnotation) {
             // The same tap again, from the map itself. After a tap on a group, another pin can already be there.
             if let lastTap, lastTap.annotation !== annotation, lastTap.date.timeIntervalSinceNow > -doubleTapSeconds {
@@ -178,6 +196,10 @@ struct PlacesMap: UIViewRepresentable {
             if map.selectedAnnotations.isEmpty { onSelect([]) }
         }
     }
+}
+
+extension MKMapView {
+    fileprivate var userLocationView: UserLocationView? { view(for: userLocation) as? UserLocationView }
 }
 
 final class PlaceAnnotation: NSObject, MKAnnotation {

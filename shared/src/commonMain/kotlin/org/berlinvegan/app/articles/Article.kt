@@ -28,6 +28,9 @@ data class ArticleImage(val id: Int, val url: String, val largeUrl: String)
 /** True if every word of [query] is in the title or the name of the author. */
 fun Article.matchesQuery(query: String): Boolean = searchText.containsWords(query)
 
+/** Without the reviews of restaurants. The website has them in a part of its own, which is in their links. */
+fun List<Article>.withoutReviews(): List<Article> = filter { "/rezension/" !in it.link }
+
 /** The article behind a [link] on the website, no matter how the link is written. */
 fun List<Article>.findByLink(link: String): Article? = link.path().let { path -> find { it.link.path() == path } }
 
