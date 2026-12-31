@@ -15,11 +15,13 @@ public struct Article: Identifiable, Hashable, Codable, Sendable {
     }
 }
 
-/// The `url` is wide enough for a phone, the `largeURL` is the full size.
+/// The `url` is wide enough for a phone, the `largeURL` is the full size. The `smallURL` is for rows. It is nil in lists
+/// that an older version of the app has stored.
 public struct ArticleImage: Hashable, Codable, Sendable {
     public let id: Int
     public let url: String
     public let largeURL: String
+    public var smallURL: String?
 }
 
 extension [Article] {

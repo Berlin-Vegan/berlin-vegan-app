@@ -72,15 +72,18 @@ struct PhotoButton: View {
 
     var body: some View {
         let url = photos[index].url
+        let loader = ImageLoader.shared
+        let image = loaded ?? loader.known(url, maxPixels: ImageLoader.pagePixels)
+            ?? loader.known(photos[index].previewURL, maxPixels: ImageLoader.rowPixels)
         Button { pagePhotos?.open(photos, at: index) } label: {
-            PagePhoto(image: loaded ?? ImageLoader.shared.known(url, maxPixels: ImageLoader.pagePixels)) {
+            PagePhoto(image: image) {
                 pagePhotos?.add($0, at: index)
             }
             .aspectRatio(aspectRatio ?? photos[index].aspectRatio, contentMode: .fit)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .task(id: url) { loaded = await ImageLoader.shared.image(url, maxPixels: ImageLoader.pagePixels) }
+        .task(id: url) { loaded = await loader.image(url, maxPixels: ImageLoader.pagePixels) }
         .accessibilityLabel(Text(.photoDescription(index + 1, photos.count)))
         // The system takes the start of a `PageHeader` for a heading.
         .accessibilityRemoveTraits(.isHeader)
@@ -113,20 +116,23 @@ private struct PagePhoto: UIViewRepresentable {
     }
 }
 
-/// Photos next to each other that move sideways.
+/// Photos next to each other that move sideways. Some articles have more than 40, so each one loads when it gets near.
 struct PhotoRow: View {
+    private static let height: CGFloat = 160
+
     let photos: [Photo]
     let indices: Range<Int>
 
     var body: some View {
         ScrollView(.horizontal) {
-            HStack(alignment: .top, spacing: 10) {
+            LazyHStack(spacing: 10) {
                 ForEach(indices, id: \.self) { index in
-                    PhotoButton(photos: photos, index: index).frame(height: 160)
+                    PhotoButton(photos: photos, index: index).frame(height: Self.height)
                 }
             }
             .scrollTargetLayout()
         }
+        .frame(height: Self.height)
         .scrollIndicators(.hidden)
         .scrollTargetBehavior(.viewAligned)
     }

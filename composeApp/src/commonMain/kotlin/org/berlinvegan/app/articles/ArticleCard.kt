@@ -35,7 +35,7 @@ private val LargeImageHeight = 180.dp
 internal fun ArticleCard(article: Article, isLarge: Boolean, onOpen: (Int) -> Unit) {
     RaisedCard(onClick = { onOpen(article.id) }) {
         if (isLarge) {
-            ArticleImage(article, Modifier.fillMaxWidth().height(LargeImageHeight), CardPhotoShape)
+            ArticleImage(article, isLarge, Modifier.fillMaxWidth().height(LargeImageHeight), CardPhotoShape)
             ArticleSummary(article, Modifier.padding(16.dp))
         } else {
             Row(
@@ -43,7 +43,7 @@ internal fun ArticleCard(article: Article, isLarge: Boolean, onOpen: (Int) -> Un
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                ArticleImage(article, Modifier.size(SmallImageSize).clip(SmallImageShape), SmallImageShape)
+                ArticleImage(article, isLarge, Modifier.size(SmallImageSize).clip(SmallImageShape), SmallImageShape)
                 ArticleSummary(article, Modifier.weight(1f))
             }
         }
@@ -76,9 +76,15 @@ private fun SummaryPlaceholder(modifier: Modifier) {
 }
 
 @Composable
-private fun ArticleImage(article: Article, modifier: Modifier, cardShape: RoundedCornerShape) {
+private fun ArticleImage(article: Article, isLarge: Boolean, modifier: Modifier, cardShape: RoundedCornerShape) {
     article.image?.let {
-        WebImage(it.url, contentDescription = null, modifier.movingPhoto(article.id, cardShape))
+        val smallUrl = it.smallUrl ?: it.url
+        WebImage(
+            url = if (isLarge) it.url else smallUrl,
+            contentDescription = null,
+            modifier = modifier.movingPhoto(article.id, cardShape),
+            previewUrl = smallUrl,
+        )
     }
 }
 

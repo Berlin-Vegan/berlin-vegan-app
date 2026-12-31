@@ -134,7 +134,8 @@ struct ArticlesRepositoryTests {
         switch path {
         case "media":
             return Answer(text: """
-                [{"id":7,"source_url":"original-7","media_details":{"sizes":{"medium":{"source_url":"medium-7"}}}},
+                [{"id":7,"source_url":"original-7","media_details":{"sizes":{
+                    "medium":{"source_url":"medium-7"},"thumbnail":{"source_url":"small-7"}}}},
                  {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]
                 """)
         case "users":
@@ -152,7 +153,9 @@ struct ArticlesRepositoryTests {
 
     private let repository: ArticlesRepository
 
-    init() { repository = ArticlesRepository(files: temporaryFileStore(), client: server.client) }
+    private let files = temporaryFileStore()
+
+    init() { repository = ArticlesRepository(files: files, client: server.client) }
 
     /// The part of each request that matters here, sorted because the app loads articles and authors at the same time.
     private func requests() async -> [String] {
@@ -170,6 +173,7 @@ struct ArticlesRepositoryTests {
         #expect(loaded.items.map(\.image?.url) == ["medium-7", "original-8", nil])
         #expect(loaded.items.map(\.author) == ["Alex", "Kim", nil])
         #expect(loaded.items[0].image?.largeURL == "original-7")
+        #expect(loaded.items.map(\.image?.smallURL) == ["small-7", "original-8", nil])
         #expect(await repository.storedArticles() == loaded)
         #expect(await requests() == ["media 7,8", "posts 1", "posts 2", "users"])
     }
@@ -183,6 +187,19 @@ struct ArticlesRepositoryTests {
         await server.set("new image")
         _ = try await repository.loadArticles(now)
         #expect(await requests().contains("media 9"))
+    }
+
+    @Test func asksAgainForImagesWithoutASmallSize() async throws {
+        let loaded = try await repository.loadArticles(now)
+        // An older version of the app has stored the list.
+        var old = loaded.items
+        for index in old.indices { old[index].image?.smallURL = nil }
+        try files.writeJSON("posts.json", Daily(loadedOn: loaded.loadedOn, items: old))
+        await server.set("no media")
+        #expect(try await repository.loadArticles(now).items == old)
+
+        await server.set()
+        #expect(try await repository.loadArticles(now) == loaded)
     }
 
     @Test func showsArticlesWithoutImagesIfOnlyTheseFail() async throws {

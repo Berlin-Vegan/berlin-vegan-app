@@ -12,10 +12,14 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
+import org.berlinvegan.app.Daily
 import org.berlinvegan.app.temporaryFileStore
+import org.berlinvegan.app.writeJson
 
 private val Now = LocalDateTime(2026, 12, 26, 12, 0)
 
@@ -26,8 +30,11 @@ class ArticlesRepositoryTest {
     private var areAuthorsOnline = true
     private var newestImage = 8
 
-    /** The part of each request that matters here. */
+    /** The part of each request that matters here. Some of them run at the same time, so their order can change. */
     private val requests = mutableListOf<String>()
+    private val mutex = Mutex()
+
+    private val files = temporaryFileStore()
 
     private fun post(id: Int, title: String, image: Int) =
         """{"id":$id,"date":"2026-12-21T10:00:00","modified":"2026-12-22T10:00:00",
@@ -35,16 +42,17 @@ class ArticlesRepositoryTest {
             "author":$id,"featured_media":$image}"""
 
     private val repository = ArticlesRepository(
-        temporaryFileStore(),
+        files,
         HttpClient(MockEngine { request ->
             val parameters = request.url.parameters
             val path = request.url.encodedPath.substringAfter("/wp/v2/")
-            requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim()
+            mutex.withLock { requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim() }
             when {
                 !isOnline || (path == "media" && !areImagesOnline) || (path == "users" && !areAuthorsOnline) ->
                     respondError(HttpStatusCode.ServiceUnavailable)
                 path == "media" -> respond(
-                    """[{"id":7,"source_url":"original-7","media_details":{"sizes":{"medium":{"source_url":"medium-7"}}}},
+                    """[{"id":7,"source_url":"original-7","media_details":{"sizes":{
+                        "medium":{"source_url":"medium-7"},"thumbnail":{"source_url":"small-7"}}}},
                         {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]""",
                 )
                 path == "users" -> respond("""[{"id":2,"name":"Kim"},{"id":3,"name":"Alex"}]""")
@@ -69,8 +77,9 @@ class ArticlesRepositoryTest {
         assertEquals(listOf("medium-7", "original-8", null), loaded.items.map { it.image?.url })
         assertEquals(listOf("Alex", "Kim", null), loaded.items.map { it.author })
         assertEquals("original-7", loaded.items.first().image?.largeUrl)
+        assertEquals(listOf("small-7", "original-8", null), loaded.items.map { it.image?.smallUrl })
         assertEquals(loaded, repository.storedArticles())
-        assertEquals(listOf("posts 1", "posts 2", "media 7,8", "users"), requests)
+        assertEquals(listOf("media 7,8", "posts 1", "posts 2", "users"), requests.sorted())
     }
 
     @Test
@@ -79,12 +88,25 @@ class ArticlesRepositoryTest {
         requests.clear()
 
         repository.loadArticles(Now)
-        assertEquals(listOf("posts 1", "posts 2", "users"), requests)
+        assertEquals(listOf("posts 1", "posts 2", "users"), requests.sorted())
 
         newestImage = 9
         requests.clear()
         repository.loadArticles(Now)
         assertTrue("media 9" in requests)
+    }
+
+    @Test
+    fun asksAgainForImagesWithoutASmallSize() = runTest {
+        val loaded = repository.loadArticles(Now)
+        // An older version of the app has stored the list.
+        val old = loaded.items.map { it.copy(image = it.image?.copy(smallUrl = null)) }
+        files.writeJson("posts.json", Daily(loaded.loadedOn, old))
+        areImagesOnline = false
+        assertEquals(old, repository.loadArticles(Now).items)
+
+        areImagesOnline = true
+        assertEquals(loaded, repository.loadArticles(Now))
     }
 
     @Test

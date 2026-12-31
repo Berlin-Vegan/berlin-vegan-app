@@ -162,7 +162,9 @@ internal fun contentState(key: Any, attempt: Int, mainPhoto: Photo?, load: suspe
 
 /** The same shape for all, so the title is always at the same position. */
 private val Article.mainPhoto: Photo?
-    get() = image?.let { Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl) }
+    get() = image?.let {
+        Photo(it.url, width = 16, height = 9, largeUrl = it.largeUrl, previewUrl = it.smallUrl ?: it.url)
+    }
 
 @Composable
 private fun SinglePhoto(photo: Photo, modifier: Modifier, onClick: (Photo, Rect) -> Unit) {

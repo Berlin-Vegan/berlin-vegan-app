@@ -85,7 +85,7 @@ private struct ArticlePage: View {
 extension Article {
     /// The same shape for all, so the title is always at the same position.
     fileprivate var mainPhoto: Photo? {
-        image.map { Photo(url: $0.url, width: 16, height: 9, largeURL: $0.largeURL) }
+        image.map { Photo(url: $0.url, width: 16, height: 9, largeURL: $0.largeURL, previewURL: $0.smallURL) }
     }
 }
 

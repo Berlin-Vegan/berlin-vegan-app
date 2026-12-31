@@ -32,12 +32,14 @@ public struct ArticlesRepository: Sendable {
         var isComplete = true
 
         // The answer of the server is large, so the app asks only for images that it does not know yet.
-        let newImages = posts.compactMap(\.imageID).distinct(by: \.self).filter { images[$0] == nil }
-        for start in stride(from: 0, to: newImages.count, by: pageSize) {
-            if let loaded = await loadImages(newImages[start...].prefix(pageSize)) {
-                for image in loaded { images[image.id] = image }
-            } else {
-                isComplete = false
+        let newImages = posts.compactMap(\.imageID).distinct(by: \.self).filter { images[$0]?.smallURL == nil }
+        await withTaskGroup { group in
+            for start in stride(from: 0, to: newImages.count, by: pageSize) {
+                group.addTask { await loadImages(newImages[start...].prefix(pageSize)) }
+            }
+            for await loaded in group {
+                if loaded == nil { isComplete = false }
+                for image in loaded ?? [] { images[image.id] = image }
             }
         }
         let authors = await loadedAuthors
@@ -175,8 +177,11 @@ private struct Image: Decodable {
     let source_url: String
     let media_details: Details
 
-    /// The size "medium" of the website is 900 pixels wide. Originals can have more than 1 MB.
+    /// The size "medium" of the website is 900 pixels wide, the size "thumbnail" 500 pixels at most. Originals can have
+    /// more than 1 MB.
     var articleImage: ArticleImage {
-        ArticleImage(id: id, url: media_details.sizes?["medium"]?.source_url ?? source_url, largeURL: source_url)
+        let sizes = media_details.sizes
+        let url = sizes?["medium"]?.source_url ?? source_url
+        return ArticleImage(id: id, url: url, largeURL: source_url, smallURL: sizes?["thumbnail"]?.source_url ?? url)
     }
 }
