@@ -347,12 +347,12 @@ class MainPathTest {
         // A swipe below the month shows the next day or the one before.
         swipeLeft(device.displayHeight * 2 / 3)
         assertGone(event)
-        find(dayCell(tomorrow.plus(DatePeriod(days = 1))).checked(true))
+        assertSelected(tomorrow.plus(DatePeriod(days = 1)))
         swipeRight(device.displayHeight * 2 / 3)
         find(event)
 
         // A swipe to the next month selects its first day, also while the days still move from the last swipe.
-        find(dayCell(tomorrow).checked(true))
+        assertSelected(tomorrow)
         val below = device.displayHeight * 2 / 3
         // The other day has to be in the same month.
         if (tomorrow.day == 1) swipeLeft(below) else swipeRight(below)
@@ -367,7 +367,7 @@ class MainPathTest {
         find(By.textStartsWith(text(Res.string.today).substringBefore('%')))
 
         device.pressBack()
-        find(By.text(text(Res.string.next_events)))
+        find(By.text(text(Res.string.search_all_hint)))
     }
 
     @Test
@@ -410,6 +410,17 @@ class MainPathTest {
 
     /** The day in the month or above the list. Its description also has the year and the number of events. */
     private fun dayCell(day: LocalDate) = By.desc(Pattern.compile(".* ${day.day}(?!\\d).*vents: .*"))
+
+    /** On a small screen, the first weeks of the month can be above the visible part. */
+    private fun assertSelected(day: LocalDate) {
+        val cell = dayCell(day).checked(true)
+        if (device.wait(Until.hasObject(cell), 3_000)) return
+        val x = device.displayWidth / 2
+        val end = Point(x, device.displayHeight * 2 / 3)
+        device.swipe(arrayOf(Point(x, device.displayHeight / 3), end, end), 20)
+        find(cell)
+        scrollDown()
+    }
 
     private fun swipeLeft(y: Int, waits: Boolean = true) =
         swipe(device.displayWidth * 4 / 5, device.displayWidth / 5, y, waits)
