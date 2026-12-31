@@ -11,6 +11,8 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.test.runTest
 import org.berlinvegan.app.temporaryFileStore
 
@@ -26,6 +28,7 @@ class PlacesRepositoryTest {
     """
 
     private var failingFile: String? = null
+    private val mutex = Mutex()
     private var downloads = 0
 
     /** Like the website: answers with 304 if the app already has the current file. */
@@ -35,7 +38,8 @@ class PlacesRepositoryTest {
             file == failingFile -> respondError(HttpStatusCode.InternalServerError)
             request.headers[HttpHeaders.IfModifiedSince] == LAST_MODIFIED -> respond("", HttpStatusCode.NotModified)
             else -> {
-                downloads++
+                // The two files are loaded at the same time.
+                mutex.withLock { downloads++ }
                 val isGastro = file == "GastroLocations.json"
                 val json = if (isGastro) placeJson("r1", 5, "Cafe") else placeJson("s1", 2, "foods")
                 respond(json, headers = headersOf(HttpHeaders.LastModified, LAST_MODIFIED))
