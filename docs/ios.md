@@ -136,7 +136,7 @@ The app uses the bars, lists, sheets and controls of the system, so Liquid Glass
 | More filters | Chips in a sheet | The same, but without glass, because the sheet is already made of it |
 | Selected place | Panel at the bottom | Card of glass above the tab bar. It shows all places if several share one address |
 | Seats, accessibility and features of a place | Three sections without cards | One card, because three cards with a heading each need much more space |
-| Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, or an arrow if the row leaves the app. For a place, the chevron is below the heart. The article with the large image has none |
+| Rows with links | Segmented list of Material 3 | Grouped list, with a chevron if a page of the app opens, an arrow for a website, or an envelope for the email app. The link of the organizer of an event has no symbol. For a place, the chevron is below the heart. The article with the large image has none |
 | Route | Android asks which app opens it, unless the user has chosen one | iOS does not ask. The app that is set under "Settings", "Apps", "Default Apps", "Navigation" opens, which is Apple Maps at first. Without such an app, the browser shows the way |
 | Website | Browser | Berlin-Vegan opens in a browser inside the app, donations and other pages in Safari |
 | Font and icons | Roboto and Material Symbols | San Francisco and SF Symbols |
@@ -186,7 +186,7 @@ out of date.
 ## Data on the device
 
 Favorites and the last searches are in "Application Support/user", which is part of the backup. Downloads are next to
-it in "downloads" and are not.
+it in "downloads" and are not. Photos are in the cache of the system, up to 200 MB.
 
 ## The old iOS app
 

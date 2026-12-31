@@ -53,7 +53,7 @@ The blog comes first, because the home screen shows its latest articles.
   Articles open in the app, with a button to share the link to the website. The review button
   of a restaurant opens the review in the app too.
 - Home screen, which becomes the start screen. From top to bottom:
-  1. Search for places, events and articles on a page of its own
+  1. Search for places, events and articles, on Android on a page of its own, on iOS in the navigation bar
   2. The green card for the map, as in the design, with the number of all places and of
      those added in the last six months
   3. Up to four places nearby that are open now. As long as the user has not decided about the location, a card
@@ -64,7 +64,7 @@ The blog comes first, because the home screen shows its latest articles.
   5. The latest articles, one large and three small
   6. A small card about donations. Its button opens the donation page of the website in
      the browser.
-- More: links for taking part, the city map and the list for Google Maps, and the page about
+- More: links for taking part, the city map and the list for Google Maps, the contact page, and the page about
   the app with the version, feedback, privacy policy, imprint and licenses
 
 ### Later: layout for tablets
@@ -127,7 +127,7 @@ Open points:
 |---|---|---|
 | Restaurants | <https://www.berlin-vegan.de/app/data/GastroLocations.json> | 149 entries, 0.3 MB |
 | Shops | <https://www.berlin-vegan.de/app/data/ShoppingLocations.json> | 87 entries, 0.1 MB |
-| Events, main calendar | <https://www.google.com/calendar/ical/berlin.vegan%40googlemail.com/public/basic.ics> | 6,480 entries, 7.6 MB, 2.4 MB compressed |
+| Events, main calendar | <https://calendar.google.com/calendar/ical/berlin.vegan%40googlemail.com/public/basic.ics> | 6,480 entries, 7.6 MB, 2.4 MB compressed |
 | Events, Facebook import | <https://calendar.google.com/calendar/ical/ep1jalcise1hi3bqses9hk23npgfcuce%40import.calendar.google.com/public/basic.ics> | 5 entries |
 | Articles and reviews | <https://www.berlin-vegan.de/wp-json/wp/v2/posts> | paged |
 
@@ -142,8 +142,7 @@ The JSON fields are specified in
   the website: green with a V, orange and red. Orange and red differ only in color,
   so the card and the detail page also show the status as text. On the card of a restaurant it is missing,
   because it would be the same for all.
-- 122 restaurants and 23 shops have photos. Entries without one use the compact
-  card from the design.
+- 122 restaurants and 23 shops have photos. The card of an entry without one only has the text.
 - The list on the map, the start screen and the search show the photo small next to the text. They use the same font for
   the name as events and articles, so all cards look alike and stay low.
 - Opening hours can be missing completely. The app then shows `openComment` if it is
@@ -151,10 +150,11 @@ The JSON fields are specified in
   place is closed on these days.
 - The detail page lists features with the value 1 (yes). 0 (no) and -1 (unknown) are not
   shown, except that the app says if a place is not wheelchair accessible, because this
-  matters before a visit. If only the toilet is not accessible, it says that instead. All this has a section of its own.
+  matters before a visit. If only the toilet is not accessible, it says that instead. On Android, all this
+  has a section of its own. iOS shows it in one card with the seats.
 - `seatsIndoor` and `seatsOutdoor` are 0 for places without seats and also if nobody has
-  entered a number, so the app shows only numbers above 0. They also have a section of their own,
-  so there is no label for seats outside on this page.
+  entered a number, so the app shows only numbers above 0. The page names them, so it has no extra label for
+  seats outside.
 - `created` is the day of the entry and only restaurants have it. The app marks a place as new
   for six months, has a filter for new places and shows their number on the start screen.
 - `district` is "Berlin" for every restaurant and empty for every shop. A
@@ -177,7 +177,7 @@ The JSON fields are specified in
   other one is shown once, with the data of the main feed. If both have an address and the
   postal codes differ, the app shows both, so no address is hidden.
 - 219 of the 226 current entries have only a link as description. The detail page then
-  shows a button instead of the text.
+  shows it under "Details from the organizer" and has no text.
 - Some entries have mistakes, for example a cooking class in the year 2042. The limit of
   12 months hides it.
 - The feeds have no categories, prices or registration fields. The colored
@@ -222,7 +222,7 @@ The JSON fields are specified in
   label size is 10 px and should be larger.
 - Bottom bar: Home, Map, Events, Blog, More, with the Material indicator and
   a filled icon on the active item. The other icons are outlined.
-- Top bar: name of the current section instead of the logo on every screen
+- Top bar: name of the current section instead of the logo. On Android, the map and "More" have no title.
 - Language switch: left out, because the app follows the language of the phone. Android 13
   and newer can also set the language for a single app. Only the developer options have one, for tests.
 - List and month switch: next to the title, which saves a row. All switches are connected
@@ -330,8 +330,8 @@ the map moves the pin to the center.
   drivers.
 - Nearby pins are grouped into a circle with a number, because they overlap a lot in
   the inner districts. A tap on the circle zooms in until the group splits.
-- The app asks for the location permission only after a tap on the location button or on the card of the home
-  screen, never on its own. iOS shows its question only once, and Android at most twice.
+- The app asks for the location permission only after a tap on the location button, on "Near me" above the list
+  or on the card of the home screen, never on its own. iOS shows its question only once, and Android at most twice.
   If the permission is denied for good or location is turned off, a message leads to
   the system settings. The rest of the map works without the permission.
 - The viewing direction comes from the compass of the phone and needs no extra
@@ -451,21 +451,22 @@ every pull request and every push to `main`. The tests are skipped if only docum
    up to date
 2. UI tests in the emulator on Android 10, the oldest supported version, and on the
    newest Android version
-3. The unit tests of the iOS app, for a pull request only if it changes that app or `testdata`, see
+3. The unit tests of the iOS app, for a pull request only if it needs them, see
    [ios.md](ios.md#build-and-test)
-4. The UI tests of the iOS app, for a pull request only if it changes that app
+4. The UI tests of the iOS app, under the conditions described there
 
 A pull request can be merged after the job "Required checks", which passes if 1 to 3 have passed or were skipped. The UI
 tests on iOS are not required, because they take long and load the real data. GitHub does not always have a free Mac, so
-a change to the iOS app or `testdata` can wait for one. Admins of the repository can merge and push without it.
+a pull request that needs one can wait for it. Admins of the repository can merge and push without it.
 
 The Android UI tests cover the main path: the map loads, a tap on a pin shows the place, the
 detail page opens, and going back shows the same map section. They use fixed test
 data instead of the live data, so a change on the website cannot break them. A second
 test searches a place in the list and keeps it as a favorite. A third one opens an event
 from the list and finds it in the month view. A fourth one jumps to a day in the list. A fifth
-one opens an article and follows a link in it to another one. The others use both searches and
-open the page with the licenses.
+one opens an article and follows a link in it to another one. The others use both searches,
+open the page with the licenses and try the developer options. A test of its own reads the favorites from the
+database of the old app.
 
 The UI tests use UI Automator, which reads and taps the screen from the outside. The test
 environment of Compose does not work with MapLibre Compose 0.20.0, because it runs map
@@ -486,9 +487,11 @@ app still builds and passes the tests.
   last update on 2024-06-09.
 - The version code must be higher than the highest one in the Play Store. The old
   repository contains 37 (version 3.7.0). The new app is 4.0.0-beta.1 and so on until it is
-  finished, and the first release is 4.0.0. Every upload to the Play Store needs a higher version code,
-  so a beta there uses one up.
-- Development does not depend on the handover of the account and the key. Test builds use a debug key.
+  finished, and the first release is 4.0.0. Every upload to the Play Store needs a higher version code.
+  The app for testers has an ID of its own there, so it uses up none of the real app.
+- Development does not depend on the handover of the account and the key. The test
+  builds on GitHub use a debug key. Those in Google Play and TestFlight have a key of their own, see
+  [release.md](release.md#internal-test-in-google-play) and [ios.md](ios.md#testflight).
 
 [The release plan](release.md) lists what has to be done before the first release and before every later one.
 

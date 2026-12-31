@@ -35,10 +35,10 @@ Die folgenden Daten speichert oder nutzt die App nur auf deinem Gerät. Wir beko
 
 ### Standort
 
-Die App fragt nach deinem Standort, damit sie dich auf der Karte zeigen und Lokale nach
-Entfernung sortieren kann. Du kannst das ablehnen oder nur den ungefähren Standort freigeben. Alle
-anderen Funktionen gehen auch ohne Standort. Die App nutzt ihn nur, solange du sie verwendest, und
-legt keinen Verlauf an. Für den Blickwinkel auf der Karte liest die Android-App außerdem den Kompass.
+Die App fragt nach deinem Standort, damit sie dich auf der Karte zeigen, Lokale nach
+Entfernung sortieren und geöffnete Lokale in deiner Nähe finden kann. Du kannst das ablehnen oder
+nur den ungefähren Standort freigeben. Alle anderen Funktionen gehen auch ohne Standort. Die App
+nutzt ihn nur, solange du sie verwendest, und legt keinen Verlauf an. Für die Blickrichtung auf der Karte liest die App außerdem den Kompass.
 
 Deine Freigabe kannst du jederzeit zurücknehmen:
 
@@ -101,8 +101,8 @@ Auftragsverarbeitung, Grundlage für die Übermittlung in die USA und Speicherda
 
 ### Google Kalender
 
-**Wofür:** Die Events stehen in öffentlichen Kalendern bei Google. Die App lädt sie höchstens
-einmal am Tag automatisch, oder wenn du die Liste selbst aktualisierst.
+**Wofür:** Die Events stehen in öffentlichen Kalendern bei Google. Die App lädt sie einmal am
+Tag automatisch, nach einem Fehler auch öfter, oder wenn du die Inhalte selbst aktualisierst.
 
 **Welche Daten:** Google erhält die oben genannten Zugriffsdaten, auch wenn du kein Google-Konto
 hast. Die App meldet dich nicht bei Google an und sendet nicht, welche Events du ansiehst.
@@ -150,8 +150,9 @@ Standardvertragsklauseln. Mehr dazu in den Hinweisen zu
 Manche Knöpfe öffnen eine andere App oder eine Website, zum Beispiel für die Route, einen Anruf,
 eine E-Mail, den Kalender, ein Video bei YouTube oder eine Spende. Erst wenn du darauf tippst,
 gibt die App die nötigen Angaben weiter, etwa die Adresse des Lokals. Danach gelten die
-Datenschutzregeln des jeweiligen Anbieters. Seiten von berlin-vegan.de öffnet die App auf iPhone und
-iPad in einem Browser innerhalb der App. Dort gilt die Datenschutzerklärung der Website.
+Datenschutzregeln des jeweiligen Anbieters. Seiten von www.berlin-vegan.de öffnet die App auf iPhone
+und iPad in einem Browser innerhalb der App, nur die Spendenseite im normalen Browser. Auf diesen
+Seiten gilt die Datenschutzerklärung der Website.
 
 Trägst du ein Event in deinen Kalender ein, füllt die App den Eintrag nur aus. Du speicherst ihn
 selbst. Die App kann deinen Kalender nicht lesen.

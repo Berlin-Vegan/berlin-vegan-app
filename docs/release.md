@@ -59,7 +59,10 @@ applies to every release.
 
 ## Release for testers
 
-Until the real signing key is here, testers get the app from a GitHub release. `make beta` builds the same
+Until the real signing key is here, testers get the Android app from a GitHub release or from the
+[internal test in Google Play](#internal-test-in-google-play). The iOS app comes from [TestFlight](ios.md#testflight).
+
+For the GitHub release, `make beta` builds the same
 app as the release, but signed with a debug key and with its own ID, `org.berlin_vegan.bvapp.beta`. It lives next to
 the Play Store app and never replaces it. The workflow `release.yml` does this for every tag with a version.
 
@@ -108,13 +111,14 @@ Console. For the service account, once:
 ## Before every release
 
 1. Merge or close the open pull requests from Dependabot.
-2. Run `make licenses` and commit the list if it has changed.
+2. Run `make licenses` and commit the list if it has changed. For iOS, compare `ios/BerlinVegan/Licenses` with the
+   libraries.
 3. Compare the privacy policy with the app. Each new server, permission or stored file changes it. The
    form about data safety in the Play Console has to say the same.
 4. Take new screenshots for the README, see below. Renew those in the store if a screen looks
    different.
-5. Raise `versionCode` and set `versionName` in `androidApp/build.gradle.kts`. Every upload needs a
-   higher version code, also a beta.
+5. Raise `versionCode` and set `versionName` in `androidApp/build.gradle.kts`. Every upload to the
+   Play Store needs a higher version code. For iOS, set `MARKETING_VERSION` in the Xcode project.
 6. Check that the CI is green for the commit that becomes the release.
 7. Test the release build by hand on Android 10 and on a phone with a new Android version: map, list,
    search, filters, own location, detail page, favorites, events, blog, start without a

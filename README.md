@@ -67,11 +67,12 @@ The app for iOS:
 ## Checks on GitHub
 
 [CI](.github/workflows/ci.yml) runs `make check`, `make web-test`, the UI tests on Android 10 and Android 17, and the tests
-of the iOS app for every pull request and every push to `main`. A pull request that changes neither the iOS app nor
-`testdata` skips the tests on iOS. CI also checks that the texts of the iOS app are up to date.
+of the iOS app for every pull request and every push to `main`, unless only documentation has changed. A pull request
+runs the tests on iOS only if it needs them, see [Build and test](docs/ios.md#build-and-test).
+CI also checks that the texts of the iOS app are up to date.
 [Another workflow](.github/workflows/release.yml) builds the Android app for testers for every tag with a
 version, see the [release plan](docs/release.md#release-for-testers).
-A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the app, so
+A [third one](.github/workflows/dependencies.yml) tells GitHub which libraries are in the Android app, so
 Dependabot can warn about vulnerabilities in them.
 
 ## Bugs in both apps

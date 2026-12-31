@@ -78,6 +78,11 @@ struct SmallImage: View {
     let url: String
 
     var body: some View {
-        WebImage(url: url, maxPixels: 300).frame(width: 76, height: 76).clipShape(.rect(cornerRadius: 12))
+        WebImage(url: url, maxPixels: 300).smallImageFrame()
     }
+}
+
+extension View {
+    /// The size and the corners of the image at the start of a row, also for its placeholder.
+    func smallImageFrame() -> some View { frame(width: 76, height: 76).clipShape(.rect(cornerRadius: 12)) }
 }
