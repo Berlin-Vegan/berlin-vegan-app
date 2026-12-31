@@ -340,20 +340,23 @@ class MainPathTest {
         val tomorrow = berlinTime().date.plus(DatePeriod(days = 1))
         if (tomorrow.day == 1) find(By.desc(text(Res.string.next_month))).click()
         else find(dayCell(tomorrow)).click()
+        // Until then, the parts below the month still change their height.
+        find(dayCell(tomorrow).checked(true))
+        device.waitForIdle()
         // On a small screen the events are below the visible part.
         scrollDown()
-        find(event)
+        // On the event, because a swipe on the month would change the month.
+        val below = find(event).visibleCenter.y
 
         // A swipe below the month shows the next day or the one before.
-        swipeLeft(device.displayHeight * 2 / 3)
+        swipeLeft(below)
         assertGone(event)
         assertSelected(tomorrow.plus(DatePeriod(days = 1)))
-        swipeRight(device.displayHeight * 2 / 3)
+        swipeRight(below)
         find(event)
 
         // A swipe to the next month selects its first day, also while the days still move from the last swipe.
         assertSelected(tomorrow)
-        val below = device.displayHeight * 2 / 3
         // The other day has to be in the same month.
         if (tomorrow.day == 1) swipeLeft(below) else swipeRight(below)
         swipeLeft(device.displayHeight / 3, waits = false)
