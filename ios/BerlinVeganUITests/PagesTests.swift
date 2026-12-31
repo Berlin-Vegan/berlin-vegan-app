@@ -2,12 +2,12 @@ import XCTest
 
 /// Opens the pages of the app one after the other, with the real data from the web. The screenshots are in the report.
 final class PagesTests: XCTestCase {
-    private var app: XCUIApplication!
+    @MainActor private lazy var app = XCUIApplication()
 
-    override func setUp() async throws {
+    /// Not `async`. Otherwise a failed test crashes the test runner, and Xcode does not repeat the test.
+    override func setUp() {
         continueAfterFailure = false
-        app = await XCUIApplication()
-        await app.launch()
+        MainActor.assumeIsolated { XCUIApplication().launch() }
     }
 
     /// The sections in the order of the bar, with the names of their symbols.
@@ -202,7 +202,10 @@ final class PagesTests: XCTestCase {
         app.buttons["previous-month"].tap()
         sleep(1)
         let day = nextMonth.dropLast(2) + "15"
-        app.buttons[String(day)].tap()
+        let dayButton = app.buttons[String(day)]
+        // On a slow computer, the month still moves.
+        XCTAssert(dayButton.wait(for: \.isHittable, toEqual: true, timeout: 10))
+        dayButton.tap()
         XCTAssertEqual(selected.firstMatch.identifier, String(day))
 
         // A swipe below the month shows the next day or the one before.
