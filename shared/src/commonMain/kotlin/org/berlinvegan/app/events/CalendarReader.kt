@@ -14,8 +14,6 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.berlinvegan.app.BerlinTimeZone
 
-// A dot would not match the line separator of Unicode, which some descriptions contain.
-private val PropertyLine = Regex("""([A-Z-]+)((?:;[^=]+=(?:"[^"]*"|[^;:"]*))*):([\s\S]*)""")
 private val ZoneParameter = Regex(""";TZID="?([^;:"]+)""")
 internal val Midnight = LocalTime(0, 0)
 
@@ -78,11 +76,26 @@ internal class CalendarReader(private val from: LocalDateTime, private val until
             text.startsWith("BEGIN:") -> nestedParts++
             text.startsWith("END:") -> nestedParts--
             nestedParts == 0 -> {
-                val (name, parameters, value) = PropertyLine.matchEntire(text)?.destructured ?: return
-                val property = Property(parameters, value)
+                val (name, property) = property(text) ?: return
                 if (name == "EXDATE") current.exceptions += property else current.properties[name] = property
             }
         }
+    }
+
+    /**
+     * Splits a line such as `DTSTART;TZID="Europe/Berlin":20261226T183000`. A colon can also be inside quotes. There are
+     * about 80,000 lines, for which a regular expression takes much longer.
+     */
+    private fun property(text: String): Pair<String, Property>? {
+        var isQuoted = false
+        val colon = text.indexOfFirst { letter ->
+            if (letter == '"') isQuoted = !isQuoted
+            letter == ':' && !isQuoted
+        }
+        if (colon == -1) return null
+        val head = text.substring(0, colon)
+        val name = head.substringBefore(';')
+        return name to Property(parameters = head.substring(name.length), value = text.substring(colon + 1))
     }
 
     private fun add(entry: Entry) {
