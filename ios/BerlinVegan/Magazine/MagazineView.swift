@@ -21,6 +21,8 @@ struct MagazineView: View {
 
 /// With the image above the text if it is large, otherwise next to it.
 struct ArticleLink: View {
+    static let largeImageHeight: CGFloat = 210
+
     let article: Article
     let isLarge: Bool
 
@@ -41,7 +43,7 @@ struct ArticleLink: View {
     private var content: some View {
         if isLarge {
             VStack(alignment: .leading, spacing: 0) {
-                if let image = article.image { WebImage(url: image.url).frame(height: 210) }
+                if let image = article.image { WebImage(url: image.url).frame(height: Self.largeImageHeight) }
                 summary.padding(.horizontal).padding(.vertical, 12)
             }
         } else {

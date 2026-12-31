@@ -103,12 +103,17 @@ struct HomeView: View {
         } else if let position = model.location.position {
             let all = model.places.state.places
             let places = all.openNearby(position, now: model.now).prefix(itemCount)
-            if !places.isEmpty || hasAskedForLocation && !all.isEmpty {
+            let isLoading = all.isEmpty && model.places.loadState == .loading
+            if !places.isEmpty || isLoading || hasAskedForLocation && !all.isEmpty {
                 Section {
-                    if places.isEmpty { Text(.nothingOpenNearby) }
-                    if model.today.isPublicHolidayInBerlin { Hint.holiday }
-                    ForEach(Array(places.enumerated()), id: \.element.id) { index, place in
-                        PlaceLink(place: place).modifier(SlidingIn(index: index, isActive: hasJustFound))
+                    if isLoading {
+                        ForEach(0..<itemCount, id: \.self) { _ in PlaceholderRow(kind: .place) }
+                    } else {
+                        if places.isEmpty { Text(.nothingOpenNearby) }
+                        if model.today.isPublicHolidayInBerlin { Hint.holiday }
+                        ForEach(Array(places.enumerated()), id: \.element.id) { index, place in
+                            PlaceLink(place: place).modifier(SlidingIn(index: index, isActive: hasJustFound))
+                        }
                     }
                 } header: { SectionHeader(title: .openNearby) }
                 .headerProminence(.increased)
@@ -124,7 +129,7 @@ struct HomeView: View {
         let next = model.events.items.upcoming(model.now).prefix(eventCount)
         if !next.isEmpty || model.events.state == .loading {
             Section {
-                if next.isEmpty { LoadingRow() }
+                if next.isEmpty { ForEach(0..<eventCount, id: \.self) { _ in PlaceholderRow(kind: .event) } }
                 ForEach(next) { event in
                     NavigationLink(value: Route.event(event.id)) { EventRow(event: event, showsDay: true) }
                 }
@@ -138,7 +143,9 @@ struct HomeView: View {
         let newest = model.articles.items.withoutReviews.prefix(itemCount)
         if !newest.isEmpty || model.articles.state == .loading {
             Section {
-                if newest.isEmpty { LoadingRow() }
+                if newest.isEmpty {
+                    ForEach(0..<itemCount, id: \.self) { PlaceholderRow(kind: $0 == 0 ? .largeArticle : .article) }
+                }
                 ForEach(newest) { ArticleLink(article: $0, isLarge: $0.id == newest.first?.id) }
             } header: { SectionLink(title: .newArticles, action: .allArticles, section: .magazine) }
             .headerProminence(.increased)
