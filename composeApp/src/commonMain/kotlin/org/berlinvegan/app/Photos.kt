@@ -30,8 +30,10 @@ import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
+import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
+import coil3.memory.MemoryCache
 import coil3.request.ImageRequest
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.photo_description
@@ -103,14 +105,23 @@ internal fun PhotoImage(photo: Photo, contentDescription: String?, modifier: Mod
             .clickable(role = Role.Button) {
                 coordinates?.let { onClick(Rect(it.positionOnScreen(), it.size.toSize())) }
             },
+        previewUrl = photo.previewUrl,
     )
 }
 
-/** Fills its area, which is gray until the image is loaded. If a smaller one was on another page, it is there first. */
+/**
+ * Fills its area, which is gray until the image is loaded. If another page has shown the image in a smaller size, or the
+ * one of [previewUrl], that one is there first.
+ */
 @Composable
-internal fun WebImage(url: String, contentDescription: String?, modifier: Modifier) {
+internal fun WebImage(url: String, contentDescription: String?, modifier: Modifier, previewUrl: String = url) {
+    val context = LocalPlatformContext.current
+    val request = remember(context, url, previewUrl) {
+        val isKnown = SingletonImageLoader.get(context).memoryCache?.get(MemoryCache.Key(url)) != null
+        ImageRequest.Builder(context).data(url).placeholderMemoryCacheKey(if (isKnown) url else previewUrl).build()
+    }
     AsyncImage(
-        model = ImageRequest.Builder(LocalPlatformContext.current).data(url).placeholderMemoryCacheKey(url).build(),
+        model = request,
         contentDescription = contentDescription,
         contentScale = ContentScale.Crop,
         modifier = modifier.background(MaterialTheme.colorScheme.surfaceVariant),

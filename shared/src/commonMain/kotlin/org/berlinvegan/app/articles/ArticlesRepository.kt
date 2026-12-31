@@ -8,6 +8,8 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.SerialName
@@ -40,15 +42,18 @@ class ArticlesRepository(private val files: FileStore, private val client: HttpC
 
     /** If only the images or the authors fail, the articles keep those that are already known. */
     suspend fun loadArticles(now: LocalDateTime): Daily<Article> = withContext(Dispatchers.Default) {
+        val loadedAuthors = async { loadAuthors() }
         val posts = loadPosts()
         val stored = storedArticles()?.items.orEmpty()
         val storedImages = stored.mapNotNull { it.image }.associateBy { it.id }
         // The answer of the server is large, so the app asks only for images that it does not know yet.
-        val newImages = (posts.mapNotNull { it.imageId }.toSet() - storedImages.keys)
+        val knownImages = storedImages.filterValues { it.smallUrl != null }.keys
+        val newImages = (posts.mapNotNull { it.imageId }.toSet() - knownImages)
             .chunked(PAGE_SIZE)
-            .map { loadImages(it) }
+            .map { async { loadImages(it) } }
+            .awaitAll()
         val images = storedImages + newImages.filterNotNull().flatten().associateBy { it.id }
-        val authors = loadAuthors()
+        val authors = loadedAuthors.await()
         val storedAuthors = stored.associate { it.id to it.author }
         val articles = posts.map { post ->
             post.toArticle(if (authors == null) storedAuthors[post.id] else authors[post.author], images[post.imageId])
@@ -156,12 +161,17 @@ private class Image(
     @SerialName("source_url") private val originalUrl: String,
     @SerialName("media_details") private val details: Details,
 ) {
-    /** The size "medium" of the website is 900 pixels wide. Originals can have more than 1 MB. */
+    /**
+     * The size "medium" of the website is 900 pixels wide, the size "thumbnail" 500 pixels at most. Originals can have
+     * more than 1 MB.
+     */
     fun toArticleImage(): ArticleImage {
-        val medium = (details.sizes as? JsonObject)?.get("medium")
-        val url = medium?.let { LenientJson.decodeFromJsonElement<Size>(it).url } ?: originalUrl
-        return ArticleImage(id, url, largeUrl = originalUrl)
+        val url = sizeUrl("medium") ?: originalUrl
+        return ArticleImage(id, url, largeUrl = originalUrl, smallUrl = sizeUrl("thumbnail") ?: url)
     }
+
+    private fun sizeUrl(name: String): String? =
+        (details.sizes as? JsonObject)?.get(name)?.let { LenientJson.decodeFromJsonElement<Size>(it).url }
 
     /** Without any sizes the server sends an empty list instead of an object. */
     @Serializable

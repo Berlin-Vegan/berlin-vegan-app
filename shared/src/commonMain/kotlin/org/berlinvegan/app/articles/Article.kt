@@ -21,9 +21,12 @@ data class Article(
     internal val searchText: String by lazy { listOfNotNull(title, author).joinToString("\n").simplified() }
 }
 
-/** The [url] is wide enough for a phone, the [largeUrl] is the full size. */
+/**
+ * The [url] is wide enough for a phone, the [largeUrl] is the full size. The [smallUrl] is for rows. It is null in
+ * lists that an older version of the app has stored.
+ */
 @Serializable
-data class ArticleImage(val id: Int, val url: String, val largeUrl: String)
+data class ArticleImage(val id: Int, val url: String, val largeUrl: String, val smallUrl: String? = null)
 
 /** True if every word of [query] is in the title or the name of the author. */
 fun Article.matchesQuery(query: String): Boolean = searchText.containsWords(query)

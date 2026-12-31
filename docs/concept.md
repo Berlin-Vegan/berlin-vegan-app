@@ -202,6 +202,8 @@ The JSON fields are specified in
   If only the photos or the authors fail, it shows the known ones and loads the list again on the next visit.
   It asks for the addresses of the images only once, because that answer is larger, 209 KB
   for 100 images. It loads the text of a post, about 6 KB, when the user opens it.
+- The rows of the blog show the size "thumbnail" of an image, on average 43 KB, instead of the size "medium" with
+  118 KB. The sizes were measured with 12 images.
 - The blog and the start screen leave out the reviews, which have `/rezension/` in their links. The search still finds
   them.
 - 15 restaurants have a review, and all 15 are among the posts. The other 11 reviews only open from the search or a link.

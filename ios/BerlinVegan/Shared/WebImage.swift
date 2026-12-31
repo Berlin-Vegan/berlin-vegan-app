@@ -6,6 +6,8 @@ actor ImageLoader {
     static let shared = ImageLoader()
     /// The size of the photos on a page. An image is only known again in the same size.
     static let pagePixels = 1200
+    /// The size of the image at the start of a row.
+    static let rowPixels = 300
 
     private let session: URLSession
     // NSCache is safe to use from several threads.
@@ -78,7 +80,7 @@ struct SmallImage: View {
     let url: String
 
     var body: some View {
-        WebImage(url: url, maxPixels: 300).smallImageFrame()
+        WebImage(url: url, maxPixels: ImageLoader.rowPixels).smallImageFrame()
     }
 }
 
