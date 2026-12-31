@@ -74,6 +74,20 @@ class CalendarReaderTest {
 
     /** Some descriptions in the real calendars contain this character. */
     @Test
+    fun readsParametersInQuotes() {
+        val event = read(
+            """
+            UID:london
+            SUMMARY;ALTREP="https://example.org/a;b":Tea: at five
+            DTSTART;TZID="Europe/London":20270801T180000
+            """,
+        ).single()
+
+        assertEquals("Tea: at five", event.title)
+        assertEquals(LocalDateTime(2027, 8, 1, 19, 0), event.start)
+    }
+
+    @Test
     fun readsTextWithTheLineSeparatorOfUnicode() {
         val event = read(
             """
