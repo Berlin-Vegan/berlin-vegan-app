@@ -99,6 +99,7 @@ private struct SectionPages<Content: View>: View {
                 }
             }
         }
+        .keepsColorsCurrent(of: .tabBar)
         .environment(\.pageZoom, zoom)
     }
 }

@@ -145,6 +145,14 @@ The colors are those of the Android app, see `Theme.kt`. They are in `Assets.xca
 A new page uses `PageList` instead of `List`, or `pageBackground()` and `pageCard()`, to get the colors. The bars and
 the sheet with the filters have no background of their own, because it would cover the effect of the glass.
 
+With "Reduce Transparency", the bar at the bottom and the one of the map kept the old colors after a change between light
+and dark (seen on iOS 26.3). On an iPhone, the same happened in Low Power Mode. So `BarColors.swift` sets the colors of
+these bars in both cases. The selected tab is then black or white instead of green. To see the bug again, turn on "Reduce
+Transparency" in the simulator, remove `keepsColorsCurrent` and run the UI test `testMagazine`.
+
+The start page has its own view as the large title. iOS 26.3 does not offer such a view to VoiceOver, so the page also has
+an invisible heading with the name.
+
 The app was checked against the [Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)
 on 2026-12-29. Keep to these points in new pages:
 

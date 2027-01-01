@@ -25,6 +25,15 @@ struct HomeView: View {
         .navigationTitle(.appTitle)
         .toolbarTitleDisplayMode(.large)
         .toolbar { ToolbarItem(placement: .largeTitle) { HomeTitle(style: model.developer.homeTitle) } }
+        // iOS 26.3 does not offer an own large title to VoiceOver, so the page has an invisible heading.
+        .overlay(alignment: .top) {
+            Color.clear
+                .frame(height: 1)
+                .allowsHitTesting(false)
+                .accessibilityElement()
+                .accessibilityLabel(.appTitle)
+                .accessibilityAddTraits(.isHeader)
+        }
         .searchable(
             text: $query,
             isPresented: $isSearching,
@@ -165,21 +174,16 @@ struct HomeTitle: View {
         let name = String(inAppLanguage: .appTitle)
         let parts = name.split(separator: "-")
         HStack(spacing: 12) {
-            // VoiceOver gets the name in one piece, from the logo if the name is not in front of it.
-            if style.namePosition == .before { text(name).accessibilityAddTraits(.isHeader) }
-            if style.namePosition == .around { text(parts.first ?? "").accessibilityHidden(true) }
-            if let image = style.image {
-                Image(image)
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: logoWidth)
-                    .accessibilityLabel(name)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityHidden(style.namePosition == .before)
-            }
-            if style.namePosition == .around { text(parts.last ?? "").accessibilityHidden(true) }
+            if style.namePosition == .before { text(name) }
+            if style.namePosition == .around { text(parts.first ?? "") }
+            if let image = style.image { Image(image).resizable().scaledToFit().frame(width: logoWidth) }
+            if style.namePosition == .around { text(parts.last ?? "") }
         }
+        // The bar offers less height than the title needs, which would shrink the name and hide the logo.
+        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: style.namePosition == .before ? .leading : .center)
+        // The start page has a heading for VoiceOver, and the label of the developer option says the same.
+        .accessibilityHidden(true)
     }
 
     private func text(_ part: some StringProtocol) -> some View {

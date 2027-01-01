@@ -146,7 +146,7 @@ struct DeveloperView: View {
                     Choice(value: $1, label: $1.label, symbol: .text("\($0 + 1)"))
                 }, selection: $options.homeTitle)
                 // A preview of the choice.
-                HomeTitle(style: options.homeTitle).accessibilityHidden(true)
+                HomeTitle(style: options.homeTitle)
             } footer: { Text(.developerText).foregroundStyle(Color(.muted)) }
         }
         .navigationTitle(.developer)
@@ -171,12 +171,14 @@ private struct Setting<Value: Hashable>: View {
     @Binding var selection: Value
 
     var body: some View {
-        // With large text, the switch is below the title.
+        // With large text or many choices, the switch is below the title.
         ViewThatFits(in: .horizontal) {
-            HStack {
-                name
-                Spacer()
-                picker
+            if choices.count <= 3 {
+                HStack {
+                    name
+                    Spacer()
+                    picker
+                }
             }
             VStack(alignment: .leading) {
                 name

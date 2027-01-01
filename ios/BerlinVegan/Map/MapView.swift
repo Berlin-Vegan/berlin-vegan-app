@@ -54,6 +54,7 @@ struct MapView: View {
             .padding(.bottom, 8)
         }
         .navigationBarTitleDisplayMode(.inline)
+        .keepsColorsCurrent(of: .navigationBar)
         .searchable(
             text: $places.query, placement: .navigationBarDrawer(displayMode: .always), prompt: .searchHint
         )
