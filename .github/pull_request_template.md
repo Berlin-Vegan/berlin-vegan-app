@@ -4,6 +4,9 @@
 
 ## Checks
 
+<!-- If "make ios-ui-test" has passed on your Mac for the last commit, this line skips these tests on GitHub:
+iOS UI tests passed on a Mac: (full commit ID) -->
+
 ## Other app
 
 <!-- Only for a fix. Keep one line. Android and iOS share no code, so look for the same bug in the other app. -->

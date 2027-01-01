@@ -14,5 +14,6 @@ The app for Android (`shared`, `composeApp`, `androidApp`) and the one for iOS (
    test with the same name to both apps.
 4. The tests of the iOS app need a Mac. On Linux, first look for one that you can reach over SSH. If you do not know
    its address, not even from your memory, ask for it. [Build and test](docs/ios.md#build-and-test) has the commands. If
-   you could not run the tests, say so. CI runs them. Never write the address or the user of a Mac into this repository,
-   because it is public.
+   you could not run the tests, say so. CI runs them. If `make ios-ui-test` has passed for the last commit, put the line
+   from [Build and test](docs/ios.md#build-and-test) into the pull request, so that CI skips these tests. Never
+   write the address or the user of a Mac into this repository, because it is public.
