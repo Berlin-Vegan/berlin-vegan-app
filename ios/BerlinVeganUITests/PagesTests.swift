@@ -318,6 +318,12 @@ final class PagesTests: XCTestCase {
         waitFor(app.buttons["article"].firstMatch)
         sleep(2)
         takePicture("magazine")
+        // The bar at the bottom has to change together with the page.
+        for (name, appearance) in [("dark", XCUIDevice.Appearance.dark), ("light", .light)] {
+            XCUIDevice.shared.appearance = appearance
+            sleep(1)
+            takePicture("magazine-\(name)")
+        }
         // Every article shows its year, also in the current one.
         XCTAssertNotNil(app.buttons["article"].firstMatch.label.range(
             of: #"\d{1,2}\D{2,12}\d{4}"#, options: .regularExpression
@@ -398,8 +404,8 @@ final class PagesTests: XCTestCase {
         app.buttons.matching(NSPredicate(format: "label IN \(labels)")).firstMatch.tap()
         takePicture("options-title")
         open(.home)
-        // The logo has the name for VoiceOver if the name itself is not there.
-        waitFor(app.images["Berlin-Vegan"])
+        // VoiceOver gets the name, also if only the logo is there.
+        waitFor(app.descendants(matching: .any).matching(NSPredicate(format: "label == 'Berlin-Vegan'")).firstMatch)
         takePicture("home-logo")
     }
 }
