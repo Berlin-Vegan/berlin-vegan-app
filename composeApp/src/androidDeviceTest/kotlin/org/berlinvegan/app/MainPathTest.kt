@@ -142,8 +142,10 @@ class MainPathTest {
         find(list).click()
         find(bistro)
         assertGone(placeNamed("Café Mitte"))
-        // The end of the list, also after a search.
-        find(By.text(text(Res.string.suggest_place_action)))
+        // The end of the list, also after a search. On a small screen, the hint on a public holiday moves it out of sight.
+        val suggest = By.text(text(Res.string.suggest_place_action))
+        if (!device.wait(Until.hasObject(suggest), 3_000)) scrollDown()
+        find(suggest)
 
         find(By.desc(text(Res.string.add_favorite))).click()
         val remove = By.desc(text(Res.string.remove_favorite))
