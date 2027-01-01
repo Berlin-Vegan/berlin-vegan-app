@@ -24,7 +24,7 @@ struct HomeView: View {
         }
         .navigationTitle(.appTitle)
         .toolbarTitleDisplayMode(.large)
-        .toolbar { ToolbarItem(placement: .largeTitle) { LargeTitle(style: model.developer.homeTitle) } }
+        .toolbar { ToolbarItem(placement: .largeTitle) { HomeTitle(style: model.developer.homeTitle) } }
         .searchable(
             text: $query,
             isPresented: $isSearching,
@@ -156,31 +156,34 @@ struct HomeView: View {
 }
 
 /// The name of the app, the logo or both. While the user scrolls, the small title without the logo replaces it.
-private struct LargeTitle: View {
+struct HomeTitle: View {
     let style: HomeTitleStyle
 
     @ScaledMetric(relativeTo: .largeTitle) private var logoWidth = 37.0
 
     var body: some View {
+        let name = String(inAppLanguage: .appTitle)
+        let parts = name.split(separator: "-")
         HStack(spacing: 12) {
-            if style.showsName {
-                Text(.appTitle)
-                    .font(.largeTitle.bold())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .accessibilityAddTraits(.isHeader)
-            }
+            // VoiceOver gets the name in one piece, from the logo if the name is not in front of it.
+            if style.namePosition == .before { text(name).accessibilityAddTraits(.isHeader) }
+            if style.namePosition == .around { text(parts.first ?? "").accessibilityHidden(true) }
             if let image = style.image {
                 Image(image)
                     .resizable()
                     .scaledToFit()
                     .frame(width: logoWidth)
-                    .accessibilityLabel(Text(.appTitle))
+                    .accessibilityLabel(name)
                     .accessibilityAddTraits(.isHeader)
-                    .accessibilityHidden(style.showsName)
+                    .accessibilityHidden(style.namePosition == .before)
             }
+            if style.namePosition == .around { text(parts.last ?? "").accessibilityHidden(true) }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: style.namePosition == .before ? .leading : .center)
+    }
+
+    private func text(_ part: some StringProtocol) -> some View {
+        Text(part).font(.largeTitle.bold()).lineLimit(1).minimumScaleFactor(0.5)
     }
 }
 

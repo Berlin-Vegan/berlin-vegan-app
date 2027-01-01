@@ -1,8 +1,10 @@
 package org.berlinvegan.app.more
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -12,8 +14,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -22,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.ConnectedButtons
 import org.berlinvegan.app.DetailScaffold
 import org.berlinvegan.app.PagePadding
+import org.berlinvegan.app.home.HomeTitle
 import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.animation
@@ -106,6 +111,7 @@ internal fun DeveloperScreen(options: DeveloperOptions, onBack: () -> Unit) {
                     choices = HomeTitleStyle.entries.map { textChoice(it, it.label, "${it.ordinal + 1}") },
                     selected = options.homeTitle,
                     onSelect = { options.homeTitle = it },
+                    preview = { HomeTitlePreview(options.homeTitle) },
                 )
             }
             Text(
@@ -136,6 +142,7 @@ private fun <T> Setting(
     choices: List<Choice<T>>,
     selected: T,
     onSelect: (T) -> Unit,
+    preview: @Composable () -> Unit = {},
 ) {
     val current = choices.first { it.value == selected }
     val isInLine = choices.size <= MAX_CHOICES_IN_LINE
@@ -154,6 +161,7 @@ private fun <T> Setting(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(current.label))
                 if (!isInLine) buttons()
+                preview()
             }
         },
         leadingContent = {
@@ -162,4 +170,17 @@ private fun <T> Setting(
         trailingContent = buttons.takeIf { isInLine },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.raised),
     ) { Text(stringResource(title)) }
+}
+
+/** Looks like the title bar of the start screen. */
+@Composable
+private fun HomeTitlePreview(style: HomeTitleStyle) {
+    Box(
+        // The label above already says it for screen readers.
+        modifier = Modifier.fillMaxWidth().clearAndSetSemantics {},
+        contentAlignment = if (style.isCentered) Alignment.Center else Alignment.CenterStart,
+    ) {
+        val textStyle = MaterialTheme.typography.titleLarge.copy(color = MaterialTheme.colorScheme.onSurface)
+        ProvideTextStyle(textStyle) { HomeTitle(style) }
+    }
 }

@@ -216,6 +216,7 @@
     <string name="developer_title_name_plain_logo">Name and logo without lettering</string>
     <string name="developer_title_logo">Logo only</string>
     <string name="developer_title_plain_logo">Logo only, without lettering</string>
+    <string name="developer_title_logo_between">Logo between Berlin and Vegan</string>
     <string name="developer_language">Language</string>
     <string name="developer_language_system">System</string>
     <string name="developer_language_german">Deutsch</string>

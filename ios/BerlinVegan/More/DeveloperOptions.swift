@@ -52,7 +52,10 @@ enum Design: CaseIterable {
 
 /// What the start page shows as its large title.
 enum HomeTitleStyle: CaseIterable {
-    case name, nameAndLogo, nameAndPlainLogo, logo, plainLogo
+    case name, nameAndLogo, nameAndPlainLogo, logo, plainLogo, logoBetween
+
+    /// Where the name of the app is, seen from the logo.
+    enum NamePosition { case before, around, missing }
 
     var label: LocalizedStringResource {
         switch self {
@@ -61,16 +64,23 @@ enum HomeTitleStyle: CaseIterable {
         case .nameAndPlainLogo: .developerTitleNamePlainLogo
         case .logo: .developerTitleLogo
         case .plainLogo: .developerTitlePlainLogo
+        case .logoBetween: .developerTitleLogoBetween
         }
     }
 
-    var showsName: Bool { self != .logo && self != .plainLogo }
+    var namePosition: NamePosition {
+        switch self {
+        case .name, .nameAndLogo, .nameAndPlainLogo: .before
+        case .logo, .plainLogo: .missing
+        case .logoBetween: .around
+        }
+    }
 
     var image: ImageResource? {
         switch self {
         case .name: nil
         case .nameAndLogo, .logo: .logo
-        case .nameAndPlainLogo, .plainLogo: .logoPlain
+        case .nameAndPlainLogo, .plainLogo, .logoBetween: .logoPlain
         }
     }
 }
@@ -135,6 +145,8 @@ struct DeveloperView: View {
                 Setting(title: .developerTitle, icon: "house", choices: HomeTitleStyle.allCases.enumerated().map {
                     Choice(value: $1, label: $1.label, symbol: .text("\($0 + 1)"))
                 }, selection: $options.homeTitle)
+                // A preview of the choice.
+                HomeTitle(style: options.homeTitle).accessibilityHidden(true)
             } footer: { Text(.developerText).foregroundStyle(Color(.muted)) }
         }
         .navigationTitle(.developer)

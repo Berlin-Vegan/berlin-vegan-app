@@ -21,6 +21,7 @@ import org.berlinvegan.app.resources.developer_language_german
 import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
 import org.berlinvegan.app.resources.developer_title_logo
+import org.berlinvegan.app.resources.developer_title_logo_between
 import org.berlinvegan.app.resources.developer_title_name
 import org.berlinvegan.app.resources.developer_title_name_logo
 import org.berlinvegan.app.resources.developer_title_name_plain_logo
@@ -46,13 +47,24 @@ internal enum class Design(val label: StringResource, val icon: DrawableResource
     Dark(Res.string.developer_design_dark, Res.drawable.dark_mode),
 }
 
+/** Where the name of the app is, seen from the logo. */
+internal enum class NamePosition { Before, Around, Missing }
+
 /** What the start screen shows as its title. */
-internal enum class HomeTitleStyle(val label: StringResource, val showsName: Boolean, val logo: DrawableResource?) {
-    Name(Res.string.developer_title_name, true, null),
-    NameAndLogo(Res.string.developer_title_name_logo, true, Res.drawable.logo),
-    NameAndPlainLogo(Res.string.developer_title_name_plain_logo, true, Res.drawable.logo_plain),
-    Logo(Res.string.developer_title_logo, false, Res.drawable.logo),
-    PlainLogo(Res.string.developer_title_plain_logo, false, Res.drawable.logo_plain),
+internal enum class HomeTitleStyle(
+    val label: StringResource,
+    val namePosition: NamePosition,
+    val logo: DrawableResource?,
+) {
+    Name(Res.string.developer_title_name, NamePosition.Before, null),
+    NameAndLogo(Res.string.developer_title_name_logo, NamePosition.Before, Res.drawable.logo),
+    NameAndPlainLogo(Res.string.developer_title_name_plain_logo, NamePosition.Before, Res.drawable.logo_plain),
+    Logo(Res.string.developer_title_logo, NamePosition.Missing, Res.drawable.logo),
+    PlainLogo(Res.string.developer_title_plain_logo, NamePosition.Missing, Res.drawable.logo_plain),
+    LogoBetween(Res.string.developer_title_logo_between, NamePosition.Around, Res.drawable.logo_plain),
+    ;
+
+    val isCentered: Boolean get() = namePosition != NamePosition.Before
 }
 
 /** The [code] is null for the language of the system. */

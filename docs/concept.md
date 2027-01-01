@@ -428,8 +428,9 @@ the map moves the pin to the center.
 - The app for testers has the entry "Developer options" under "More", above "About the app". The app in the store does not
   have it, because users have no need for it. With these options, the app can be set to 1
   November of the current year (World Vegan Day), the animations to day or night, the design to light or dark, and the
-  language to German or English. The title of the start page can show the name, the logo or both, and the logo with or
-  without its lettering.
+  language to German or English. The title of the start page can show the name, the logo or both, the logo with
+  or without its lettering, or the logo between "Berlin" and "Vegan". It is centered if it does not start with the full
+  name. A preview below the choice shows the result.
   This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.
 - On World Vegan Day (1 November), a card with a greeting takes the place of the map card. By day, animals walk on a
   blooming earth. After sunset, vegetables light up as fireworks above the skyline from "About the app". A tap starts
