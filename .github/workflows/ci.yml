@@ -24,28 +24,35 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.files.outputs.code }}
-      ios: ${{ steps.files.outputs.ios }}
       ios-logic: ${{ steps.files.outputs.ios-logic }}
+      ios-ui: ${{ steps.files.outputs.ios-ui }}
     steps:
       - id: files
         env:
           GH_TOKEN: ${{ github.token }}
-          FILES: repos/${{ github.repository }}/pulls/${{ github.event.number }}/files
+          PULL: repos/${{ github.repository }}/pulls/${{ github.event.number }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           code=true
           ios=true
           ios_logic=true
+          ios_ui=true
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
-            files=$(gh api --paginate "$FILES" --jq '.[] | .filename, .previous_filename // empty')
+            files=$(gh api --paginate "$PULL/files" --jq '.[] | .filename, .previous_filename // empty')
             files=$(grep -vE '^docs/|\.md$' <<< "$files") || code=false
             # The iOS app shares no code with the Android app, and its tests take long.
             grep -qE '^ios/|^Makefile$|^\.github/workflows/ci\.yml$' <<< "$files" || ios=false
             # The unit tests of both apps read the cases in testdata.
             [ "$ios" = true ] || grep -q '^testdata/' <<< "$files" || ios_logic=false
+            # See docs/ios.md. The line names the commit, so it no longer counts after the next push.
+            description=$(gh api "$PULL" --jq '.body // ""')
+            if [ "$ios" = false ] || grep -qF "iOS UI tests passed on a Mac: $HEAD" <<< "$description"; then
+              ios_ui=false
+            fi
           fi
           echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "ios=$ios" >> "$GITHUB_OUTPUT"
           echo "ios-logic=$ios_logic" >> "$GITHUB_OUTPUT"
+          echo "ios-ui=$ios_ui" >> "$GITHUB_OUTPUT"
 
   check:
     name: Tests, lint and build
@@ -156,7 +163,7 @@ jobs:
   ios-ui-test:
     name: UI tests on iOS
     needs: changes
-    if: needs.changes.outputs.ios == 'true'
+    if: needs.changes.outputs.ios-ui == 'true'
     runs-on: macos-26
     timeout-minutes: 45
     env:

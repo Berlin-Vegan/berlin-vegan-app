@@ -53,6 +53,17 @@ has changed.
 
 A pull request can only be merged if the tests of the logic have passed or were skipped. The UI tests are not required.
 
+GitHub does not always have a free Mac. If the UI tests have already passed on your own Mac, the pull request can skip
+them. Commit everything, run `make ios-ui-test` on that commit, and add this line to the description of the pull request,
+with the full ID from `git rev-parse HEAD`:
+
+```text
+iOS UI tests passed on a Mac: <commit ID>
+```
+
+CI reads the line when it starts, so add it before you push the commit or open the pull request. It counts only for this
+commit: after another one, the tests run on GitHub again until the line has the new ID. On `main`, they always run there.
+
 If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
 terminal:
 
