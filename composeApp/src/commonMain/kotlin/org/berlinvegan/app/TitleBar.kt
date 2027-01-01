@@ -3,6 +3,7 @@ package org.berlinvegan.app
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.material3.CenterAlignedTopAppBar
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -39,14 +40,15 @@ internal fun TitleBar(
     content: ScrollableState,
     navigationIcon: @Composable () -> Unit = {},
     actions: @Composable RowScope.() -> Unit = {},
+    isCentered: Boolean = false,
 ) {
-    TopAppBar(
-        title = title,
-        modifier = Modifier.barBackground(content),
-        navigationIcon = navigationIcon,
-        actions = actions,
-        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-    )
+    val modifier = Modifier.barBackground(content)
+    val colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent)
+    if (isCentered) {
+        CenterAlignedTopAppBar(title, modifier, navigationIcon, actions, colors = colors)
+    } else {
+        TopAppBar(title, modifier, navigationIcon, actions, colors = colors)
+    }
 }
 
 /**

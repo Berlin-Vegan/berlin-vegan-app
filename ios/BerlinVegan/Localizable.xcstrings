@@ -1055,6 +1055,23 @@
                 }
             }
         },
+        "developer_title_logo_between": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Logo zwischen Berlin und Vegan"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Logo between Berlin and Vegan"
+                    }
+                }
+            }
+        },
         "developer_title_name": {
             "extractionState": "manual",
             "localizations": {

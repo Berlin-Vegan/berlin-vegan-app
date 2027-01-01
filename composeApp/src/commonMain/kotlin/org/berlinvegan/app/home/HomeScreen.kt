@@ -174,7 +174,7 @@ internal fun HomeScreen(
     StoredDataMessage(parts.any { (state, items) -> state == LoadState.Failed && items.isNotEmpty() }, snackbar)
 
     Scaffold(
-        topBar = { TitleBar({ HomeTitle(titleStyle) }, listState) },
+        topBar = { TitleBar({ HomeTitle(titleStyle) }, listState, isCentered = titleStyle.isCentered) },
         bottomBar = { BottomBar(Section.Home, onOpenSection, onSelectAgain = listState::jumpToTop) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
