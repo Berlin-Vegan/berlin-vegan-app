@@ -35,7 +35,7 @@ struct PageRow: View {
     let icon: String
 
     var body: some View {
-        NavigationLink(value: route) { Label { Text(label) } icon: { Image(systemName: icon).foregroundStyle(.tint) } }
+        PageLink(route: route) { Label { Text(label) } icon: { Image(systemName: icon).foregroundStyle(.tint) } }
     }
 }
 

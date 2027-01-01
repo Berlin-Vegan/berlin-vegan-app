@@ -88,6 +88,13 @@ struct FilterSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
 
+    /// In alphabetical order, which depends on the language.
+    private var features: [PlaceFeature] {
+        model.places.state.features.sorted {
+            String(inAppLanguage: $0.label).localizedStandardCompare(String(inAppLanguage: $1.label)) == .orderedAscending
+        }
+    }
+
     var body: some View {
         @Bindable var places = model.places
         NavigationStack {
@@ -105,7 +112,7 @@ struct FilterSheet: View {
                         }
                     }
                     FlowLayout {
-                        ForEach(places.state.features, id: \.self) { feature in
+                        ForEach(features, id: \.self) { feature in
                             SheetChip(label: feature.label, isOn: $places.filter.features[contains: feature])
                         }
                     }

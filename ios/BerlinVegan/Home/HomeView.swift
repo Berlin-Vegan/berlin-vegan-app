@@ -1,9 +1,10 @@
 import BerlinVeganCore
 import SwiftUI
 
-/// How many places and articles the start page shows of each.
-private let itemCount = 4
+/// How many places, events and articles the start page shows.
+private let placeCount = 4
 private let eventCount = 3
+private let articleCount = 2
 
 /// A short selection from all sections, and the search in everything.
 struct HomeView: View {
@@ -23,6 +24,7 @@ struct HomeView: View {
         }
         .navigationTitle(.appTitle)
         .toolbarTitleDisplayMode(.large)
+        .toolbar { ToolbarItem(placement: .largeTitle) { LargeTitle(style: model.developer.homeTitle) } }
         .searchable(
             text: $query,
             isPresented: $isSearching,
@@ -102,12 +104,12 @@ struct HomeView: View {
             }
         } else if let position = model.location.position {
             let all = model.places.state.places
-            let places = all.openNearby(position, now: model.now).prefix(itemCount)
+            let places = all.openNearby(position, now: model.now).prefix(placeCount)
             let isLoading = all.isEmpty && model.places.loadState == .loading
             if !places.isEmpty || isLoading || hasAskedForLocation && !all.isEmpty {
                 Section {
                     if isLoading {
-                        ForEach(0..<itemCount, id: \.self) { _ in PlaceholderRow(kind: .place) }
+                        ForEach(0..<placeCount, id: \.self) { _ in PlaceholderRow(kind: .place) }
                     } else {
                         if places.isEmpty { Text(.nothingOpenNearby) }
                         if model.today.isPublicHolidayInBerlin { Hint.holiday }
@@ -131,7 +133,7 @@ struct HomeView: View {
             Section {
                 if next.isEmpty { ForEach(0..<eventCount, id: \.self) { _ in PlaceholderRow(kind: .event) } }
                 ForEach(next) { event in
-                    NavigationLink(value: Route.event(event.id)) { EventRow(event: event, showsDay: true) }
+                    PageLink(route: .event(event.id)) { EventRow(event: event, showsDay: true) }
                 }
             } header: { SectionLink(title: .nextEvents, action: .allEvents, section: .events) }
             .headerProminence(.increased)
@@ -140,16 +142,45 @@ struct HomeView: View {
 
     @ViewBuilder
     private var articles: some View {
-        let newest = model.articles.items.withoutReviews.prefix(itemCount)
+        let newest = model.articles.items.withoutReviews.prefix(articleCount)
         if !newest.isEmpty || model.articles.state == .loading {
             Section {
                 if newest.isEmpty {
-                    ForEach(0..<itemCount, id: \.self) { PlaceholderRow(kind: $0 == 0 ? .largeArticle : .article) }
+                    ForEach(0..<articleCount, id: \.self) { PlaceholderRow(kind: $0 == 0 ? .largeArticle : .article) }
                 }
                 ForEach(newest) { ArticleLink(article: $0, isLarge: $0.id == newest.first?.id) }
             } header: { SectionLink(title: .newArticles, action: .allArticles, section: .magazine) }
             .headerProminence(.increased)
         }
+    }
+}
+
+/// The name of the app, the logo or both. While the user scrolls, the small title without the logo replaces it.
+private struct LargeTitle: View {
+    let style: HomeTitleStyle
+
+    @ScaledMetric(relativeTo: .largeTitle) private var logoWidth = 37.0
+
+    var body: some View {
+        HStack(spacing: 12) {
+            if style.showsName {
+                Text(.appTitle)
+                    .font(.largeTitle.bold())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            if let image = style.image {
+                Image(image)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: logoWidth)
+                    .accessibilityLabel(Text(.appTitle))
+                    .accessibilityAddTraits(.isHeader)
+                    .accessibilityHidden(style.showsName)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

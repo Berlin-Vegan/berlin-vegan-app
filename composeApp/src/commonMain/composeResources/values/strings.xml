@@ -27,12 +27,12 @@
     <string name="public_transport">Public transport</string>
     <string name="features">Good to know</string>
     <string name="feature_wheelchair">Wheelchair accessible</string>
-    <string name="feature_accessible_toilet">Accessible toilet</string>
+    <string name="feature_accessible_toilet">Wheelchair accessible toilet</string>
     <string name="feature_outdoor_seats">Outdoor seats</string>
     <string name="feature_organic">Organic</string>
     <string name="feature_gluten_free">Gluten-free options</string>
     <string name="feature_breakfast">Breakfast</string>
-    <string name="feature_brunch">Brunch</string>
+    <string name="feature_brunch">Brunch buffet</string>
     <string name="feature_delivery">Delivery</string>
     <string name="feature_catering">Catering</string>
     <string name="feature_wifi">Wi-Fi</string>
@@ -59,7 +59,7 @@
     <string name="remove_favorite">Remove from favorites</string>
     <string name="distance_meters">%1$d m</string>
     <string name="distance_kilometers">%1$d.%2$d km</string>
-    <string name="holiday_hint">Public holiday today: Sunday hours are shown and may differ.</string>
+    <string name="holiday_hint">Public holiday today. Opening hours may differ.</string>
     <string name="status_open">Open</string>
     <string name="status_open_until">Open until %1$s</string>
     <string name="status_closed">Closed now</string>
@@ -172,7 +172,7 @@
     <string name="donation_text">Private donations pay for the server, information stands and printing the city map. You can help us with that.</string>
     <string name="donate">Donate</string>
     <string name="tab_more">More</string>
-    <string name="search_all_hint">Places, events and articles</string>
+    <string name="search_all_hint">Places, events and blog</string>
     <string name="search_events">Search events</string>
     <string name="search_events_hint">Title, place or description</string>
     <string name="nothing_found">Nothing found.</string>
@@ -210,6 +210,12 @@
     <string name="developer_design_system">System</string>
     <string name="developer_design_light">Light</string>
     <string name="developer_design_dark">Dark</string>
+    <string name="developer_title">Title of the start page</string>
+    <string name="developer_title_name">Name only</string>
+    <string name="developer_title_name_logo">Name and logo</string>
+    <string name="developer_title_name_plain_logo">Name and logo without lettering</string>
+    <string name="developer_title_logo">Logo only</string>
+    <string name="developer_title_plain_logo">Logo only, without lettering</string>
     <string name="developer_language">Language</string>
     <string name="developer_language_system">System</string>
     <string name="developer_language_german">Deutsch</string>
@@ -224,7 +230,7 @@
     <string name="seats_outdoor">%1$d outside</string>
     <string name="accessibility">Accessibility</string>
     <string name="no_wheelchair">Not wheelchair accessible</string>
-    <string name="no_accessible_toilet">No accessible toilet</string>
+    <string name="no_accessible_toilet">No wheelchair accessible toilet</string>
     <string name="source_code">Source code</string>
     <string name="map_sources">Map data</string>
     <string name="map_sources_text">The app loads the map from OpenFreeMap and draws it itself. The places on it come from Berlin-Vegan.</string>

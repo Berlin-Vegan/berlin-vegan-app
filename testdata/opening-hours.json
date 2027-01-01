@@ -23,12 +23,12 @@
       ]
     },
     {
-      "name": "Uses Sunday on Christmas Day, a Friday, and in the night after it",
+      "name": "Uses Friday on Christmas Day, a Friday, and in the night after it",
       "days": [null, null, null, null, "18:00 - 02:00", null, "10:00 - 16:00"],
       "cases": [
-        { "now": "2026-12-25T12:00", "status": "open", "until": "16:00" },
-        { "now": "2026-12-25T19:00", "status": "closed" },
-        { "now": "2026-12-26T01:00", "status": "closed", "opensAt": "10:00" }
+        { "now": "2026-12-25T12:00", "status": "closed", "opensAt": "18:00" },
+        { "now": "2026-12-25T19:00", "status": "open", "until": "02:00" },
+        { "now": "2026-12-26T01:00", "status": "open", "until": "02:00" }
       ]
     },
     {

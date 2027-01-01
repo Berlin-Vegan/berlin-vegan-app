@@ -1,13 +1,14 @@
 import BerlinVeganCore
 import SwiftUI
 
-/// The row of a place in a list. It has its own chevron, so the one of the list is hidden.
+/// The row of a place in a list. It has its own chevron below the heart.
 struct PlaceLink: View {
     let place: Place
 
     var body: some View {
-        NavigationLink(value: Route.place(place.id)) { PlaceRow(place: place).zooms(to: .place(place.id)) }
-            .navigationLinkIndicatorVisibility(.hidden)
+        PageLink(route: .place(place.id), showsChevron: false) {
+            PlaceRow(place: place).zooms(to: .place(place.id))
+        }
     }
 }
 
@@ -96,12 +97,13 @@ private struct StreetAndDistance: View {
     }
 }
 
+/// With a dot in front, green if the place is open.
 struct OpeningStatusText: View {
     let status: OpeningStatus
 
     var body: some View {
         HStack(spacing: 6) {
-            if status.isOpen { Circle().frame(width: 8, height: 8).accessibilityHidden(true) }
+            Circle().frame(width: 8, height: 8).accessibilityHidden(true)
             Text(status.text)
         }
         .font(.subheadline.weight(.medium))

@@ -129,7 +129,7 @@ The app uses the bars, lists, sheets and controls of the system, so Liquid Glass
 | Part | Android | iOS |
 |---|---|---|
 | Search on the start page and for events | A page of its own | Search field of the navigation bar. It scrolls away on the start page and stays for the events |
-| Title of a section | Same size all the time | Large title of the system, which becomes small while the user scrolls. For the events, it shares a line with the switch between list and month |
+| Title of a section | Same size all the time | Large title of the system, which becomes small while the user scrolls. For the events, it shares a line with the switch between list and month. The logo on the start page is only next to the large title |
 | Map | MapLibre with OpenFreeMap | Apple Maps, so there is no page "Map data" |
 | Pins | Drops drawn like on the website | Balloons of the system with the V of the website for fully vegan places. In both apps, the name is below if there is space |
 | Own location | Blue dot with a cone in the viewing direction | The same. The dot is the one of the system, and the app draws the cone (`UserLocationView.swift`), because the system shows the direction only while it also turns the map |
@@ -150,7 +150,8 @@ on 2026-12-29. Keep to these points in new pages:
 
 - Text uses the text styles of the system, so it grows with the setting of the user. With very large text
   (`dynamicTypeSize.isAccessibilitySize`), parts of a row move below each other instead of being cut off.
-- Text has a contrast of at least 4.5:1, the letters on the pins of the map at least 3:1.
+- Text has a contrast of at least 4.5:1, the letters on the pins of the map at least 3:1. So do the chevrons: the one of
+  the system only has 1.7:1 on a white card, so a row that opens a page uses `PageLink` instead of `NavigationLink`.
 - The calendar of the events is an own drawing as on Android, with the same limits for the colors and dots. The calendar
   of the system is much higher and shows only one dot. The days below it are pages for a swipe, so
   they do not use the rows of `List`.

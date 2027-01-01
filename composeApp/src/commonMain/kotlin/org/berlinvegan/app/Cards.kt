@@ -1,13 +1,17 @@
 package org.berlinvegan.app
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Badge
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -16,10 +20,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.retry
+import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -32,8 +39,24 @@ fun LoadFailedCard(
 }
 
 @Composable
-internal fun Hint(text: String, modifier: Modifier = Modifier) {
-    Text(text, modifier, MaterialTheme.colorScheme.tertiary, style = MaterialTheme.typography.bodyMedium)
+internal fun Hint(text: String, modifier: Modifier = Modifier, icon: DrawableResource? = null) {
+    val color = MaterialTheme.colorScheme.tertiary
+    val style = MaterialTheme.typography.bodyMedium
+    if (icon == null) Text(text, modifier, color, style = style) else IconText(icon, text, modifier, color, style)
+}
+
+@Composable
+internal fun IconText(
+    icon: DrawableResource,
+    text: String,
+    modifier: Modifier = Modifier,
+    color: Color = Color.Unspecified,
+    style: TextStyle = LocalTextStyle.current,
+) {
+    Row(modifier, Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
+        Icon(painterResource(icon), null, Modifier.size(20.dp), MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(text, color = color, style = style)
+    }
 }
 
 /** Without an [action] there is only the message. */

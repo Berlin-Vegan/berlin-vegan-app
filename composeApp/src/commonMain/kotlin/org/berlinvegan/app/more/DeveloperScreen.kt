@@ -33,8 +33,10 @@ import org.berlinvegan.app.resources.developer_design
 import org.berlinvegan.app.resources.developer_language
 import org.berlinvegan.app.resources.developer_text
 import org.berlinvegan.app.resources.developer_time_of_day
+import org.berlinvegan.app.resources.developer_title
 import org.berlinvegan.app.resources.eco
 import org.berlinvegan.app.resources.event
+import org.berlinvegan.app.resources.home
 import org.berlinvegan.app.resources.palette
 import org.berlinvegan.app.resources.smartphone
 import org.berlinvegan.app.resources.today
@@ -44,7 +46,10 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-private const val SETTING_COUNT = 4
+private const val SETTING_COUNT = 5
+
+/** More buttons do not fit next to the title. */
+private const val MAX_CHOICES_IN_LINE = 3
 private val ChoiceWidth = 48.dp
 
 @Composable
@@ -94,6 +99,14 @@ internal fun DeveloperScreen(options: DeveloperOptions, onBack: () -> Unit) {
                     selected = options.design,
                     onSelect = { options.design = it },
                 )
+                Setting(
+                    index = 4,
+                    icon = Res.drawable.home,
+                    title = Res.string.developer_title,
+                    choices = HomeTitleStyle.entries.map { textChoice(it, it.label, "${it.ordinal + 1}") },
+                    selected = options.homeTitle,
+                    onSelect = { options.homeTitle = it },
+                )
             }
             Text(
                 text = stringResource(Res.string.developer_text),
@@ -125,21 +138,28 @@ private fun <T> Setting(
     onSelect: (T) -> Unit,
 ) {
     val current = choices.first { it.value == selected }
+    val isInLine = choices.size <= MAX_CHOICES_IN_LINE
+    val buttons = @Composable {
+        ConnectedButtons(
+            options = choices,
+            selected = current,
+            onSelect = { onSelect(it.value) },
+            modifier = Modifier.width(ChoiceWidth * choices.size),
+            isCompact = true,
+        ) { it.symbol(stringResource(it.label)) }
+    }
     ListItem(
         modifier = Modifier.clip(ListItemDefaults.segmentedShapes(index, SETTING_COUNT).shape),
-        supportingContent = { Text(stringResource(current.label)) },
+        supportingContent = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(current.label))
+                if (!isInLine) buttons()
+            }
+        },
         leadingContent = {
             Icon(painterResource(icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
         },
-        trailingContent = {
-            ConnectedButtons(
-                options = choices,
-                selected = current,
-                onSelect = { onSelect(it.value) },
-                modifier = Modifier.width(ChoiceWidth * choices.size),
-                isCompact = true,
-            ) { it.symbol(stringResource(it.label)) }
-        },
+        trailingContent = buttons.takeIf { isInLine },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.raised),
     ) { Text(stringResource(title)) }
 }

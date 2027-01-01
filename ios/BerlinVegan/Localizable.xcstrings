@@ -1021,6 +1021,108 @@
                 }
             }
         },
+        "developer_title": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Titel der Startseite"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Title of the start page"
+                    }
+                }
+            }
+        },
+        "developer_title_logo": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Nur Logo"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Logo only"
+                    }
+                }
+            }
+        },
+        "developer_title_name": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Nur Name"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Name only"
+                    }
+                }
+            }
+        },
+        "developer_title_name_logo": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Name und Logo"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Name and logo"
+                    }
+                }
+            }
+        },
+        "developer_title_name_plain_logo": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Name und Logo ohne Schriftzug"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Name and logo without lettering"
+                    }
+                }
+            }
+        },
+        "developer_title_plain_logo": {
+            "extractionState": "manual",
+            "localizations": {
+                "de": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Nur Logo ohne Schriftzug"
+                    }
+                },
+                "en": {
+                    "stringUnit": {
+                        "state": "translated",
+                        "value": "Logo only, without lettering"
+                    }
+                }
+            }
+        },
         "distance_kilometers": {
             "extractionState": "manual",
             "localizations": {
@@ -1265,13 +1367,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Barrierefreies WC"
+                        "value": "Rollstuhlgerechtes WC"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Accessible toilet"
+                        "value": "Wheelchair accessible toilet"
                     }
                 }
             }
@@ -1299,13 +1401,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Brunch"
+                        "value": "Brunch-Buffet"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Brunch"
+                        "value": "Brunch buffet"
                     }
                 }
             }
@@ -1554,13 +1656,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Heute ist Feiertag. Es gelten die Sonntagszeiten, Abweichungen sind möglich."
+                        "value": "Heute ist Feiertag. Abweichungen sind möglich."
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Public holiday today: Sunday hours are shown and may differ."
+                        "value": "Public holiday today. Opening hours may differ."
                     }
                 }
             }
@@ -2455,13 +2557,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Kein barrierefreies WC"
+                        "value": "Kein rollstuhlgerechtes WC"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "No accessible toilet"
+                        "value": "No wheelchair accessible toilet"
                     }
                 }
             }
@@ -2972,13 +3074,13 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Orte, Events und Artikel"
+                        "value": "Orte, Events und Blog"
                     }
                 },
                 "en": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Places, events and articles"
+                        "value": "Places, events and blog"
                     }
                 }
             }
@@ -3285,7 +3387,7 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Geöffnet bis %1$@"
+                        "value": "Geöffnet bis %1$@ Uhr"
                     }
                 },
                 "en": {
@@ -3302,7 +3404,7 @@
                 "de": {
                     "stringUnit": {
                         "state": "translated",
-                        "value": "Öffnet um %1$@"
+                        "value": "Öffnet um %1$@ Uhr"
                     }
                 },
                 "en": {

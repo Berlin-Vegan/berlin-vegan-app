@@ -390,4 +390,16 @@ final class PagesTests: XCTestCase {
         sleep(7)
         takePicture("world-vegan-day")
     }
+
+    @MainActor
+    func testTitleOfTheStartPage() {
+        openDeveloperOptions()
+        let labels = "{'Logo only, without lettering', 'Nur Logo ohne Schriftzug'}"
+        app.buttons.matching(NSPredicate(format: "label IN \(labels)")).firstMatch.tap()
+        takePicture("options-title")
+        open(.home)
+        // The logo has the name for VoiceOver if the name itself is not there.
+        waitFor(app.images["Berlin-Vegan"])
+        takePicture("home-logo")
+    }
 }

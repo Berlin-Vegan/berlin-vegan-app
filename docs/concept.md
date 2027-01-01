@@ -61,7 +61,7 @@ The blog comes first, because the home screen shows its latest articles.
      After a "yes", a short animation shows that the app searches for places. It also says if nothing is open or if
      the position is not found. The design does not have it.
   4. The next three events
-  5. The latest articles, one large and three small
+  5. The latest two articles, one large and one small
   6. A small card about donations. Its button opens the donation page of the website in
      the browser.
 - More: links for taking part, the city map and the list for Google Maps, the contact page, and the page about
@@ -224,7 +224,8 @@ The JSON fields are specified in
   label size is 10 px and should be larger.
 - Bottom bar: Home, Map, Events, Blog, More, with the Material indicator and
   a filled icon on the active item. The other icons are outlined.
-- Top bar: name of the current section instead of the logo. On Android, the map and "More" have no title.
+- Top bar: name of the current section. Only the start screen also has the logo, next to its title. On Android, the map
+  and "More" have no title.
 - Language switch: left out, because the app follows the language of the phone. Android 13
   and newer can also set the language for a single app. Only the developer options have one, for tests.
 - List and month switch: next to the title, which saves a row. All switches are connected
@@ -275,7 +276,7 @@ looks or works differently there.
 ### Places and map
 
 The map and the list show the same places. Switch, search and filters above them are
-shared, so a choice on the map also applies to the list.
+shared, so a choice on the map also applies to the list. The features in the filter sheet are in alphabetical order.
 
 A button at the bottom left changes between the map and the list. It always shows the
 number of places, and its icon shows the view that a tap opens. The back gesture closes the
@@ -290,15 +291,15 @@ the map moves the pin to the center.
   has to match. Case and accents do not matter.
 - The list is sorted by distance if the location is known, otherwise by name.
 - The card of a place follows the design: name, category and heart on top, below them the street with the
-  distance. The last line is the opening status, and its green dot means that the place is open. In the design the
-  status is next to the street, but on a phone there is no space for both. In its own line on the left, it is in the
-  same place on every card. If the category does not fit next to the name, it is below. For a shop it is always there,
-  because the vegan status follows it.
+  distance. The last line is the opening status with a dot, green for an open place and brown for a closed one. In the
+  design the status is next to the street, but on a phone there is no space for both. In its own line on the left, it
+  is in the same place on every card. If the category does not fit next to the name, it is below. For a shop it is
+  always there, because the vegan status follows it.
 - Below the last restaurant, also after a search, a tile asks for missing places. Its button opens the form of the
   website, which only takes places to eat and drink. So the list of the shops does not have the tile.
 - "Open now" uses the time in Berlin. The data has no opening times for public
-  holidays except in some comments. On holidays the app uses the times of Sunday, as
-  the old app did, and shows a hint that they may differ.
+  holidays except in some comments. On holidays the app uses the times of the
+  weekday and shows a hint that they may differ. The old app used the times of Sunday.
 - The app calculates the Berlin holidays, including 8 March and the single holiday on
   17 June 2028. If the law changes, `PublicHolidays.kt` needs an update.
 - The places are stored after every download. The app shows the stored places first and
@@ -427,7 +428,8 @@ the map moves the pin to the center.
 - The app for testers has the entry "Developer options" under "More", above "About the app". The app in the store does not
   have it, because users have no need for it. With these options, the app can be set to 1
   November of the current year (World Vegan Day), the animations to day or night, the design to light or dark, and the
-  language to German or English.
+  language to German or English. The title of the start page can show the name, the logo or both, and the logo with or
+  without its lettering.
   This changes only what the screens show, not when the app loads data. Nothing is stored, so a restart resets it.
 - On World Vegan Day (1 November), a card with a greeting takes the place of the map card. By day, animals walk on a
   blooming earth. After sunset, vegetables light up as fireworks above the skyline from "About the app". A tap starts

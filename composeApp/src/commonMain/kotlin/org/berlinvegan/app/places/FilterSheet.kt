@@ -29,6 +29,7 @@ import org.berlinvegan.app.resources.filter
 import org.berlinvegan.app.resources.filter_offer
 import org.berlinvegan.app.resources.reset
 import org.berlinvegan.app.resources.show_places
+import org.berlinvegan.app.simplified
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -73,8 +74,9 @@ internal fun FilterSheet(
                     }
                 }
             }
+            val names = state.features.associateWith { stringResource(it.label).simplified() }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ToggleChips(state.features, filter.features, { it.label }) {
+                ToggleChips(state.features.sortedBy { names[it] }, filter.features, { it.label }) {
                     onFilterChanged(filter.copy(features = it))
                 }
             }

@@ -15,13 +15,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.semantics
@@ -30,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.datetime.LocalDateTime
 import org.berlinvegan.app.ActionButton
 import org.berlinvegan.app.DetailScaffold
+import org.berlinvegan.app.IconText
 import org.berlinvegan.app.MainPhoto
 import org.berlinvegan.app.MissingContent
 import org.berlinvegan.app.PhotoRow
@@ -70,8 +69,6 @@ import org.berlinvegan.app.resources.seats_outdoor
 import org.berlinvegan.app.resources.table_restaurant
 import org.berlinvegan.app.resources.wc
 import org.berlinvegan.app.resources.weekdays
-import org.jetbrains.compose.resources.DrawableResource
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -260,19 +257,6 @@ private fun Accessibility(place: Place) {
     if (lines.isEmpty()) return
     Section(stringResource(Res.string.accessibility)) {
         lines.forEach { (icon, text) -> IconText(icon, stringResource(text)) }
-    }
-}
-
-@Composable
-private fun IconText(icon: DrawableResource, text: String) {
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            painter = painterResource(icon),
-            contentDescription = null,
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Text(text)
     }
 }
 

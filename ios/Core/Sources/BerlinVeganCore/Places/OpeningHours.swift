@@ -41,8 +41,6 @@ public struct OpeningHours: Hashable, Sendable {
     public let days: [OpeningTime?]
     public let note: String?
 
-    private static let sunday = 6
-
     init(days: [OpeningTime?] = Array(repeating: nil, count: 7), note: String? = nil) {
         precondition(days.count == 7, "Expected 7 days, got \(days.count)")
         self.days = days
@@ -65,17 +63,17 @@ public struct OpeningHours: Hashable, Sendable {
         return groups
     }
 
-    /// Nil if the source gives no times. It has no times for public holidays, so the times of Sunday count
-    /// on these days, as in the old app.
+    /// Nil if the source gives no times. It has no times for public holidays, so the times of the weekday count
+    /// on these days too.
     public func status(at now: LocalDateTime) -> OpeningStatus? {
         guard hasTimes else { return nil }
 
         // A bar that closes at 02:00 is still open from the day before.
-        if let lastNight = days[Self.openingDay(now.date.adding(.day, -1))],
+        if let lastNight = days[now.date.adding(.day, -1).weekday],
            lastNight.end < lastNight.start, now.time < lastNight.end {
             return .open(until: lastNight.end)
         }
-        guard let today = days[Self.openingDay(now.date)] else { return .closed(opensAt: nil) }
+        guard let today = days[now.date.weekday] else { return .closed(opensAt: nil) }
         if today.isAllDay { return .open(until: nil) }
         if now.time < today.start { return .closed(opensAt: today.start) }
         if now.time < today.end || today.end < today.start { return .open(until: today.end) }
@@ -83,9 +81,4 @@ public struct OpeningHours: Hashable, Sendable {
     }
 
     func isOpen(at now: LocalDateTime) -> Bool { status(at: now)?.isOpen == true }
-
-    /// The index in `days`.
-    private static func openingDay(_ date: LocalDate) -> Int {
-        date.isPublicHolidayInBerlin ? sunday : date.weekday
-    }
 }
