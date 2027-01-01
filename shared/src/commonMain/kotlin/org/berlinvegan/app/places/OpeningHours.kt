@@ -38,7 +38,6 @@ data class OpeningHours(
 
     companion object {
         const val DAYS_PER_WEEK = 7
-        const val SUNDAY = 6
     }
 }
 

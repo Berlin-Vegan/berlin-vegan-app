@@ -24,12 +24,14 @@ import org.berlinvegan.app.resources.action_review
 import org.berlinvegan.app.resources.action_share
 import org.berlinvegan.app.resources.add_favorite
 import org.berlinvegan.app.resources.address
+import org.berlinvegan.app.resources.app_title
 import org.berlinvegan.app.resources.back
 import org.berlinvegan.app.resources.close_photo
 import org.berlinvegan.app.resources.developer
 import org.berlinvegan.app.resources.developer_date_world_vegan_day
 import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
+import org.berlinvegan.app.resources.developer_title_plain_logo
 import org.berlinvegan.app.resources.event_has_description
 import org.berlinvegan.app.resources.event_organizer
 import org.berlinvegan.app.resources.filter_favorites
@@ -240,6 +242,20 @@ class MainPathTest {
         openSection(Res.string.tab_events)
         find(By.text(text(Res.string.view_month))).click()
         find(dayCell(LocalDate(berlinTime().year, 11, 1)).checked(true))
+    }
+
+    @Test
+    fun theDeveloperModeChangesTheTitleOfTheStartScreen() {
+        val name = text(Res.string.app_title)
+        find(By.text(name))
+        openDeveloperOptions()
+        find(By.desc(text(Res.string.developer_title_plain_logo))).click()
+        device.pressBack()
+
+        openSection(Res.string.tab_home)
+        // The logo has the name for screen readers if the name itself is not there.
+        find(By.desc(name))
+        assertGone(By.text(name))
     }
 
     @Test

@@ -16,8 +16,8 @@ sealed interface OpeningStatus {
 }
 
 /**
- * Null if the source gives no times. It has no times for public holidays, so the times of Sunday count
- * on these days, as in the old app.
+ * Null if the source gives no times. It has no times for public holidays, so the times of the weekday count
+ * on these days too.
  */
 fun OpeningHours.statusAt(now: LocalDateTime): OpeningStatus? {
     if (!hasTimes) return null
@@ -39,5 +39,4 @@ fun OpeningHours.statusAt(now: LocalDateTime): OpeningStatus? {
 }
 
 /** The index in [OpeningHours.days]. */
-private fun LocalDate.openingDay(): Int =
-    if (isPublicHolidayInBerlin()) OpeningHours.SUNDAY else dayOfWeek.isoDayNumber - 1
+private fun LocalDate.openingDay(): Int = dayOfWeek.isoDayNumber - 1

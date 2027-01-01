@@ -58,7 +58,7 @@ struct LinkRow: View {
                 let isEmail = link.url.scheme == "mailto"
                 Image(systemName: isEmail ? "envelope" : "arrow.up.right")
                     .font(.footnote.weight(.semibold))
-                    .foregroundStyle(Color(.tertiaryLabel))
+                    .foregroundStyle(Color(.secondaryLabel))
                     .accessibilityLabel(.opensEmailApp)
                     .accessibilityHidden(!isEmail)
             }

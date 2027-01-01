@@ -46,7 +46,7 @@ struct EventsList: View {
         .listSectionSpacing(0)
         Section {
             ForEach(day.events) { event in
-                NavigationLink(value: Route.event(event.id)) {
+                PageLink(route: .event(event.id)) {
                     EventRow(event: event).reports(day.day, to: position)
                 }
             }

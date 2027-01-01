@@ -77,13 +77,30 @@ struct MissingContent: View {
     }
 }
 
-/// Looks like the one of a list, for rows that have to draw their own.
+/// Looks like the one of a list, but with more contrast.
 struct Chevron: View {
     var body: some View {
         Image(systemName: "chevron.forward")
             .font(.footnote.weight(.semibold))
-            .foregroundStyle(.tertiary)
+            .foregroundStyle(Color(.secondaryLabel))
             .accessibilityHidden(true)
+    }
+}
+
+/// The row of a list that opens a page of the app. The chevron of the list has too little contrast, so it is hidden.
+struct PageLink<Content: View>: View {
+    let route: Route
+    var showsChevron = true
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        NavigationLink(value: route) {
+            HStack {
+                content.frame(maxWidth: .infinity, alignment: .leading)
+                if showsChevron { Chevron() }
+            }
+        }
+        .navigationLinkIndicatorVisibility(.hidden)
     }
 }
 

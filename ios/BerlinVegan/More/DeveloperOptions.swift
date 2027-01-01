@@ -50,6 +50,31 @@ enum Design: CaseIterable {
     }
 }
 
+/// What the start page shows as its large title.
+enum HomeTitleStyle: CaseIterable {
+    case name, nameAndLogo, nameAndPlainLogo, logo, plainLogo
+
+    var label: LocalizedStringResource {
+        switch self {
+        case .name: .developerTitleName
+        case .nameAndLogo: .developerTitleNameLogo
+        case .nameAndPlainLogo: .developerTitleNamePlainLogo
+        case .logo: .developerTitleLogo
+        case .plainLogo: .developerTitlePlainLogo
+        }
+    }
+
+    var showsName: Bool { self != .logo && self != .plainLogo }
+
+    var image: ImageResource? {
+        switch self {
+        case .name: nil
+        case .nameAndLogo, .logo: .logo
+        case .nameAndPlainLogo, .plainLogo: .logoPlain
+        }
+    }
+}
+
 /// Shows parts of the app that otherwise appear only at certain times or with other settings of the system. Only the app
 /// for testers has them. Nothing is stored, so a restart of the app resets everything.
 @Observable
@@ -66,6 +91,7 @@ final class DeveloperOptions {
     var timeOfDay = TimeOfDay.automatic
     var isWorldVeganDay = false
     var design = Design.system
+    var homeTitle = HomeTitleStyle.nameAndLogo
     var language: Language {
         get { AppLanguage.shared.language }
         set { AppLanguage.shared.language = newValue }
@@ -106,6 +132,9 @@ struct DeveloperView: View {
                 Setting(title: .developerDesign, icon: "paintpalette", choices: Design.allCases.map {
                     Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
                 }, selection: $options.design)
+                Setting(title: .developerTitle, icon: "house", choices: HomeTitleStyle.allCases.enumerated().map {
+                    Choice(value: $1, label: $1.label, symbol: .text("\($0 + 1)"))
+                }, selection: $options.homeTitle)
             } footer: { Text(.developerText).foregroundStyle(Color(.muted)) }
         }
         .navigationTitle(.developer)

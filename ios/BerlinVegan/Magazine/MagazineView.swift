@@ -29,11 +29,10 @@ struct ArticleLink: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        NavigationLink(value: Route.article(article.id)) {
+        // Next to the large image, the chevron would only take away space.
+        PageLink(route: .article(article.id), showsChevron: !isLarge) {
             content.zooms(to: .article(article.id))
         }
-        // Next to the large image, the chevron would only take away space.
-        .navigationLinkIndicatorVisibility(isLarge ? .hidden : .automatic)
         // The large image reaches the edges of the card.
         .listRowInsets(isLarge ? EdgeInsets() : nil)
         .accessibilityIdentifier("article")

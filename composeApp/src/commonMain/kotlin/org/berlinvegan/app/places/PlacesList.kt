@@ -65,6 +65,7 @@ import org.berlinvegan.app.raised
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.add_location_alt
 import org.berlinvegan.app.resources.all_places
+import org.berlinvegan.app.resources.calendar_alert
 import org.berlinvegan.app.resources.holiday_hint
 import org.berlinvegan.app.resources.location_on
 import org.berlinvegan.app.resources.place_new
@@ -379,9 +380,9 @@ private fun SuggestPlaceCard(onSuggest: () -> Unit) {
 }
 
 @Composable
-internal fun HolidayHint() = Hint(stringResource(Res.string.holiday_hint))
+internal fun HolidayHint() = Hint(stringResource(Res.string.holiday_hint), icon = Res.drawable.calendar_alert)
 
-/** With a dot in front if the place is open. */
+/** With a dot in front, green if the place is open. */
 @Composable
 internal fun OpeningStatusText(status: OpeningStatus) {
     val color = when (status) {
@@ -389,7 +390,7 @@ internal fun OpeningStatusText(status: OpeningStatus) {
         is OpeningStatus.Closed -> MaterialTheme.colorScheme.tertiary
     }
     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (status is OpeningStatus.Open) Box(Modifier.size(8.dp).background(color, CircleShape))
+        Box(Modifier.size(8.dp).background(color, CircleShape))
         Text(status.text(), color = color, style = MaterialTheme.typography.labelLarge)
     }
 }

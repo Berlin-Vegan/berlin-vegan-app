@@ -74,6 +74,7 @@ import org.berlinvegan.app.map.isWaitingForPosition
 import org.berlinvegan.app.map.rememberRoughLocationState
 import org.berlinvegan.app.map.requestPermissionIfPossible
 import org.berlinvegan.app.map.sortPosition
+import org.berlinvegan.app.more.HomeTitleStyle
 import org.berlinvegan.app.open
 import org.berlinvegan.app.places.HolidayHint
 import org.berlinvegan.app.places.PlaceListItem
@@ -88,7 +89,6 @@ import org.berlinvegan.app.rememberUriHandler
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.all_articles
 import org.berlinvegan.app.resources.all_events
-import org.berlinvegan.app.resources.app_title
 import org.berlinvegan.app.resources.donate
 import org.berlinvegan.app.resources.donation_text
 import org.berlinvegan.app.resources.donation_title
@@ -112,9 +112,10 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** How many places and articles the start screen shows of each. */
-private const val ITEM_COUNT = 4
+/** How many places, events and articles the start screen shows. */
+private const val PLACE_COUNT = 4
 private const val EVENT_COUNT = 3
+private const val ARTICLE_COUNT = 2
 
 /** After this time without a position, the screen does without the places nearby. */
 private val LocatingTime = 5.seconds
@@ -127,6 +128,7 @@ internal fun HomeScreen(
     articlesViewModel: ArticlesViewModel,
     now: LocalDateTime,
     isNight: Boolean,
+    titleStyle: HomeTitleStyle,
     onSearch: () -> Unit,
     onOpenPlace: (String) -> Unit,
     onOpenEvent: (String) -> Unit,
@@ -151,7 +153,7 @@ internal fun HomeScreen(
         hasResult = position != null && !isLoadingPlaces,
     )
     val nearby = remember(places.places, position, now) {
-        position?.let { places.places.openNearby(it, now) }.orEmpty().take(ITEM_COUNT)
+        position?.let { places.places.openNearby(it, now) }.orEmpty().take(PLACE_COUNT)
     }
     val nextEvents = remember(events.events, now) {
         events.events.upcoming(now).take(EVENT_COUNT)
@@ -172,7 +174,7 @@ internal fun HomeScreen(
     StoredDataMessage(parts.any { (state, items) -> state == LoadState.Failed && items.isNotEmpty() }, snackbar)
 
     Scaffold(
-        topBar = { TitleBar(stringResource(Res.string.app_title), listState) },
+        topBar = { TitleBar({ HomeTitle(titleStyle) }, listState) },
         bottomBar = { BottomBar(Section.Home, onOpenSection, onSelectAgain = listState::jumpToTop) },
         snackbarHost = { SnackbarHost(snackbar) },
     ) { padding ->
@@ -226,7 +228,7 @@ internal fun HomeScreen(
                 }
             } else if (isLocating || position != null && isLoadingPlaces) {
                 heading(Res.string.open_nearby)
-                items(ITEM_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
+                items(PLACE_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
             } else if (hasAskedForLocation && locationState.hasProblem) {
                 item(key = "location-problem") { LocationProblemCard(locationState) }
             } else if (hasAskedForLocation && position != null && places.places.isNotEmpty()) {
@@ -248,12 +250,12 @@ internal fun HomeScreen(
             if (articles.blogArticles.isNotEmpty()) {
                 heading(Res.string.new_articles, Res.string.all_articles) { onOpenSection(Section.Magazine) }
                 itemsIndexed(
-                    items = articles.blogArticles.take(ITEM_COUNT),
+                    items = articles.blogArticles.take(ARTICLE_COUNT),
                     key = { _, article -> "article-${article.id}" },
                 ) { index, article -> ArticleCard(article, isLarge = index == 0, onOpenArticle) }
             } else if (articles.loadState == LoadState.Loading) {
                 heading(Res.string.new_articles)
-                items(ITEM_COUNT, key = { "article-placeholder-$it" }) { ArticlePlaceholder(isLarge = it == 0) }
+                items(ARTICLE_COUNT, key = { "article-placeholder-$it" }) { ArticlePlaceholder(isLarge = it == 0) }
             }
             item(key = "donation") {
                 InfoCard(

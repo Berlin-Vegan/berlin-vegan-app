@@ -62,7 +62,7 @@ struct SearchResults: View {
             PlaceLink(place: place)
         }
         section(.events, .tabEvents, events) { event in
-            NavigationLink(value: Route.event(event.id)) { EventRow(event: event, showsDay: true) }
+            PageLink(route: .event(event.id)) { EventRow(event: event, showsDay: true) }
         }
         section(.magazine, .tabMagazine, articles) { ArticleLink(article: $0, isLarge: false) }
     }

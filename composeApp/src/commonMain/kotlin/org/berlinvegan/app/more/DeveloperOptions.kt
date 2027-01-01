@@ -20,7 +20,14 @@ import org.berlinvegan.app.resources.developer_language_english
 import org.berlinvegan.app.resources.developer_language_german
 import org.berlinvegan.app.resources.developer_language_system
 import org.berlinvegan.app.resources.developer_night
+import org.berlinvegan.app.resources.developer_title_logo
+import org.berlinvegan.app.resources.developer_title_name
+import org.berlinvegan.app.resources.developer_title_name_logo
+import org.berlinvegan.app.resources.developer_title_name_plain_logo
+import org.berlinvegan.app.resources.developer_title_plain_logo
 import org.berlinvegan.app.resources.light_mode
+import org.berlinvegan.app.resources.logo
+import org.berlinvegan.app.resources.logo_plain
 import org.berlinvegan.app.resources.schedule
 import org.berlinvegan.app.resources.smartphone
 import org.jetbrains.compose.resources.DrawableResource
@@ -39,6 +46,15 @@ internal enum class Design(val label: StringResource, val icon: DrawableResource
     Dark(Res.string.developer_design_dark, Res.drawable.dark_mode),
 }
 
+/** What the start screen shows as its title. */
+internal enum class HomeTitleStyle(val label: StringResource, val showsName: Boolean, val logo: DrawableResource?) {
+    Name(Res.string.developer_title_name, true, null),
+    NameAndLogo(Res.string.developer_title_name_logo, true, Res.drawable.logo),
+    NameAndPlainLogo(Res.string.developer_title_name_plain_logo, true, Res.drawable.logo_plain),
+    Logo(Res.string.developer_title_logo, false, Res.drawable.logo),
+    PlainLogo(Res.string.developer_title_plain_logo, false, Res.drawable.logo_plain),
+}
+
 /** The [code] is null for the language of the system. */
 internal enum class Language(val label: StringResource, val code: String?) {
     System(Res.string.developer_language_system, null),
@@ -55,6 +71,7 @@ internal class DeveloperOptions : ViewModel() {
     var isWorldVeganDay by mutableStateOf(false)
     var design by mutableStateOf(Design.System)
     var language by mutableStateOf(Language.System)
+    var homeTitle by mutableStateOf(HomeTitleStyle.NameAndLogo)
 
     /** The date for all screens. The time of day stays the real one. */
     fun dateFor(now: LocalDateTime): LocalDateTime =

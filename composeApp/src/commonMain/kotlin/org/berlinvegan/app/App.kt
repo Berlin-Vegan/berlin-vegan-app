@@ -288,6 +288,7 @@ fun App(
                                         articlesViewModel = articlesViewModel,
                                         now = now,
                                         isNight = developerOptions.isNight(now),
+                                        titleStyle = developerOptions.homeTitle,
                                         onSearch = { openPage(SearchRoute(eventsOnly = false)) },
                                         onOpenPlace = { openPlace(it, origin = entry.id) },
                                         onOpenEvent = openEvent,
