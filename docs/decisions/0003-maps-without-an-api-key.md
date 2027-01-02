@@ -4,7 +4,8 @@ Decided on 2026-12-29.
 
 ## Context
 
-The map is the main part of the app. The code is public, so a key for a map service would be public too.
+The map is the main part of the app. It should cost nothing, also with many users, and give away as little data about them as
+possible. The code is public, so a key for a map service would be public too.
 
 ## Decision
 
