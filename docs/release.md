@@ -29,8 +29,8 @@ applies to every release.
 - [x] Allow the App Store in the license, because its terms conflict with the GPL. See the
   [additional permission](../APP-STORE-EXCEPTION.md) (done on 2026-12-30, when all code was by one author).
 - [ ] Do the steps in [ios.md](ios.md#before-the-release).
-- [ ] Before April 2027: upload the app with Xcode 27, see [ios.md](ios.md#xcode-27). Fill in the environment "testflight"
-  and start `testflight.yml` once.
+- [x] Upload the app to TestFlight with Xcode 27, see [ios.md](ios.md#xcode-27). `testflight.yml` did it on GitHub for the first
+  time on 2027-01-02.
 
 ### Privacy policy
 
