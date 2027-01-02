@@ -48,17 +48,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Without the stored key, Gradle would create a new one, and testers could not install the app as an update.
-      - name: Restore the debug key
-        env:
-          DEBUG_KEYSTORE: ${{ secrets.DEBUG_KEYSTORE }}
-        run: |
-          if [ -z "$DEBUG_KEYSTORE" ]; then
-            echo "::error::The secret DEBUG_KEYSTORE is missing, see docs/release.md."
-            exit 1
-          fi
-          mkdir -p ~/.android
-          printf '%s' "$DEBUG_KEYSTORE" | base64 --decode > ~/.android/debug.keystore
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -67,7 +56,29 @@ jobs:
         with:
           # Other workflows write the cache, so a release does not use it.
           cache-disabled: true
-      - run: make beta
+      - name: Build the app
+        env:
+          RELEASE_KEYSTORE: ${{ secrets.RELEASE_KEYSTORE }}
+          BETA_KEY_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          BETA_KEY_FILE: ${{ runner.temp }}/release.p12
+        run: |
+          if [ -z "$RELEASE_KEYSTORE" ] || [ -z "$BETA_KEY_PASSWORD" ]; then
+            echo "::error::A secret for the key is missing, see docs/release.md."
+            exit 1
+          fi
+          printf '%s' "$RELEASE_KEYSTORE" | base64 --decode > "$BETA_KEY_FILE"
+          # The configuration cache would store the password.
+          make beta GRADLE="./gradlew --no-configuration-cache"
+      # With another key, testers could not install the app as an update.
+      - name: Check the key of the app
+        run: |
+          fingerprint="$(sed -nE 's/^SHA-256: ([0-9a-f]{64})$/\1/p' docs/release.md)"
+          apksigner="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort --version-sort | tail -n 1)"
+          signer="$("$apksigner" verify --print-certs androidApp/build/outputs/apk/beta/androidApp-beta.apk)"
+          if [ -z "$fingerprint" ] || [[ "$signer" != *"$fingerprint"* ]]; then
+            echo "::error::The app is not signed with the key from docs/release.md."
+            exit 1
+          fi
       - name: Collect the files of the release
         run: |
           mkdir release

@@ -442,7 +442,7 @@ still builds and passes the tests.
   finished, and the first release is 4.0.0. Every upload to the Play Store needs a higher version code.
   The app for testers has an ID of its own there, so it uses up none of the real app.
 - Development does not depend on the handover of the account and the key. The test
-  builds on GitHub use a debug key. Those in Google Play and TestFlight have a key of their own, see
+  builds on GitHub, in Google Play and in TestFlight each have a key of their own, see
   [release.md](release.md#internal-test-in-google-play) and [ios.md](ios.md#testflight).
 
 [The release plan](release.md) lists what has to be done before the first release and before every later one.

@@ -65,16 +65,27 @@ applies to every release.
 Until the real signing key is here, testers get the Android app from a GitHub release or from the
 [internal test in Google Play](#internal-test-in-google-play). The iOS app comes from [TestFlight](ios.md#testflight).
 
-For the GitHub release, `make beta` builds the same
-app as the release, but signed with a debug key and with its own ID, `org.berlin_vegan.bvapp.beta`. It lives next to
-the Play Store app and never replaces it. The workflow `release.yml` does this for every tag with a version.
+For the GitHub release, the workflow `release.yml` runs `make beta` for every tag with a version. This builds the same app as
+the release, but with its own ID, `org.berlin_vegan.bvapp.beta`. It lives next to the Play Store app and never replaces it.
 
-Once: create the environment "release" in the settings of the repository, which only tags with `v*` can use. Store the debug
-key there as the secret `DEBUG_KEYSTORE`. It has to stay the same, otherwise testers have to uninstall the app before an
-update.
+The app on GitHub has a key of its own. It has to stay the same, otherwise testers have to uninstall the app before an update.
+The workflow checks that the certificate has this fingerprint:
+
+```text
+SHA-256: 724289487d2a0c33b33962afb3b77d2be3c0a44ec7bcaf4e35d3695f0cf1a4a6
+```
+
+On your own computer, `make beta` uses the debug key, so this build cannot update the app from GitHub. `4.0.0-beta.1` had a
+debug key too. Testers who have it uninstall it once before they install a newer version.
+
+The key and its password are in `~/.config/berlin-vegan/github-release.p12` and `github-release.env` on the computer of the
+person who releases. Keep a copy of both, because GitHub never shows a secret again. Once: create the environment "release" in
+the settings of the repository, which only tags with `v*` can use, and store both there:
 
 ```bash
-base64 --wrap=0 ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE --env release
+( set -euo pipefail; . ~/.config/berlin-vegan/github-release.env
+  base64 --wrap=0 "$KEY_FILE" | gh secret set RELEASE_KEYSTORE --env release
+  printf '%s' "$KEY_PASSWORD" | gh secret set RELEASE_KEYSTORE_PASSWORD --env release )
 ```
 
 For every release:
