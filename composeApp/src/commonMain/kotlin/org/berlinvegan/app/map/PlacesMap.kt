@@ -177,9 +177,9 @@ fun PlacesMap(
     // The panel and the buttons above it would cover a pin near the bottom, so the pin moves to the center.
     LaunchedEffect(selectedPlace?.id, coveredHeight) {
         val pin = selectedPlace?.coordinates?.toPosition() ?: return@LaunchedEffect
-        val mapHeight = mapState.viewport?.size?.height ?: return@LaunchedEffect
-        val pinTip = mapState.screenLocationFromPosition(pin)?.y ?: return@LaunchedEffect
-        if (mapHeight - pinTip < coveredHeight + PinMargin) mapState.moveCamera(center = pin)
+        val viewport = mapState.viewport ?: return@LaunchedEffect
+        val pinTip = viewport.screenLocationFromPosition(pin)?.y ?: return@LaunchedEffect
+        if (viewport.size.height - pinTip < coveredHeight + PinMargin) mapState.moveCamera(center = pin)
     }
 
     MaplibreMap(
