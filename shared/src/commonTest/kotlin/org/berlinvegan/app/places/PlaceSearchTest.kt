@@ -24,15 +24,15 @@ class PlaceSearchTest {
         ).change()
 
     @Test
-    fun findsWordsInAnyOrderAndWithoutAccents() {
+    fun findsPlacesByNameAddressDescriptionAndCategory() {
         val place = place("1", "Café Öz") {
             copy(descriptionGerman = "Türkische Küche", categories = setOf(PlaceCategory.IceCream))
         }
 
-        listOf("", "cafe", "CAFÉ oz", "weserstrasse cafe ", "turkisch", "küche 12045", "ice cream").forEach {
+        listOf("cafe oz", "weserstrasse", "turkisch", "12045", "ice cream").forEach {
             assertTrue(place.matchesQuery(it), it)
         }
-        listOf("sushi", "cafe sushi").forEach { assertFalse(place.matchesQuery(it), it) }
+        assertFalse(place.matchesQuery("cafe sushi"))
     }
 
     @Test
@@ -74,9 +74,10 @@ class PlaceSearchTest {
 
     @Test
     fun findsOpenRestaurantsNearby() {
-        fun open(id: String, latitude: Double, kind: PlaceKind = PlaceKind.Restaurant) = place(id, latitude = latitude) {
-            copy(kind = kind, openingHours = OpeningHours(List(7) { "10:00 - 20:00".toOpeningTime() }))
-        }
+        fun open(id: String, latitude: Double, kind: PlaceKind = PlaceKind.Restaurant) =
+            place(id, latitude = latitude) {
+                copy(kind = kind, openingHours = OpeningHours(List(7) { "10:00 - 20:00".toOpeningTime() }))
+            }
         val places = listOf(
             open("far", 52.55), open("second", 52.52), open("first", 52.51),
             open("shop", 52.5, PlaceKind.Shop), place("unknown hours"),

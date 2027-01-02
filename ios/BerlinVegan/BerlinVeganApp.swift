@@ -2,8 +2,15 @@ import SwiftUI
 
 @main
 struct BerlinVeganApp: App {
-    @State private var model = AppModel()
+    @State private var model = newModel()
     @Environment(\.scenePhase) private var scenePhase
+
+    private static func newModel() -> AppModel {
+        #if DEBUG
+        if FixedData.isWanted { return FixedData.model() }
+        #endif
+        return AppModel()
+    }
 
     var body: some Scene {
         WindowGroup {

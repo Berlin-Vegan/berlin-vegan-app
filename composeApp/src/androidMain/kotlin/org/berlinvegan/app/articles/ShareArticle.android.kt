@@ -5,7 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 @Composable
-internal actual fun rememberShareArticle(): ((Article) -> Unit)? {
+internal actual fun rememberShareArticle(): (Article) -> Unit {
     val context = LocalContext.current
     return { article ->
         val message = Intent(Intent.ACTION_SEND)

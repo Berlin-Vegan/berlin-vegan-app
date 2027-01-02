@@ -13,7 +13,11 @@ struct WorldVeganDayCard: View {
         if reducesMotion {
             card.accessibilityElement(children: .combine)
         } else {
-            Button { start = .now } label: { card }.buttonStyle(.plain).accessibilityHint(.playAgain)
+            Button {
+                start = .now
+            } label: {
+                card
+            }.buttonStyle(.plain).accessibilityHint(.playAgain)
         }
     }
 

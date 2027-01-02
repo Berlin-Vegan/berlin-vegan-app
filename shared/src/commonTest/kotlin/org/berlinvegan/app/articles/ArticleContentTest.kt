@@ -2,130 +2,68 @@ package org.berlinvegan.app.articles
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.serialization.Serializable
 import org.berlinvegan.app.Photo
+import org.berlinvegan.app.testData
 
+/** The cases are in `testdata/article-content.json`. The iOS app has to pass them too. */
 class ArticleContentTest {
 
-    private fun parse(html: String) = parseArticle(html)
+    @Serializable
+    private class Cases(val cases: List<Case>)
 
-    private fun image(name: String) = """<img src="https://example.org/$name.jpg">"""
+    /** The [html] is a list of lines. */
+    @Serializable
+    private class Case(
+        val name: String,
+        val html: List<String>,
+        val mainPhoto: String? = null,
+        val mainCaption: String? = null,
+        val blocks: List<String>,
+    )
 
-    private fun outline(html: String) = outline(parse(html))
-
-    /** One line for each block, without the styles of the text. */
-    private fun outline(blocks: List<ArticleBlock>) = blocks.map { block ->
-        when (block) {
-            is ArticleBlock.Heading -> "# ${block.text.plainText}"
-            is ArticleBlock.Paragraph -> block.text.plainText
-            is ArticleBlock.Quote -> "> ${block.text.plainText}"
-            is ArticleBlock.ListItem -> "${block.marker} ${block.text.plainText}"
-            is ArticleBlock.Images -> "images ${block.photos.map { it.url }}"
-            is ArticleBlock.Video -> "video ${block.title} ${block.url}"
+    @Test
+    fun readsTheBlocksOfAnArticle() {
+        for (case in testData<Cases>("article-content.json").cases) {
+            val mainPhoto = case.mainPhoto?.let { Photo(it, 16, 9) }
+            val content = articleContent(case.html.joinToString("\n"), mainPhoto)
+            assertEquals(case.blocks, content.blocks.map(::outline), case.name)
+            assertEquals(mainPhoto?.copy(caption = case.mainCaption), content.mainPhoto, case.name)
         }
     }
 
     @Test
-    fun readsTheTextInOrder() {
-        val html = """
-            <h2>Title</h2>
-            <p>One &amp;
-               two<br />
-               three</p><p> &nbsp; </p>
-            <div>loose <em>text</em><p>in a box</p>after it</div>
-            <blockquote><p>A</p><p>B</p></blockquote>
-            <ul><li>a<ul><li>b</li></ul></li></ul><ol><li>x</li><li>y</li></ol>
-            <ol start="3"><li>z</li></ol>
-            <table><tr><td>Mon</td><td>closed</td></tr></table>
-            <table><tr><td>Book</td><td><img src="https://example.org/a.jpg"></td></tr></table>
-            <style>.a { color: red }</style>
-        """
-        assertEquals(
-            listOf(
-                "# Title", "One & two\nthree", "loose text", "in a box", "after it", "> A", "> B",
-                "• a", "• b", "1. x", "2. y", "3. z", "Mon · closed",
-                "images [https://example.org/a.jpg]", "Book",
-            ),
-            outline(html),
-        )
+    fun countsTheMainPhotoAsTheFirstOne() {
+        val image = """<img src="https://example.org/b.jpg">"""
+        val photos = articleContent(image, Photo("https://example.org/a.jpg", 16, 9)).photos
+
+        assertEquals(listOf("https://example.org/a.jpg", "https://example.org/b.jpg"), photos.map { it.url })
     }
 
-    @Test
-    fun writesOnlyOneSpaceBetweenElements() {
-        val html = "<p>a <b> b</b> <i>c</i></p><p><strong>One<br></strong>\n two<br><em>\nthree</em></p>"
-        assertEquals(listOf("a b c", "One\ntwo\nthree"), outline(html))
+    /** One line for each block. */
+    private fun outline(block: ArticleBlock): String = when (block) {
+        is ArticleBlock.Heading -> "# ${outline(block.text)}"
+        is ArticleBlock.Paragraph -> outline(block.text)
+        is ArticleBlock.Quote -> "> ${outline(block.text)}"
+        is ArticleBlock.ListItem -> "${block.marker} ${outline(block.text)}"
+        is ArticleBlock.Images -> "images ${block.photos.joinToString("; ", transform = ::outline)}"
+        is ArticleBlock.Video -> "video ${block.title} ${block.url}"
     }
 
-    @Test
-    fun keepsLinksAndBoldText() {
-        val html = """<p><strong>Bold</strong> <a href="/team/">team</a> <a href="https://example.org">other</a></p>"""
-
-        assertEquals(
-            listOf(
-                TextPart("Bold", TextFormat(isBold = true)),
-                TextPart(" "),
-                TextPart("team", TextFormat(link = "https://www.berlin-vegan.de/team/")),
-                TextPart(" "),
-                TextPart("other", TextFormat(link = "https://example.org")),
-            ),
-            (parse(html).single() as ArticleBlock.Paragraph).text.parts,
-        )
+    /** With the styles of the text as in Markdown. */
+    private fun outline(text: FormattedText) = text.parts.joinToString("") { part ->
+        var result = part.text
+        with(part.format) {
+            if (isBold) result = "**$result**"
+            if (isItalic) result = "_${result}_"
+            if (isStruckThrough) result = "~~$result~~"
+            link?.let { result = "[$result]($it)" }
+        }
+        result
     }
 
-    @Test
-    fun choosesTheSmallestImageThatIsWideEnough() {
-        val html = """<figure><a href="https://example.org/big.jpg"><img src="https://example.org/500.jpg"
-            width="500" height="250" srcset="https://example.org/500.jpg 500w, https://example.org/1500.jpg 1500w,
-            https://example.org/900.jpg 900w"></a><figcaption>In the kitchen</figcaption></figure>"""
-
-        val photo = Photo("https://example.org/900.jpg", 500, 250, "In the kitchen", "https://example.org/1500.jpg")
-        assertEquals(listOf<ArticleBlock>(ArticleBlock.Images(listOf(photo))), parse(html))
-    }
-
-    @Test
-    fun joinsTheImagesOfAGallery() {
-        val oldGallery = "<div><dl><dt>${image("a")}</dt><dd>One</dd></dl><br><dl><dt>${image("b")}</dt></dl></div>"
-        val newGallery = "<figure><figure>${image("c")}</figure><ul><li>${image("d")}</li></ul></figure>"
-
-        val photos = (parse(oldGallery).single() as ArticleBlock.Images).photos
-        assertEquals(listOf("One", null), photos.map { it.caption })
-        assertEquals(listOf("images [https://example.org/c.jpg, https://example.org/d.jpg]"), outline(newGallery))
-        assertEquals(
-            listOf("images [https://example.org/e.jpg]", "Text"),
-            outline("<p>${image("e")}Text</p>"),
-        )
-    }
-
-    @Test
-    fun showsTheMainPhotoOnlyOnce() {
-        val html = """<p>Text</p><figure>${image("a-300x200")}<figcaption>Soup</figcaption></figure>${image("b")}
-            <p>More</p>${image("c")}"""
-        fun content(name: String) =
-            articleContent(html, Photo("https://example.org/$name.jpg", 16, 9))
-
-        val content = content("a-900x600")
-        assertEquals(Photo("https://example.org/a-900x600.jpg", 16, 9, "Soup"), content.mainPhoto)
-        assertEquals(
-            listOf("Text", "images [https://example.org/b.jpg]", "More", "images [https://example.org/c.jpg]"),
-            outline(content.blocks),
-        )
-        assertEquals(3, content.photos.size)
-        // Nothing is left of the last block, and other photos stay in the text.
-        assertEquals("More", outline(content("c").blocks).last())
-        assertEquals(outline(html), outline(content("d").blocks))
-    }
-
-    @Test
-    fun linksToVideos() {
-        val html = """<figure><iframe title="Trailer" src="https://www.youtube.com/embed/a-B_1?feature=oembed"></iframe>
-            </figure><iframe src="https://example.org/form"></iframe>
-            <p><iframe title="All" src="https://www.youtube.com/embed/videoseries?list=PL-1"></iframe>Text</p>"""
-        assertEquals(
-            listOf(
-                "video Trailer https://www.youtube.com/watch?v=a-B_1",
-                "video All https://www.youtube.com/playlist?list=PL-1",
-                "Text",
-            ),
-            outline(html),
-        )
+    private fun outline(photo: Photo): String = with(photo) {
+        val large = if (largeUrl == url) "" else " large $largeUrl"
+        "$url ${width}x$height$large${caption?.let { " ($it)" }.orEmpty()}"
     }
 }

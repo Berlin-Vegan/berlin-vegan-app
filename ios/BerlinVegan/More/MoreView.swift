@@ -10,18 +10,24 @@ struct MoreView: View {
                 LinkRow(link: .reportEvent)
                 LinkRow(link: .joinTeam)
                 LinkRow(link: .donate)
-            } header: { GroupHeader(title: .moreTakePart) }
+            } header: {
+                GroupHeader(title: .moreTakePart)
+            }
             Section {
                 LinkRow(link: .cityMap)
                 LinkRow(link: .googleMaps)
-            } header: { GroupHeader(title: .moreOnTheWay) }
+            } header: {
+                GroupHeader(title: .moreOnTheWay)
+            }
             Section {
                 LinkRow(link: .contact)
                 if DeveloperOptions.isAvailable {
                     PageRow(route: .developer, label: .developer, icon: "hammer").accessibilityIdentifier("developer")
                 }
                 PageRow(route: .about, label: .aboutApp, icon: "info.circle")
-            } header: { GroupHeader(title: .moreAbout) }
+            } header: {
+                GroupHeader(title: .moreAbout)
+            }
         }
         .navigationTitle(.tabMore)
         .toolbarTitleDisplayMode(.large)
@@ -35,7 +41,13 @@ struct PageRow: View {
     let icon: String
 
     var body: some View {
-        PageLink(route: route) { Label { Text(label) } icon: { Image(systemName: icon).foregroundStyle(.tint) } }
+        PageLink(route: route) {
+            Label {
+                Text(label)
+            } icon: {
+                Image(systemName: icon).foregroundStyle(.tint)
+            }
+        }
     }
 }
 
@@ -49,7 +61,7 @@ struct AboutView: View {
                     SkylineView(isNight: model.isNight)
                     VStack(spacing: 4) {
                         Text(.appTitle).font(.title2.bold()).accessibilityAddTraits(.isHeader)
-                        Text(.appVersion(version)).foregroundStyle(Color(.muted))
+                        Text(.appVersion(appVersion)).foregroundStyle(Color(.muted))
                     }
                 }
                 .listRowInsets(EdgeInsets())
@@ -64,11 +76,6 @@ struct AboutView: View {
         }
         .navigationTitle(.aboutApp)
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    private var version: String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        return "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
     }
 }
 

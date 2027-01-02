@@ -8,18 +8,20 @@ on:
 permissions:
   contents: read
 
+env:
+  TAG: ${{ github.ref_name }}
+
+# Gradle runs code from many libraries. So the job with the key cannot change the repository, and the job that can change
+# it runs no Gradle.
 jobs:
-  beta:
-    name: Beta for testers
+  check:
+    name: Tests and lint
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    permissions:
-      # Creates the release.
-      contents: write
-    env:
-      TAG: ${{ github.ref_name }}
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Check that the tag fits the version of the app
         run: |
           version="$(sed -nE 's/^ *versionName = "(.*)"$/\1/p' androidApp/build.gradle.kts)"
@@ -27,6 +29,25 @@ jobs:
             echo "::error::The tag is $TAG, but the version of the app is $version."
             exit 1
           fi
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          # Other workflows write the cache, so a release does not use it.
+          cache-disabled: true
+      - run: make check
+
+  build:
+    name: Beta for testers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       # Without the stored key, Gradle would create a new one, and testers could not install the app as an update.
       - name: Restore the debug key
         env:
@@ -44,15 +65,47 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
-          cache-provider: basic
-      - run: make check
+          # Other workflows write the cache, so a release does not use it.
+          cache-disabled: true
       - run: make beta
+      - name: Collect the files of the release
+        run: |
+          mkdir release
+          cp androidApp/build/outputs/apk/beta/androidApp-beta.apk "release/berlin-vegan-${TAG#v}.apk"
+          # R8 shortens the names in the app. This file makes the report of a crash readable again.
+          gzip --stdout androidApp/build/outputs/mapping/beta/mapping.txt > "release/mapping-${TAG#v}.txt.gz"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          path: release/
+          if-no-files-found: error
+
+  publish:
+    name: GitHub release
+    needs: [check, build]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      # Creates the release.
+      contents: write
+      # Both are for the proof that this workflow has built the app. "gh attestation verify" checks it.
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: release
+          path: release
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: release/*.apk
       - name: Create the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The checkout can lose the message of the tag.
           git fetch --force origin "refs/tags/$TAG:refs/tags/$TAG"
-          apk="berlin-vegan-${TAG#v}.apk"
-          cp androidApp/build/outputs/apk/beta/androidApp-beta.apk "$apk"
-          gh release create "$TAG" "$apk" --verify-tag --prerelease --title "Berlin-Vegan ${TAG#v}" --notes-from-tag
+          gh release create "$TAG" release/* --verify-tag --prerelease --title "Berlin-Vegan ${TAG#v}" --notes-from-tag

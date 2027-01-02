@@ -69,7 +69,9 @@ private struct Chip: View {
     }
 
     var body: some View {
-        let button = Button { isOn.toggle() } label: {
+        let button = Button {
+            isOn.toggle()
+        } label: {
             HStack(spacing: 6) {
                 if let icon { Image(systemName: isOn ? "\(icon).fill" : icon) }
                 Text(label)
@@ -77,7 +79,11 @@ private struct Chip: View {
             .font(.subheadline.weight(.medium))
         }
         .accessibilityAddTraits(isOn ? .isSelected : [])
-        if isOn { button.buttonStyle(.glassProminent).foregroundStyle(Color(.onAccent)) } else { button.buttonStyle(.glass) }
+        if isOn {
+            button.buttonStyle(.glassProminent).foregroundStyle(Color(.onAccent))
+        } else {
+            button.buttonStyle(.glass)
+        }
     }
 }
 
@@ -91,7 +97,8 @@ struct FilterSheet: View {
     /// In alphabetical order, which depends on the language.
     private var features: [PlaceFeature] {
         model.places.state.features.sorted {
-            String(inAppLanguage: $0.label).localizedStandardCompare(String(inAppLanguage: $1.label)) == .orderedAscending
+            String(inAppLanguage: $0.label).localizedStandardCompare(String(inAppLanguage: $1.label))
+                == .orderedAscending
         }
     }
 
@@ -131,9 +138,13 @@ struct FilterSheet: View {
                     Button(role: .confirm) { dismiss() }.foregroundStyle(Color(.onAccent))
                 }
                 ToolbarItem(placement: .bottomBar) {
-                    Button { dismiss() } label: { Text(.showPlaces(resultCount)).rolls(with: resultCount) }
-                        .buttonStyle(.glassProminent)
-                        .foregroundStyle(Color(.onAccent))
+                    Button {
+                        dismiss()
+                    } label: {
+                        Text(.showPlaces(resultCount)).rolls(with: resultCount)
+                    }
+                    .buttonStyle(.glassProminent)
+                    .foregroundStyle(Color(.onAccent))
                 }
             }
         }
@@ -146,10 +157,14 @@ private struct SheetChip: View {
     @Binding var isOn: Bool
 
     var body: some View {
-        let button = Button { isOn.toggle() } label: { Text(label).font(.subheadline.weight(.medium)) }
-            .buttonBorderShape(.capsule)
-            .accessibilityAddTraits(isOn ? .isSelected : [])
-            .accessibilityIdentifier("filter-option")
+        let button = Button {
+            isOn.toggle()
+        } label: {
+            Text(label).font(.subheadline.weight(.medium))
+        }
+        .buttonBorderShape(.capsule)
+        .accessibilityAddTraits(isOn ? .isSelected : [])
+        .accessibilityIdentifier("filter-option")
         if isOn {
             button.buttonStyle(.borderedProminent).foregroundStyle(Color(.onAccent))
         } else {

@@ -93,9 +93,13 @@ internal fun DayCell(
         }
         Text(day.day.toString(), color = textColor, fontWeight = if (day == today) FontWeight.Bold else null)
         // Drawn, because a component for each dot makes the month too slow to build during a swipe.
-        Spacer(Modifier.padding(bottom = 4.dp).size(DotSize).drawBehind {
-            val step = (DotSize + DotGap).toPx()
-            repeat(level) { drawCircle(textColor, center = center.copy(x = center.x + (it - (level - 1) / 2f) * step)) }
-        })
+        Spacer(
+            Modifier.padding(bottom = 4.dp).size(DotSize).drawBehind {
+                val step = (DotSize + DotGap).toPx()
+                repeat(level) {
+                    drawCircle(textColor, center = center.copy(x = center.x + (it - (level - 1) / 2f) * step))
+                }
+            },
+        )
     }
 }

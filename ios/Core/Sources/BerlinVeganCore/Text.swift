@@ -5,9 +5,10 @@ private let simpleLetters: [Unicode.Scalar: String] = {
         "a": "äáàâãå", "e": "éèêë", "i": "íìîïı", "o": "öóòôõø", "u": "üúùû",
         "c": "ç", "g": "ğ", "n": "ñ", "s": "ş", "ss": "ß", "'": "’",
     ]
-    return Dictionary(uniqueKeysWithValues: groups.flatMap { simple, letters in
-        letters.unicodeScalars.map { ($0, simple) }
-    })
+    return Dictionary(
+        uniqueKeysWithValues: groups.flatMap { simple, letters in
+            letters.unicodeScalars.map { ($0, simple) }
+        })
 }()
 
 extension StringProtocol {

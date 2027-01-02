@@ -96,7 +96,9 @@ struct Blocks: View {
     let photos: [Photo]
 
     var body: some View {
-        ForEach(blocks.indices, id: \.self) { view(for: blocks[$0], firstPhoto: photos.count - blocks[$0...].photos.count) }
+        ForEach(blocks.indices, id: \.self) {
+            view(for: blocks[$0], firstPhoto: photos.count - blocks[$0...].photos.count)
+        }
     }
 
     @ViewBuilder
@@ -132,7 +134,9 @@ struct Blocks: View {
                 Link(destination: url) {
                     Label {
                         title.isEmpty ? Text(.articleVideo) : Text("\(Text(.articleVideo)): \(title)")
-                    } icon: { Image(systemName: "play.rectangle") }
+                    } icon: {
+                        Image(systemName: "play.rectangle")
+                    }
                 }
                 .buttonStyle(.bordered)
             }

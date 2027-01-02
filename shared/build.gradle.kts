@@ -1,14 +1,19 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
-// Data and logic without any UI, for Android and the web preview.
+// Data and logic without any UI, for Android.
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
+    alias(libs.plugins.androidLint)
 }
 
 kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+
     android {
         namespace = "org.berlinvegan.app.shared"
         compileSdk {
@@ -26,11 +31,6 @@ kotlin {
         withHostTest {}
     }
 
-    js {
-        useEsModules()
-        browser()
-    }
-
     sourceSets {
         commonMain.dependencies {
             // Their types are part of the functions and classes that the apps use.
@@ -45,15 +45,13 @@ kotlin {
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.ktor.client.mock)
         }
-        androidMain.dependencies {
-            // Calculates recurring events. It is a Java library, so the browser uses another one.
-            implementation(libs.lib.recur)
+        getByName("androidHostTest").dependencies {
+            // RealDataTest loads the data in the same way as the app.
+            implementation(libs.ktor.client.okhttp)
         }
-        jsMain.dependencies {
-            // Calculates recurring events and writes calendar files. Thunderbird uses it too.
-            npm("ical.js", libs.versions.ical.js.get())
-            // The time zones for kotlinx-datetime.
-            npm("@js-joda/timezone", libs.versions.js.joda.timezone.get())
+        androidMain.dependencies {
+            // Calculates recurring events. It is a Java library.
+            implementation(libs.lib.recur)
         }
     }
 }
@@ -61,8 +59,4 @@ kotlin {
 // The tests read these files. Otherwise Gradle would not run them again after a change.
 tasks.withType<AbstractTestTask>().configureEach {
     inputs.dir("../testdata").withPathSensitivity(PathSensitivity.RELATIVE)
-}
-tasks.withType<Test>().configureEach {
-    // For UpdateCalendarsTest
-    inputs.file("../web/update-calendars.sh").withPathSensitivity(PathSensitivity.RELATIVE)
 }

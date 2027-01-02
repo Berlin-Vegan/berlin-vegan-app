@@ -40,7 +40,9 @@ final class UserLocationView: MKUserLocationView, CLLocationManagerDelegate {
     override init(annotation: (any MKAnnotation)?, reuseIdentifier: String?) {
         super.init(annotation: annotation, reuseIdentifier: reuseIdentifier)
         cone.type = .radial
-        cone.colors = [userLocationBlue.withAlphaComponent(0.5).cgColor, userLocationBlue.withAlphaComponent(0).cgColor]
+        cone.colors = [
+            userLocationBlue.withAlphaComponent(0.5).cgColor, userLocationBlue.withAlphaComponent(0).cgColor,
+        ]
         cone.startPoint = CGPoint(x: 0.5, y: 0.5)
         cone.endPoint = CGPoint(x: 1, y: 1)
         cone.bounds = CGRect(x: 0, y: 0, width: 2 * coneRadius, height: 2 * coneRadius)

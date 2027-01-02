@@ -1,11 +1,9 @@
-import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnPlugin
-import org.jetbrains.kotlin.gradle.targets.js.yarn.YarnRootExtension
-
 plugins {
     // Declared here so the versions live in one place; applied in the subprojects.
     alias(libs.plugins.kotlinMultiplatform) apply false
     alias(libs.plugins.kotlinSerialization) apply false
     alias(libs.plugins.androidApplication) apply false
+    alias(libs.plugins.androidLint) apply false
     alias(libs.plugins.playPublisher) apply false
     alias(libs.plugins.androidKotlinMultiplatformLibrary) apply false
     alias(libs.plugins.composeMultiplatform) apply false
@@ -13,16 +11,25 @@ plugins {
     alias(libs.plugins.aboutLibraries) apply false
 }
 
-// Ktor and the test tools of the Kotlin plugin ask for npm packages with known vulnerabilities. Remove an entry when
-// they ask for a safe version themselves. Then run "./gradlew kotlinUpgradeYarnLock".
-plugins.withType<YarnPlugin> {
-    the<YarnRootExtension>().apply {
-        resolution("ws", libs.versions.npm.ws.get())
-        resolution("diff", libs.versions.npm.diff.get())
-        resolution("serialize-javascript", libs.versions.npm.serialize.javascript.get())
-        // Karma needs the old versions 3 and 7, which are not affected.
-        resolution("**/mocha/glob", libs.versions.npm.glob.get())
-        resolution("**/mocha/minimatch", libs.versions.npm.minimatch.get())
-        resolution("**/karma-webpack/minimatch", libs.versions.npm.minimatch.get())
+val ktlint = configurations.create("ktlint")
+
+dependencies {
+    ktlint(libs.ktlint.cli) {
+        attributes {
+            attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        }
     }
 }
+
+// The rules are in .editorconfig.
+fun registerKtlint(name: String, about: String, vararg options: String) = tasks.register<JavaExec>(name) {
+    description = about
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    args("--relative", *options, "*.kts", "*/*.kts", "*/src/**/*.kt")
+    // ktlint changes its own libraries at run time.
+    jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
+}
+
+registerKtlint("ktlintCheck", "Checks the format of the Kotlin code")
+registerKtlint("ktlintFormat", "Formats the Kotlin code", "--format")

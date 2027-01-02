@@ -10,9 +10,8 @@ private let holidaysAroundEaster = [-2, 1, 39, 50]
 extension LocalDate {
     /// Public holidays in Berlin. Easter Sunday and Whit Sunday are missing because they are Sundays anyway.
     public var isPublicHolidayInBerlin: Bool {
-        fixedHolidays.contains { $0 == (month, day) } ||
-            singleHolidays.contains(self) ||
-            holidaysAroundEaster.contains { easterSunday(year).adding(.day, $0) == self }
+        fixedHolidays.contains { $0 == (month, day) } || singleHolidays.contains(self)
+            || holidaysAroundEaster.contains { easterSunday(year).adding(.day, $0) == self }
     }
 
     public var isWorldVeganDay: Bool { month == 11 && day == 1 }

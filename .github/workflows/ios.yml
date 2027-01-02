@@ -1,0 +1,48 @@
+name: iOS
+
+# The slow jobs for the iOS app. They run every night for main, so a missing Mac does not make the CI of a commit fail. CI
+# also calls them for a pull request, but only for the UI tests.
+on:
+  workflow_call:
+  schedule:
+    - cron: "17 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ui-test:
+    name: UI tests
+    runs-on: macos-26
+    timeout-minutes: 45
+    env:
+      # The same version as for the unit tests in ci.yml.
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The data is fixed, but the runners are slow and the map comes from the web.
+      - run: make ios-ui-test
+        env:
+          TEST_OPTIONS: -retry-tests-on-failure -test-iterations 3 -resultBundlePath ios-ui-tests.xcresult
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: failure()
+        with:
+          name: ios-ui-test-report
+          path: ios-ui-tests.xcresult
+
+  # From April 2027, Apple only accepts apps that were built with this version. See docs/ios.md.
+  xcode-27:
+    name: Tests and release build with Xcode 27
+    if: github.event_name != 'pull_request'
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: xcodebuild -version
+      - run: make ios-test
+      - run: make ios-release-build

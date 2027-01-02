@@ -1,0 +1,35 @@
+name: TestFlight
+
+# Uploads the iOS app for testers, as "make ios-testflight" does on a Mac. Somebody has to start it by hand. The secrets
+# belong to the environment "testflight", which only main can use. docs/ios.md explains them.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    name: Upload to TestFlight
+    runs-on: xcode-27
+    timeout-minutes: 45
+    environment: testflight
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and upload
+        env:
+          BUNDLE_ID: ${{ secrets.TESTFLIGHT_BUNDLE_ID }}
+          TEAM_ID: ${{ secrets.TESTFLIGHT_TEAM_ID }}
+          KEY: ${{ secrets.TESTFLIGHT_KEY }}
+          KEY_FILE: ${{ runner.temp }}/AuthKey.p8
+          KEY_ID: ${{ secrets.TESTFLIGHT_KEY_ID }}
+          ISSUER_ID: ${{ secrets.TESTFLIGHT_ISSUER_ID }}
+        run: |
+          (umask 077 && printf '%s\n' "$KEY" > "$KEY_FILE")
+          make ios-testflight

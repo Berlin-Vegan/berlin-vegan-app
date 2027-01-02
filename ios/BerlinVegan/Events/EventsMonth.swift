@@ -31,7 +31,11 @@ private struct SelectedDay: View {
 
     var body: some View {
         let today = days.lowerBound
-        let day = Binding { max(router.selectedEventDay ?? today, today) } set: { router.selectedEventDay = $0 }
+        let day = Binding {
+            max(router.selectedEventDay ?? today, today)
+        } set: {
+            router.selectedEventDay = $0
+        }
         MonthCalendar(selectedDay: day, days: days, eventCounts: events.mapValues(\.count)).padding(8).pageCard()
         DayPages(selectedDay: day, days: allDays, events: events)
     }

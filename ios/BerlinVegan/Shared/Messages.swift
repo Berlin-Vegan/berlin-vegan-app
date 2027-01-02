@@ -113,7 +113,11 @@ struct InfoCard<Action: View>: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Label { Text(title).font(.headline) } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+            Label {
+                Text(title).font(.headline)
+            } icon: {
+                Image(systemName: icon).foregroundStyle(.tint)
+            }
             Text(text).font(.subheadline)
             action
         }
@@ -175,7 +179,8 @@ struct PageHeader<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
-        Section {} header: {
+        Section {
+        } header: {
             VStack(alignment: .leading, spacing: 16) { content }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .font(.body)
@@ -229,7 +234,8 @@ struct ActionButtons<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
-        let layout = textSize.isAccessibilitySize
+        let layout =
+            textSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(spacing: 8)) : AnyLayout(HStackLayout(spacing: 8))
         layout { content }
     }

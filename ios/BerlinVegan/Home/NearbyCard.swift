@@ -33,7 +33,11 @@ struct NearbyCard: View {
                 .buttonStyle(.borderedProminent)
                 .foregroundStyle(Color(.onAccent))
                 .accessibilityIdentifier("nearby-card")
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(cardSpace)) } action: { button = $0 }
+                .onGeometryChange(for: CGRect.self) {
+                    $0.frame(in: .named(cardSpace))
+                } action: {
+                    button = $0
+                }
         }
         .opacity(isSearching ? 0 : 1)
         .accessibilityHidden(isSearching)

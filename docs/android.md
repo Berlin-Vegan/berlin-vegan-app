@@ -1,7 +1,7 @@
 # The Android app
 
 The app is written in Kotlin with Compose. It runs on Android 10 and later. The basics are in [concept.md](concept.md), and
-the steps before a release are in [release.md](release.md). The [web preview](web-preview.md) comes from the same code.
+the steps before a release are in [release.md](release.md).
 
 ## Requirements
 
@@ -94,7 +94,10 @@ Run these commands in the project root. They need `make` (`sudo apt install make
 | Run the unit tests | `make test` |
 | Run the UI tests on all connected devices | `make ui-test` |
 | Run Android lint | `make lint` |
-| Run unit tests, lint and build | `make check` |
+| Format the Kotlin code, with the rules in `.editorconfig` | `make format` |
+| Check the format, run unit tests and lint, and build | `make check` |
+| Check the shell scripts and workflows, needs `shellcheck` and Docker | `make lint-scripts` |
+| Read the real data of the website with the code of the app | `make data-test` |
 | Build the small and fast app for testers | `make beta` |
 | Upload the app for testers to Google Play, see [release.md](release.md#internal-test-in-google-play) | `make android-play` |
 | Update the texts of the iOS app after a change in `strings.xml` | `make ios-texts` |

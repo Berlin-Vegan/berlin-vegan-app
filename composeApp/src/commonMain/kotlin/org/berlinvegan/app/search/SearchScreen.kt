@@ -105,6 +105,7 @@ internal fun SearchScreen(
     val kind = if (eventsOnly) SearchKind.Events else SearchKind.Everything
     val recentSearches by recentSearchesViewModel.searches.collectAsStateWithLifecycle()
     val focusManager = LocalFocusManager.current
+
     // The user has found something, so the search was a good one.
     fun <T> remembering(onOpen: (T) -> Unit): (T) -> Unit = {
         recentSearchesViewModel.add(kind, query)
@@ -185,7 +186,11 @@ internal fun SearchScreen(
             val isMissing = if (eventsOnly) {
                 missingParts(listOf(eventsPart), Res.string.events_load_failed, onRetry)
             } else {
-                val parts = listOf(places.loadState to places.places, eventsPart, articles.loadState to articles.articles)
+                val parts = listOf(
+                    places.loadState to places.places,
+                    eventsPart,
+                    articles.loadState to articles.articles,
+                )
                 missingParts(parts, Res.string.home_load_failed, onRetry)
             }
             if (!isMissing && foundPlaces.isEmpty() && foundEvents.isEmpty() && foundArticles.isEmpty()) {

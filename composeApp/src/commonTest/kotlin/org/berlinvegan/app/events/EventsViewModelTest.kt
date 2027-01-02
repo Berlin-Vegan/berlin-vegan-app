@@ -31,19 +31,21 @@ class EventsViewModelTest {
     private var downloads = 0
     private var now = LocalDateTime(2026, 12, 26, 12, 0)
 
-    private val client = HttpClient(MockEngine { request ->
-        val isMain = "berlin.vegan" in request.url.toString()
-        if (isMain) downloads++
-        val events = if (isMain) {
-            calendar("UID:brunch\nSUMMARY:Veganer Mitbringbrunch\nLOCATION:Main\nDTSTART:20261227T100000Z")
-        } else {
-            calendar(
-                "UID:f1\nSUMMARY:Veganer Mitbringbrunch Dezember 2026 | Berlin\nDTSTART:20261227T100000Z",
-                "UID:f2\nSUMMARY:Stammtisch\nDTSTART:20270101T180000Z",
-            )
-        }
-        if (isOnline) respond(events) else respondError(HttpStatusCode.ServiceUnavailable)
-    })
+    private val client = HttpClient(
+        MockEngine { request ->
+            val isMain = "berlin.vegan" in request.url.toString()
+            if (isMain) downloads++
+            val events = if (isMain) {
+                calendar("UID:brunch\nSUMMARY:Veganer Mitbringbrunch\nLOCATION:Main\nDTSTART:20261227T100000Z")
+            } else {
+                calendar(
+                    "UID:f1\nSUMMARY:Veganer Mitbringbrunch Dezember 2026 | Berlin\nDTSTART:20261227T100000Z",
+                    "UID:f2\nSUMMARY:Stammtisch\nDTSTART:20270101T180000Z",
+                )
+            }
+            if (isOnline) respond(events) else respondError(HttpStatusCode.ServiceUnavailable)
+        },
+    )
 
     private fun calendar(vararg events: String) =
         events.joinToString("", "BEGIN:VCALENDAR\n", "END:VCALENDAR\n") { "BEGIN:VEVENT\n$it\nEND:VEVENT\n" }

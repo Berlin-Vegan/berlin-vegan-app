@@ -34,7 +34,7 @@ public struct ArticleContent: Hashable, Sendable {
     public init(html: String, mainPhoto: Photo?) throws {
         let blocks = try parseArticle(html)
         guard var photo = mainPhoto,
-              let repeated = blocks.photos.first(where: { $0.nameWithoutSize == photo.nameWithoutSize })
+            let repeated = blocks.photos.first(where: { $0.nameWithoutSize == photo.nameWithoutSize })
         else {
             self.mainPhoto = mainPhoto
             self.blocks = blocks
@@ -93,8 +93,8 @@ private struct ArticleParser {
 
     private func isBlock(_ element: Element) -> Bool {
         let name = element.tagName()
-        return containers.contains(name) || ignored.contains(name) || isHeading(element) ||
-            ["p", "blockquote", "iframe", "li"].contains(name)
+        return containers.contains(name) || ignored.contains(name) || isHeading(element)
+            || ["p", "blockquote", "iframe", "li"].contains(name)
     }
 
     private func isHeading(_ element: Element) -> Bool {
@@ -127,8 +127,8 @@ private struct ArticleParser {
     }
 
     private func hasOnlyImages(_ element: Element) throws -> Bool {
-        try !element.select("img").isEmpty() && element.select("p, table, iframe").isEmpty() &&
-            element.select("li").array().allSatisfy { try !$0.select("img").isEmpty() }
+        try !element.select("img").isEmpty() && element.select("p, table, iframe").isEmpty()
+            && element.select("li").array().allSatisfy { try !$0.select("img").isEmpty() }
     }
 
     private mutating func visitListItem(_ item: Element) throws {

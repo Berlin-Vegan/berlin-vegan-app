@@ -1,19 +1,38 @@
 version: 2
 
-# One pull request a month for all Gradle updates and one for all actions.
+# A few pull requests a month. An update that breaks the build only holds back its own group. A library belongs to the
+# first group that fits. The updates wait a week, because bad versions are often found in the first days.
 updates:
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
-      gradle:
+      # Its versions below 1.0 often change functions that the app uses.
+      map:
+        patterns: ["org.maplibre*"]
+      # These have to fit each other.
+      kotlin-and-android:
+        patterns: ["org.jetbrains.kotlin*", "org.jetbrains.compose*", "org.jetbrains.androidx*", "com.android*", "androidx*"]
+      others:
         patterns: ["*"]
+
+  # CI checks that the list of Xcode is the same. docs/ios.md says what to do after an update.
+  - package-ecosystem: swift
+    directory: /ios/Core
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
 
   - package-ecosystem: github-actions
     directory: /
     schedule:
       interval: monthly
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

@@ -1,0 +1,259 @@
+{
+  "from": "2026-12-26T00:00",
+  "until": "2027-12-26T00:00",
+  "cases": [
+    {
+      "name": "Converts times to Berlin",
+      "events": [
+        ["UID:winter", "SUMMARY:Winter", "DTSTART:20270115T180000Z", "DTEND:20270115T200000Z"],
+        ["UID:summer", "SUMMARY:Summer", "DTSTART:20270715T180000Z", "DTEND:20270715T200000Z"],
+        [
+          "UID:london",
+          "SUMMARY:London",
+          "DTSTART;TZID=Europe/London:20270801T180000",
+          "DTEND;TZID=Europe/London:20270801T200000"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Winter",
+          "start": "2027-01-15T19:00",
+          "end": "2027-01-15T21:00"
+        },
+        {
+          "title": "Summer",
+          "start": "2027-07-15T20:00",
+          "end": "2027-07-15T22:00"
+        },
+        {
+          "title": "London",
+          "start": "2027-08-01T19:00",
+          "end": "2027-08-01T21:00"
+        }
+      ]
+    },
+    {
+      "name": "Reads folded lines and escaped text, but not the text of an alarm",
+      "events": [
+        [
+          "UID:1",
+          "SUMMARY:Küfa\\, Musik",
+          "  und mehr",
+          "LOCATION:Teststr. 1\\, 10117 Berlin",
+          "DTSTART:20270115T180000Z",
+          "DTEND:20270115T200000Z",
+          "DESCRIPTION:<a href=\"https://www.google.com/url?q=https://example.org/%23a&amp\\;sa=D\">https://example.org</a>",
+          "BEGIN:VALARM",
+          "DESCRIPTION:Reminder",
+          "END:VALARM"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Küfa, Musik und mehr",
+          "start": "2027-01-15T19:00",
+          "end": "2027-01-15T21:00",
+          "location": "Teststr. 1, 10117 Berlin",
+          "website": "https://example.org/#a"
+        }
+      ]
+    },
+    {
+      "name": "Reads parameters in quotes",
+      "events": [
+        [
+          "UID:london",
+          "SUMMARY;ALTREP=\"https://example.org/a;b\":Tea: at five",
+          "DTSTART;TZID=\"Europe/London\":20270801T180000",
+          "DTEND;TZID=\"Europe/London\":20270801T190000"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Tea: at five",
+          "start": "2027-08-01T19:00",
+          "end": "2027-08-01T20:00"
+        }
+      ]
+    },
+    {
+      "name": "Keeps the line separator of Unicode, which some real descriptions contain",
+      "events": [
+        [
+          "UID:1",
+          "SUMMARY:Brunch",
+          "DTSTART:20270115T180000Z",
+          "DTEND:20270115T200000Z",
+          "DESCRIPTION:Bring a cake and friends"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Brunch",
+          "start": "2027-01-15T19:00",
+          "end": "2027-01-15T21:00",
+          "description": "Bring a cake and friends"
+        }
+      ]
+    },
+    {
+      "name": "Repeats at the same local time, without exceptions",
+      "events": [
+        [
+          "UID:1",
+          "SUMMARY:Brunch",
+          "DTSTART;TZID=Europe/Berlin:20250316T110000",
+          "DTEND;TZID=Europe/Berlin:20250316T140000",
+          "RRULE:FREQ=MONTHLY;UNTIL=20270531T215959Z;BYDAY=3SU",
+          "EXDATE;TZID=Europe/Berlin:20270221T110000"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Brunch",
+          "start": "2027-01-17T11:00",
+          "end": "2027-01-17T14:00"
+        },
+        {
+          "title": "Brunch",
+          "start": "2027-03-21T11:00",
+          "end": "2027-03-21T14:00"
+        },
+        {
+          "title": "Brunch",
+          "start": "2027-04-18T11:00",
+          "end": "2027-04-18T14:00"
+        },
+        {
+          "title": "Brunch",
+          "start": "2027-05-16T11:00",
+          "end": "2027-05-16T14:00"
+        }
+      ]
+    },
+    {
+      "name": "Replaces moved dates and leaves out canceled ones",
+      "events": [
+        [
+          "UID:1",
+          "SUMMARY:Moved",
+          "RECURRENCE-ID;TZID=Europe/Berlin:20270108T190000",
+          "DTSTART;TZID=Europe/Berlin:20270109T200000",
+          "DTEND;TZID=Europe/Berlin:20270109T210000"
+        ],
+        [
+          "UID:1",
+          "SUMMARY:Weekly",
+          "DTSTART;TZID=Europe/Berlin:20270101T190000",
+          "DTEND;TZID=Europe/Berlin:20270101T210000",
+          "RRULE:FREQ=WEEKLY;COUNT=4"
+        ],
+        [
+          "UID:1",
+          "SUMMARY:Weekly",
+          "STATUS:CANCELLED",
+          "RECURRENCE-ID;TZID=Europe/Berlin:20270115T190000",
+          "DTSTART;TZID=Europe/Berlin:20270115T190000",
+          "DTEND;TZID=Europe/Berlin:20270115T210000"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Weekly",
+          "start": "2027-01-01T19:00",
+          "end": "2027-01-01T21:00"
+        },
+        {
+          "title": "Moved",
+          "start": "2027-01-09T20:00",
+          "end": "2027-01-09T21:00"
+        },
+        {
+          "title": "Weekly",
+          "start": "2027-01-22T19:00",
+          "end": "2027-01-22T21:00"
+        }
+      ]
+    },
+    {
+      "name": "Repeats whole days until a day, which still counts",
+      "events": [
+        [
+          "UID:1",
+          "SUMMARY:Daily",
+          "DTSTART;VALUE=DATE:20270101",
+          "DTEND;VALUE=DATE:20270102",
+          "RRULE:FREQ=DAILY;UNTIL=20270102"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Daily",
+          "start": "2027-01-01T00:00",
+          "end": "2027-01-02T00:00",
+          "isAllDay": true
+        },
+        {
+          "title": "Daily",
+          "start": "2027-01-02T00:00",
+          "end": "2027-01-03T00:00",
+          "isAllDay": true
+        }
+      ]
+    },
+    {
+      "name": "Keeps only current events and those of the next year",
+      "events": [
+        ["UID:old", "SUMMARY:Old", "DTSTART:20261225T180000Z", "DTEND:20261225T200000Z"],
+        ["UID:running", "SUMMARY:Exhibition", "DTSTART;VALUE=DATE:20261201", "DTEND;VALUE=DATE:20270110"],
+        ["UID:typo", "SUMMARY:Typo", "DTSTART:20421221T093000Z", "DTEND:24021221T153000Z"]
+      ],
+      "expected": [
+        {
+          "title": "Exhibition",
+          "start": "2026-12-01T00:00",
+          "end": "2027-01-10T00:00",
+          "isAllDay": true
+        }
+      ]
+    },
+    {
+      "name": "Skips only events with mistakes",
+      "events": [
+        ["UID:no-start", "SUMMARY:No start"],
+        ["UID:bad-date", "SUMMARY:Bad date", "DTSTART:20271350T180000Z"],
+        ["UID:short-date", "SUMMARY:Short date", "DTSTART:2027"],
+        ["UID:bad-rule", "SUMMARY:Bad rule", "DTSTART:20270101T180000Z", "RRULE:FREQ=SOMETIMES"],
+        ["UID:endless-rule", "SUMMARY:Too many dates", "DTSTART:20270101T180000Z", "RRULE:FREQ=SECONDLY"],
+        ["UID:good", "SUMMARY:Good", "DTSTART:20270101T180000Z", "DTEND:20270101T190000Z"]
+      ],
+      "expected": [
+        {
+          "title": "Good",
+          "start": "2027-01-01T19:00",
+          "end": "2027-01-01T20:00"
+        }
+      ]
+    },
+    {
+      "name": "Keeps an event with a broken link",
+      "events": [
+        [
+          "UID:broken",
+          "SUMMARY:Broken",
+          "DTSTART:20270115T180000Z",
+          "DTEND:20270115T200000Z",
+          "DESCRIPTION:<a href=\"https://www.google.com/url?q=https://example.org/100%zz\">https://example.org</a>"
+        ]
+      ],
+      "expected": [
+        {
+          "title": "Broken",
+          "start": "2027-01-15T19:00",
+          "end": "2027-01-15T21:00",
+          "website": "https://www.google.com/url?q=https://example.org/100%zz"
+        }
+      ]
+    }
+  ]
+}

@@ -10,10 +10,10 @@ on:
 permissions:
   contents: read
 
-# A new push to a branch stops the run for the previous one.
+# A new push to a pull request stops the run for the previous one. On main, every commit gets its result.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   changes:
@@ -34,14 +34,16 @@ jobs:
           HEAD: ${{ github.event.pull_request.head.sha }}
         run: |
           code=true
-          ios=true
           ios_logic=true
-          ios_ui=true
+          # On main, ios.yml does this at night.
+          ios_ui=false
           if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            ios=true
+            ios_ui=true
             files=$(gh api --paginate "$PULL/files" --jq '.[] | .filename, .previous_filename // empty')
             files=$(grep -vE '^docs/|\.md$' <<< "$files") || code=false
             # The iOS app shares no code with the Android app, and its tests take long.
-            grep -qE '^ios/|^Makefile$|^\.github/workflows/ci\.yml$' <<< "$files" || ios=false
+            grep -qE '^ios/|^\.swift-format$|^Makefile$|^\.github/workflows/(ci|ios)\.yml$' <<< "$files" || ios=false
             # The unit tests of both apps read the cases in testdata.
             [ "$ios" = true ] || grep -q '^testdata/' <<< "$files" || ios_logic=false
             # See docs/ios.md. The line names the commit, so it no longer counts after the next push.
@@ -50,9 +52,11 @@ jobs:
               ios_ui=false
             fi
           fi
-          echo "code=$code" >> "$GITHUB_OUTPUT"
-          echo "ios-logic=$ios_logic" >> "$GITHUB_OUTPUT"
-          echo "ios-ui=$ios_ui" >> "$GITHUB_OUTPUT"
+          {
+            echo "code=$code"
+            echo "ios-logic=$ios_logic"
+            echo "ios-ui=$ios_ui"
+          } >> "$GITHUB_OUTPUT"
 
   check:
     name: Tests, lint and build
@@ -62,6 +66,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -70,18 +76,37 @@ jobs:
         with:
           cache-provider: basic
       - run: make check
-      # The web preview. The runner already has Chrome.
-      - run: make web-test
+      # R8 removes code that it takes for unused, so this build can fail although the debug build works.
+      - run: make beta
       # The iOS app has a copy of the texts, so that a Mac needs no Java.
       - name: Check that the texts of the iOS app are up to date
         run: |
           make ios-texts
           git diff --exit-code ios/BerlinVegan/Localizable.xcstrings
+      # Xcode and the Swift package each have a list. Dependabot only updates the one of the package.
+      - name: Check that both lists of Swift packages are the same
+        run: |
+          pins() { jq --sort-keys .pins "$1/Package.resolved"; }
+          diff <(pins ios/Core) <(pins ios/BerlinVegan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm)
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: failure()
         with:
           name: check-reports
           path: "*/build/reports/"
+
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make lint-scripts
+      # Looks for security problems in the workflows.
+      - uses: zizmorcore/zizmor-action@1e39f8d373aa54ec2f761ee0c382a90848d21b38 # v0.10.0
+        with:
+          advanced-security: false
 
   ui-test:
     name: UI tests on ${{ matrix.name }}
@@ -102,6 +127,8 @@ jobs:
             emulator-features: -feature Minigbm,VirtioGpuNext
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -158,34 +185,22 @@ jobs:
       DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: make ios-lint
       - run: make ios-test
 
-  ios-ui-test:
-    name: UI tests on iOS
+  # Not required for a merge, because the tests take long and GitHub does not always have a free Mac.
+  ios:
+    name: iOS
     needs: changes
     if: needs.changes.outputs.ios-ui == 'true'
-    runs-on: macos-26
-    timeout-minutes: 45
-    env:
-      # The same version as for the unit tests.
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # These tests load the real data, so a short problem with the connection must not fail them.
-      - run: make ios-ui-test
-        env:
-          TEST_OPTIONS: -retry-tests-on-failure -test-iterations 3 -resultBundlePath ios-ui-tests.xcresult
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: ios-ui-test-report
-          path: ios-ui-tests.xcresult
+    uses: ./.github/workflows/ios.yml # zizmor: ignore[self-repository]
 
-  # The rule for main asks for this job only. A skipped job counts as passed here, a cancelled one does not. The UI tests
-  # on iOS are not part of it, because they take long and load the real data.
+  # The rule for main asks for this job only. A skipped job counts as passed here, a cancelled one does not.
   required:
     name: Required checks
-    needs: [changes, check, ui-test, ios-unit-test]
+    needs: [changes, check, scripts, ui-test, ios-unit-test]
     if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5

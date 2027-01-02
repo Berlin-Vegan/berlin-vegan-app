@@ -217,11 +217,12 @@ final class PlaceAnnotation: NSObject, MKAnnotation {
         )
         title = place.name
         // As on the map of the website.
-        color = switch place.veganStatus {
-        case .fullyVegan: UIColor(red: 0.35, green: 0.50, blue: 0.10, alpha: 1)
-        case .vegetarian: UIColor(red: 0.97, green: 0.47, blue: 0.00, alpha: 1)
-        case .omnivore: UIColor(red: 0.87, green: 0.07, blue: 0.10, alpha: 1)
-        }
+        color =
+            switch place.veganStatus {
+            case .fullyVegan: UIColor(red: 0.35, green: 0.50, blue: 0.10, alpha: 1)
+            case .vegetarian: UIColor(red: 0.97, green: 0.47, blue: 0.00, alpha: 1)
+            case .omnivore: UIColor(red: 0.87, green: 0.07, blue: 0.10, alpha: 1)
+            }
     }
 
     /// Whether the pin still looks right for this version of the place.

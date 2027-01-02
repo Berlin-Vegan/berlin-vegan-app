@@ -46,7 +46,8 @@ struct ArticleLink: View {
                 summary.padding(.horizontal).padding(.vertical, 12)
             }
         } else {
-            let layout = textSize.isAccessibilitySize
+            let layout =
+                textSize.isAccessibilitySize
                 ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
             layout {
                 if let image = article.image { SmallImage(url: image.smallURL ?? image.url) }

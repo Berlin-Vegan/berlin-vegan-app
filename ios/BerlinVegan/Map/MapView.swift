@@ -62,12 +62,16 @@ struct MapView: View {
             ToolbarItem(placement: .principal) {
                 Picker(selection: $places.kind) {
                     ForEach(PlaceKind.allCases, id: \.self) { Text($0.switchLabel) }
-                } label: { Text(.places) }
+                } label: {
+                    Text(.places)
+                }
                 .pickerStyle(.segmented)
                 .fixedSize()
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button { showsFilters = true } label: {
+                Button {
+                    showsFilters = true
+                } label: {
                     Label(.filter, systemImage: "line.3.horizontal.decrease")
                 }
                 .badge(places.filter.sheetCount)
@@ -94,7 +98,9 @@ struct MapView: View {
 
     private func controls(count: Int) -> some View {
         HStack {
-            Button { showsList.toggle() } label: {
+            Button {
+                showsList.toggle()
+            } label: {
                 Label {
                     Text(.placeCount(count)).rolls(with: count)
                 } icon: {

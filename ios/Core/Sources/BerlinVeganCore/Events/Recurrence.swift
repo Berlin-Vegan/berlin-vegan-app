@@ -73,7 +73,8 @@ struct RecurrenceRule {
     /// Reads a day such as "SU", or "-1SU" for the last Sunday.
     private static func weekday(_ text: String) throws -> Weekday {
         let position = text.dropLast(2)
-        guard let day = dayNames.firstIndex(of: String(text.suffix(2))), position.isEmpty || Int(position) ?? 0 != 0 else {
+        guard let day = dayNames.firstIndex(of: String(text.suffix(2))), position.isEmpty || Int(position) ?? 0 != 0
+        else {
             throw AppError("Not a day of the week: \(text)")
         }
         return Weekday(day: day, position: Int(position))
@@ -101,8 +102,9 @@ struct RecurrenceRule {
         switch frequency {
         case .daily:
             let day = start.adding(.day, number)
-            let isIncluded = (weekdays.isEmpty || weekdays.contains { $0.day == day.weekday }) &&
-                (daysOfMonth.isEmpty || self.days(inMonthOf: day, start).contains(day))
+            let isIncluded =
+                (weekdays.isEmpty || weekdays.contains { $0.day == day.weekday })
+                && (daysOfMonth.isEmpty || self.days(inMonthOf: day, start).contains(day))
             return (day, selected(isIncluded ? [day] : []))
         case .weekly:
             let offset = (start.weekday - firstDayOfWeek + 7) % 7
@@ -116,7 +118,9 @@ struct RecurrenceRule {
             let year = start.year + number
             // Without a month, "on the 5th" means the 5th of every month.
             let included = !months.isEmpty ? months.sorted() : daysOfMonth.isEmpty ? [start.month] : Array(1...12)
-            return (LocalDate(year, 1, 1), selected(included.flatMap { days(inMonthOf: LocalDate(year, $0, 1), start) }))
+            return (
+                LocalDate(year, 1, 1), selected(included.flatMap { days(inMonthOf: LocalDate(year, $0, 1), start) })
+            )
         }
     }
 
@@ -129,10 +133,11 @@ struct RecurrenceRule {
             let weekday = (first.weekday + day - 1) % 7
             let position = (day - 1) / 7 + 1
             let positionFromEnd = -((length - day) / 7 + 1)
-            return (onlyDay.isEmpty || onlyDay.contains(day) || onlyDay.contains(day - length - 1)) &&
-                (weekdays.isEmpty || weekdays.contains {
-                    $0.day == weekday && [nil, position, positionFromEnd].contains($0.position)
-                })
+            return (onlyDay.isEmpty || onlyDay.contains(day) || onlyDay.contains(day - length - 1))
+                && (weekdays.isEmpty
+                    || weekdays.contains {
+                        $0.day == weekday && [nil, position, positionFromEnd].contains($0.position)
+                    })
         }.map { LocalDate(date.year, date.month, $0) }
     }
 

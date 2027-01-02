@@ -1,0 +1,126 @@
+{
+  "cases": [
+    {
+      "name": "Reads the text in order",
+      "html": [
+        "<h2>Title</h2>",
+        "<p>One &amp;",
+        "   two<br />",
+        "   three</p><p> &nbsp; </p>",
+        "<div>loose <em>text</em><p>in a box</p>after it</div>",
+        "<blockquote><p>A</p><p>B</p></blockquote>",
+        "<ul><li>a<ul><li>b</li></ul></li></ul><ol><li>x</li><li>y</li></ol>",
+        "<ol start=\"3\"><li>z</li></ol>",
+        "<table><tr><td>Mon</td><td>closed</td></tr></table>",
+        "<table><tr><td>Book</td><td><img src=\"https://example.org/a.jpg\"></td></tr></table>",
+        "<style>.a { color: red }</style>"
+      ],
+      "blocks": [
+        "# Title",
+        "One & two\nthree",
+        "loose _text_",
+        "in a box",
+        "after it",
+        "> A",
+        "> B",
+        "• a",
+        "• b",
+        "1. x",
+        "2. y",
+        "3. z",
+        "Mon · closed",
+        "images https://example.org/a.jpg 4x3",
+        "Book"
+      ]
+    },
+    {
+      "name": "Writes only one space between elements",
+      "html": ["<p>a <u> b</u> <u>c</u></p><p><u>One<br></u>", " two<br><u>", "three</u></p>"],
+      "blocks": ["a b c", "One\ntwo\nthree"]
+    },
+    {
+      "name": "Keeps links and styles",
+      "html": [
+        "<p><strong>Bold</strong> <em>italic</em> <del>old</del> <a href=\"/team/\">team</a> <a href=\"https://example.org\">other</a></p>"
+      ],
+      "blocks": ["**Bold** _italic_ ~~old~~ [team](https://www.berlin-vegan.de/team/) [other](https://example.org)"]
+    },
+    {
+      "name": "Chooses the smallest image that is wide enough",
+      "html": [
+        "<figure><a href=\"https://example.org/big.jpg\"><img src=\"https://example.org/500.jpg\"",
+        "width=\"500\" height=\"250\" srcset=\"https://example.org/500.jpg 500w, https://example.org/1500.jpg 1500w,",
+        "https://example.org/900.jpg 900w\"></a><figcaption>In the kitchen</figcaption></figure>"
+      ],
+      "blocks": ["images https://example.org/900.jpg 500x250 large https://example.org/1500.jpg (In the kitchen)"]
+    },
+    {
+      "name": "Joins the images of an old gallery",
+      "html": [
+        "<div><dl><dt><img src=\"https://example.org/a.jpg\"></dt><dd>One</dd></dl><br><dl><dt><img src=\"https://example.org/b.jpg\"></dt></dl></div>"
+      ],
+      "blocks": ["images https://example.org/a.jpg 4x3 (One); https://example.org/b.jpg 4x3"]
+    },
+    {
+      "name": "Joins the images of a new gallery",
+      "html": [
+        "<figure><figure><img src=\"https://example.org/c.jpg\"></figure><ul><li><img src=\"https://example.org/d.jpg\"></li></ul></figure>"
+      ],
+      "blocks": ["images https://example.org/c.jpg 4x3; https://example.org/d.jpg 4x3"]
+    },
+    {
+      "name": "Moves an image in front of its text",
+      "html": ["<p><img src=\"https://example.org/e.jpg\">Text</p>"],
+      "blocks": ["images https://example.org/e.jpg 4x3", "Text"]
+    },
+    {
+      "name": "Shows the main photo only once, with its caption",
+      "html": [
+        "<p>Text</p>",
+        "<figure><img src=\"https://example.org/a-300x200.jpg\"><figcaption>Soup</figcaption></figure><img src=\"https://example.org/b.jpg\">",
+        "<p>More</p><img src=\"https://example.org/c.jpg\">"
+      ],
+      "mainPhoto": "https://example.org/a-900x600.jpg",
+      "mainCaption": "Soup",
+      "blocks": ["Text", "images https://example.org/b.jpg 4x3", "More", "images https://example.org/c.jpg 4x3"]
+    },
+    {
+      "name": "Leaves nothing of a block that had only the main photo",
+      "html": [
+        "<p>Text</p>",
+        "<figure><img src=\"https://example.org/a-300x200.jpg\"><figcaption>Soup</figcaption></figure><img src=\"https://example.org/b.jpg\">",
+        "<p>More</p><img src=\"https://example.org/c.jpg\">"
+      ],
+      "mainPhoto": "https://example.org/c.jpg",
+      "blocks": ["Text", "images https://example.org/a-300x200.jpg 4x3 (Soup); https://example.org/b.jpg 4x3", "More"]
+    },
+    {
+      "name": "Keeps all photos if none of them is the main photo",
+      "html": [
+        "<p>Text</p>",
+        "<figure><img src=\"https://example.org/a-300x200.jpg\"><figcaption>Soup</figcaption></figure><img src=\"https://example.org/b.jpg\">",
+        "<p>More</p><img src=\"https://example.org/c.jpg\">"
+      ],
+      "mainPhoto": "https://example.org/d.jpg",
+      "blocks": [
+        "Text",
+        "images https://example.org/a-300x200.jpg 4x3 (Soup); https://example.org/b.jpg 4x3",
+        "More",
+        "images https://example.org/c.jpg 4x3"
+      ]
+    },
+    {
+      "name": "Links to videos on YouTube and leaves out other frames",
+      "html": [
+        "<figure><iframe title=\"Trailer\" src=\"https://www.youtube.com/embed/a-B_1?feature=oembed\"></iframe>",
+        "</figure><iframe src=\"https://example.org/form\"></iframe>",
+        "<p><iframe title=\"All\" src=\"https://www.youtube.com/embed/videoseries?list=PL-1\"></iframe>Text</p>"
+      ],
+      "blocks": [
+        "video Trailer https://www.youtube.com/watch?v=a-B_1",
+        "video All https://www.youtube.com/playlist?list=PL-1",
+        "Text"
+      ]
+    }
+  ]
+}

@@ -80,9 +80,8 @@ fun ArticleScreen(
         scrollState = listState,
         actions = {
             if (article != null) {
-                rememberShareArticle()?.let { share ->
-                    TooltipIconButton(Res.drawable.share, Res.string.action_share, onClick = { share(article) })
-                }
+                val share = rememberShareArticle()
+                TooltipIconButton(Res.drawable.share, Res.string.action_share, onClick = { share(article) })
             }
         },
     ) { padding, _ ->
@@ -151,14 +150,13 @@ private fun LoadedArticle(
 
 /** The text that [load] returns as HTML. Another [key] or [attempt] loads it again. */
 @Composable
-internal fun contentState(key: Any, attempt: Int, mainPhoto: Photo?, load: suspend () -> String?): State<Content> {
-    return produceState<Content>(Content.Loading, key, attempt) {
+internal fun contentState(key: Any, attempt: Int, mainPhoto: Photo?, load: suspend () -> String?): State<Content> =
+    produceState<Content>(Content.Loading, key, attempt) {
         value = Content.Loading
         val html = load()
         value = if (html == null) Content.Failed
         else Content.Loaded(withContext(Dispatchers.Default) { articleContent(html, mainPhoto) })
     }
-}
 
 /** The same shape for all, so the title is always at the same position. */
 private val Article.mainPhoto: Photo?

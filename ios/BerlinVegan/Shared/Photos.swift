@@ -73,9 +73,12 @@ struct PhotoButton: View {
     var body: some View {
         let url = photos[index].url
         let loader = ImageLoader.shared
-        let image = loaded ?? loader.known(url, maxPixels: ImageLoader.pagePixels)
+        let image =
+            loaded ?? loader.known(url, maxPixels: ImageLoader.pagePixels)
             ?? loader.known(photos[index].previewURL, maxPixels: ImageLoader.rowPixels)
-        Button { pagePhotos?.open(photos, at: index) } label: {
+        Button {
+            pagePhotos?.open(photos, at: index)
+        } label: {
             PagePhoto(image: image) {
                 pagePhotos?.add($0, at: index)
             }

@@ -65,11 +65,14 @@ public struct ArticlesRepository: Sendable {
         let storedText = stored.map { String(decoding: $0.content, as: UTF8.self) }
         if let storedText, stored?.version == article.modified { return storedText }
 
-        guard let content = await awaitIgnoringErrors("Loading \(name)", { try await loadText("posts/\(article.id)") }) else {
+        guard let content = await awaitIgnoringErrors("Loading \(name)", { try await loadText("posts/\(article.id)") })
+        else {
             guard let storedText else { throw AppError("\(name) is not available") }
             return storedText
         }
-        ignoringErrors("Storing \(name)") { try files.writeVersioned(name, version: article.modified, Data(content.utf8)) }
+        ignoringErrors("Storing \(name)") {
+            try files.writeVersioned(name, version: article.modified, Data(content.utf8))
+        }
         return content
     }
 

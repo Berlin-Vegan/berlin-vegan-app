@@ -226,7 +226,7 @@ internal fun HomeScreen(
                         )
                     }
                 }
-            } else if (isLocating || position != null && isLoadingPlaces) {
+            } else if (isLocating || (position != null && isLoadingPlaces)) {
                 heading(Res.string.open_nearby)
                 items(PLACE_COUNT, key = { "place-placeholder-$it" }) { PlacePlaceholder() }
             } else if (hasAskedForLocation && locationState.hasProblem) {

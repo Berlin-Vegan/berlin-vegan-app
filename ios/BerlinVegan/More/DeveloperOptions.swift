@@ -129,25 +129,39 @@ struct DeveloperView: View {
         @Bindable var options = model.developer
         PageList {
             Section {
-                Setting(title: .developerLanguage, icon: "translate", choices: Language.allCases.map {
-                    Choice(value: $0, label: $0.label, symbol: $0.code.map { .text($0.uppercased()) } ?? .icon("iphone"))
-                }, selection: $options.language)
-                Setting(title: .developerDate, icon: "calendar", choices: [
-                    Choice(value: false, label: .developerDateToday, symbol: .icon("calendar.badge.clock")),
-                    Choice(value: true, label: .developerDateWorldVeganDay, symbol: .icon("leaf")),
-                ], selection: $options.isWorldVeganDay)
-                Setting(title: .developerTimeOfDay, icon: "sparkles", choices: TimeOfDay.allCases.map {
-                    Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
-                }, selection: $options.timeOfDay)
-                Setting(title: .developerDesign, icon: "paintpalette", choices: Design.allCases.map {
-                    Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
-                }, selection: $options.design)
-                Setting(title: .developerTitle, icon: "house", choices: HomeTitleStyle.allCases.enumerated().map {
-                    Choice(value: $1, label: $1.label, symbol: .text("\($0 + 1)"))
-                }, selection: $options.homeTitle)
+                Setting(
+                    title: .developerLanguage, icon: "translate",
+                    choices: Language.allCases.map {
+                        Choice(
+                            value: $0, label: $0.label,
+                            symbol: $0.code.map { .text($0.uppercased()) } ?? .icon("iphone"))
+                    }, selection: $options.language)
+                Setting(
+                    title: .developerDate, icon: "calendar",
+                    choices: [
+                        Choice(value: false, label: .developerDateToday, symbol: .icon("calendar.badge.clock")),
+                        Choice(value: true, label: .developerDateWorldVeganDay, symbol: .icon("leaf")),
+                    ], selection: $options.isWorldVeganDay)
+                Setting(
+                    title: .developerTimeOfDay, icon: "sparkles",
+                    choices: TimeOfDay.allCases.map {
+                        Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
+                    }, selection: $options.timeOfDay)
+                Setting(
+                    title: .developerDesign, icon: "paintpalette",
+                    choices: Design.allCases.map {
+                        Choice(value: $0, label: $0.label, symbol: .icon($0.icon))
+                    }, selection: $options.design)
+                Setting(
+                    title: .developerTitle, icon: "house",
+                    choices: HomeTitleStyle.allCases.enumerated().map {
+                        Choice(value: $1, label: $1.label, symbol: .text("\($0 + 1)"))
+                    }, selection: $options.homeTitle)
                 // A preview of the choice.
                 HomeTitle(style: options.homeTitle)
-            } footer: { Text(.developerText).foregroundStyle(Color(.muted)) }
+            } footer: {
+                Text(.developerText).foregroundStyle(Color(.muted))
+            }
         }
         .navigationTitle(.developer)
         .navigationBarTitleDisplayMode(.inline)
@@ -195,7 +209,9 @@ private struct Setting<Value: Hashable>: View {
                     Text(selected.label).font(.subheadline).foregroundStyle(Color(.muted))
                 }
             }
-        } icon: { Image(systemName: icon).foregroundStyle(.tint) }
+        } icon: {
+            Image(systemName: icon).foregroundStyle(.tint)
+        }
         .accessibilityHidden(true)
     }
 
@@ -207,7 +223,9 @@ private struct Setting<Value: Hashable>: View {
                 case .text(let text): Text(text).accessibilityLabel(Text(choice.label))
                 }
             }
-        } label: { Text(title) }
+        } label: {
+            Text(title)
+        }
         .pickerStyle(.segmented)
         .labelsHidden()
         .frame(width: 48 * CGFloat(choices.count))

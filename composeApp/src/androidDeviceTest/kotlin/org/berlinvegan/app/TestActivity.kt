@@ -133,6 +133,7 @@ class TestActivity : ComponentActivity() {
                 articlesRepository = ArticlesRepository(files, client),
                 searchFiles = files,
                 version = "1.2.3",
+                system = "Android",
             )
         }
     }

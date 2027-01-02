@@ -127,7 +127,8 @@ struct CalendarReader {
         guard let startProperty = entry.properties["DTSTART"] else { throw AppError("\(uid) has no start") }
         let start = try startProperty.time()
         let isAllDay = startProperty.value.utf8.count == CalendarTime.dayLength
-        let givenEnd = try entry.properties["DTEND"]?.time()
+        let givenEnd =
+            try entry.properties["DTEND"]?.time()
             ?? (isAllDay ? start.date.adding(.day, 1).at(.midnight) : start)
         let end = max(start, givenEnd)
         // Most entries are over. Reading their long descriptions would take most of the time.
@@ -151,9 +152,10 @@ struct CalendarReader {
 
     private func dates(of series: Series) -> [Event] {
         let first = series.first
-        let starts = ignoringErrors("Reading the rule \(series.rule) of \(first.title)") {
-            try RecurrenceRule(series.rule).dates(from: first.start, until: until)
-        } ?? []
+        let starts =
+            ignoringErrors("Reading the rule \(series.rule) of \(first.title)") {
+                try RecurrenceRule(series.rule).dates(from: first.start, until: until)
+            } ?? []
         let missing = series.exceptions.union(replacedDates[series.uid] ?? [])
         let duration = first.duration
         return starts.filter { !missing.contains($0) }.compactMap { start in
@@ -192,7 +194,9 @@ extension CalendarReader.Property {
     }
 
     private func zone() throws -> TimeZone? {
-        guard let parameter = parameters.split(separator: ";").first(where: { $0.hasPrefix("TZID=") }) else { return nil }
+        guard let parameter = parameters.split(separator: ";").first(where: { $0.hasPrefix("TZID=") }) else {
+            return nil
+        }
         let name = parameter.dropFirst("TZID=".count).filter { $0 != "\"" }
         guard let zone = TimeZone(identifier: name) else { throw AppError("Unknown time zone \(name)") }
         return zone
@@ -210,7 +214,7 @@ struct CalendarTime {
     init?(_ text: String) {
         let parts = text.split(separator: "T", omittingEmptySubsequences: false)
         guard let day = parts[0].pairs(), day.count == 4,
-              let date = LocalDate(checking: day[0] * 100 + day[1], day[2], day[3])
+            let date = LocalDate(checking: day[0] * 100 + day[1], day[2], day[3])
         else { return nil }
         isUTC = text.hasSuffix("Z")
         isDay = parts.count == 1
@@ -218,7 +222,7 @@ struct CalendarTime {
             value = date.at(.midnight)
         } else {
             guard parts.count == 2, let numbers = parts[1].dropLast(isUTC ? 1 : 0).pairs(), numbers.count == 3,
-                  let time = LocalTime(checking: numbers[0], numbers[1], numbers[2])
+                let time = LocalTime(checking: numbers[0], numbers[1], numbers[2])
             else { return nil }
             value = date.at(time)
         }
