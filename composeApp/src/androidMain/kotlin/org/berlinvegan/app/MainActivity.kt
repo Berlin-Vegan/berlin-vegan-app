@@ -1,6 +1,7 @@
 package org.berlinvegan.app
 
 import android.graphics.Color
+import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.View
@@ -47,6 +48,7 @@ class MainActivity : ComponentActivity() {
                 articlesRepository = articles,
                 searchFiles = localFiles,
                 version = version,
+                system = "Android ${Build.VERSION.RELEASE}",
                 // Only the app for testers has them.
                 hasDeveloperOptions = packageName != ID_IN_STORE,
                 onReady = { isReady = true },

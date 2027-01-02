@@ -25,7 +25,9 @@ struct DayStrip: View {
             LazyHStack(spacing: 4) {
                 ForEach(allDays, id: \.self) { day in
                     let count = eventCounts[day] ?? 0
-                    Button { onSelect(day) } label: {
+                    Button {
+                        onSelect(day)
+                    } label: {
                         DayCell(
                             day: day, today: today, isSelected: day == currentDay, eventCount: count,
                             label: day == today ? String(inAppLanguage: .todayShort) : day.shortWeekday,
@@ -85,7 +87,9 @@ private struct ReportsDay: ViewModifier {
     func body(content: Content) -> some View {
         // A heading that is almost at the top already counts.
         let limit = position.top + 60
-        content.onGeometryChange(for: Bool.self) { $0.frame(in: .global).minY <= limit } action: { isAtTop in
+        content.onGeometryChange(for: Bool.self) {
+            $0.frame(in: .global).minY <= limit
+        } action: { isAtTop in
             let current = position.day ?? day
             // Below the top, a heading belongs to the next day, but an event can still belong to the current one.
             let new = isAtTop ? max(current, day) : min(current, isHeading ? day.adding(.day, -1) : day)

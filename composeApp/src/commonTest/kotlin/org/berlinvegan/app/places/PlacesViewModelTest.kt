@@ -30,12 +30,14 @@ class PlacesViewModelTest {
     private val files = MemoryStore()
     private var isOnline = true
 
-    private val client = HttpClient(MockEngine { request ->
-        val isGastro = request.url.encodedPath.endsWith("/GastroLocations.json")
-        val json = if (isGastro) placeJson("restaurant", "Cafe") else placeJson("shop", "foods")
-        if (isOnline) respond(json, headers = headersOf(HttpHeaders.LastModified, "yesterday"))
-        else respondError(HttpStatusCode.ServiceUnavailable)
-    })
+    private val client = HttpClient(
+        MockEngine { request ->
+            val isGastro = request.url.encodedPath.endsWith("/GastroLocations.json")
+            val json = if (isGastro) placeJson("restaurant", "Cafe") else placeJson("shop", "foods")
+            if (isOnline) respond(json, headers = headersOf(HttpHeaders.LastModified, "yesterday"))
+            else respondError(HttpStatusCode.ServiceUnavailable)
+        },
+    )
 
     private fun placeJson(id: String, tag: String) = """
         [{"id":"$id","name":"$id","street":"Teststr. 1","cityCode":"10999","city":"Berlin",
@@ -103,7 +105,6 @@ class PlacesViewModelTest {
         assertEquals(2, state.places.size)
     }
 
-    /** The web version can be open in two tabs, which share the stored files. */
     @Test
     fun keepsFavoritesFromTwoOpenApps() = runTest {
         val first = newViewModel().apply { awaitLoaded() }

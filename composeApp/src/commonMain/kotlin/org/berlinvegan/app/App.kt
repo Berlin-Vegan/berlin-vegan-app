@@ -193,6 +193,7 @@ fun App(
     articlesRepository: ArticlesRepository,
     searchFiles: FileStore,
     version: String,
+    system: String,
     hasDeveloperOptions: Boolean = true,
     onReady: () -> Unit = {},
     onDesignChange: (isDark: Boolean) -> Unit = {},
@@ -390,6 +391,7 @@ fun App(
                             detailPage<AboutRoute>(navController) { _, onBack ->
                                 AboutScreen(
                                     version = version,
+                                    system = system,
                                     isNight = developerOptions.isNight(now),
                                     onOpenPage = { openPage(WebsitePageRoute(it.name)) },
                                     onOpenMapSources = { openPage(MapSourcesRoute) },

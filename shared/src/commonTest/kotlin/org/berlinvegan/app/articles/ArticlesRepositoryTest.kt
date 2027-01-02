@@ -43,29 +43,31 @@ class ArticlesRepositoryTest {
 
     private val repository = ArticlesRepository(
         files,
-        HttpClient(MockEngine { request ->
-            val parameters = request.url.parameters
-            val path = request.url.encodedPath.substringAfter("/wp/v2/")
-            mutex.withLock { requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim() }
-            when {
-                !isOnline || (path == "media" && !areImagesOnline) || (path == "users" && !areAuthorsOnline) ->
-                    respondError(HttpStatusCode.ServiceUnavailable)
-                path == "media" -> respond(
-                    """[{"id":7,"source_url":"original-7","media_details":{"sizes":{
+        HttpClient(
+            MockEngine { request ->
+                val parameters = request.url.parameters
+                val path = request.url.encodedPath.substringAfter("/wp/v2/")
+                mutex.withLock { requests += "$path ${parameters["page"] ?: parameters["include"] ?: ""}".trim() }
+                when {
+                    !isOnline || (path == "media" && !areImagesOnline) || (path == "users" && !areAuthorsOnline) ->
+                        respondError(HttpStatusCode.ServiceUnavailable)
+                    path == "media" -> respond(
+                        """[{"id":7,"source_url":"original-7","media_details":{"sizes":{
                         "medium":{"source_url":"medium-7"},"thumbnail":{"source_url":"small-7"}}}},
                         {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]""",
-                )
-                path == "users" -> respond("""[{"id":2,"name":"Kim"},{"id":3,"name":"Alex"}]""")
-                path == "posts" && parameters["page"] == "1" ->
-                    respond("[${post(3, "Eat &#038; drink", 7)}]", headers = headersOf("X-WP-TotalPages", "2"))
-                // Post 3 comes twice, as if somebody had published another one between the two requests.
-                path == "posts" -> respond(
-                    listOf(post(3, "Eat", 7), post(2, "Walk", newestImage), post(1, "Old", 0)).toString(),
-                    headers = headersOf("X-WP-TotalPages", "2"),
-                )
-                else -> respond("""{"content":{"rendered":"<p>First</p>\n<p>Second</p>"}}""")
-            }
-        }),
+                    )
+                    path == "users" -> respond("""[{"id":2,"name":"Kim"},{"id":3,"name":"Alex"}]""")
+                    path == "posts" && parameters["page"] == "1" ->
+                        respond("[${post(3, "Eat &#038; drink", 7)}]", headers = headersOf("X-WP-TotalPages", "2"))
+                    // Post 3 comes twice, as if somebody had published another one between the two requests.
+                    path == "posts" -> respond(
+                        listOf(post(3, "Eat", 7), post(2, "Walk", newestImage), post(1, "Old", 0)).toString(),
+                        headers = headersOf("X-WP-TotalPages", "2"),
+                    )
+                    else -> respond("""{"content":{"rendered":"<p>First</p>\n<p>Second</p>"}}""")
+                }
+            },
+        ),
     )
 
     @Test

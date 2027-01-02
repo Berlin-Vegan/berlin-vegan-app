@@ -28,11 +28,9 @@ final class AppModel {
         ]
     }
 
-    init() {
-        let directory = URL.applicationSupportDirectory
+    init(directory: URL = .applicationSupportDirectory, client: HTTPClient = .live()) {
         let userData = FileStore(directory: directory.appending(path: "user"))
         let downloads = FileStore(directory: directory.appending(path: "downloads"), isInBackup: false)
-        let client = HTTPClient.live()
 
         places = PlacesModel(
             repository: PlacesRepository(files: downloads, client: client),

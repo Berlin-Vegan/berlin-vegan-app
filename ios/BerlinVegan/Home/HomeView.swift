@@ -126,12 +126,18 @@ struct HomeView: View {
                             PlaceLink(place: place).modifier(SlidingIn(index: index, isActive: hasJustFound))
                         }
                     }
-                } header: { SectionHeader(title: .openNearby) }
+                } header: {
+                    SectionHeader(title: .openNearby)
+                }
                 .headerProminence(.increased)
             }
         } else if isPermitted {
-            Section { Text(.locationNotFound) } header: { SectionHeader(title: .openNearby) }
-                .headerProminence(.increased)
+            Section {
+                Text(.locationNotFound)
+            } header: {
+                SectionHeader(title: .openNearby)
+            }
+            .headerProminence(.increased)
         }
     }
 
@@ -144,7 +150,9 @@ struct HomeView: View {
                 ForEach(next) { event in
                     PageLink(route: .event(event.id)) { EventRow(event: event, showsDay: true) }
                 }
-            } header: { SectionLink(title: .nextEvents, action: .allEvents, section: .events) }
+            } header: {
+                SectionLink(title: .nextEvents, action: .allEvents, section: .events)
+            }
             .headerProminence(.increased)
         }
     }
@@ -158,7 +166,9 @@ struct HomeView: View {
                     ForEach(0..<articleCount, id: \.self) { PlaceholderRow(kind: $0 == 0 ? .largeArticle : .article) }
                 }
                 ForEach(newest) { ArticleLink(article: $0, isLarge: $0.id == newest.first?.id) }
-            } header: { SectionLink(title: .newArticles, action: .allArticles, section: .magazine) }
+            } header: {
+                SectionLink(title: .newArticles, action: .allArticles, section: .magazine)
+            }
             .headerProminence(.increased)
         }
     }
@@ -211,10 +221,13 @@ private struct MapCard: View {
     var body: some View {
         let places = model.places.state.places
         let newCount = places.count { $0.isNew(on: model.today) }
-        Button { router.section = .map } label: {
+        Button {
+            router.section = .map
+        } label: {
             HStack(spacing: 16) {
                 VStack(alignment: .leading, spacing: 6) {
-                    let layout = textSize.isAccessibilitySize
+                    let layout =
+                        textSize.isAccessibilitySize
                         ? AnyLayout(VStackLayout(alignment: .leading)) : AnyLayout(HStackLayout())
                     layout {
                         Text(.placeCount(places.count))

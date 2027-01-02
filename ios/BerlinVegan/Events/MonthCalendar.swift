@@ -47,7 +47,9 @@ struct MonthCalendar: View {
     }
 
     private func arrow(_ symbol: String, _ label: LocalizedStringResource, to month: LocalDate) -> some View {
-        Button { show(month) } label: {
+        Button {
+            show(month)
+        } label: {
             Label(label, systemImage: symbol)
                 .labelStyle(.iconOnly)
                 .fontWeight(.semibold)
@@ -105,7 +107,9 @@ struct MonthCalendar: View {
     }
 
     private func cell(_ day: LocalDate) -> some View {
-        Button { selectedDay = day } label: {
+        Button {
+            selectedDay = day
+        } label: {
             DayCell(
                 day: day, today: days.lowerBound, isSelected: day == selectedDay, eventCount: eventCounts[day] ?? 0
             )

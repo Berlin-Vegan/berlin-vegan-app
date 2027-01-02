@@ -24,8 +24,8 @@ extension String {
     /// Google sends clicks through its own server first. A broken address stays as it is.
     fileprivate func withoutGoogleRedirect() -> String {
         guard hasPrefix("https://www.google.com/url?"),
-              let items = URLComponents(string: self, encodingInvalidCharacters: false)?.queryItems,
-              let target = items.first(where: { $0.name == "q" })?.value
+            let items = URLComponents(string: self, encodingInvalidCharacters: false)?.queryItems,
+            let target = items.first(where: { $0.name == "q" })?.value
         else { return self }
         return target
     }

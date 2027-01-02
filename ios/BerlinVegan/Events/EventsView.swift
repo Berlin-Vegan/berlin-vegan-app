@@ -34,7 +34,9 @@ struct EventsView: View {
                 Picker(selection: $showsMonth) {
                     Text(.viewList).tag(false)
                     Text(.viewMonth).tag(true)
-                } label: { Text(.tabEvents) }
+                } label: {
+                    Text(.tabEvents)
+                }
                 .pickerStyle(.segmented)
                 .fixedSize()
             }

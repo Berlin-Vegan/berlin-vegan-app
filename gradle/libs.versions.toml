@@ -22,19 +22,11 @@ kotlinx-serialization = "1.13.0"
 ksoup = "0.2.6"
 ktor = "3.6.3"
 lib-recur = "0.17.1"
-# npm packages for the browser
-ical-js = "2.2.1"
-js-joda-timezone = "3.2.1"
-# Safe versions of npm packages that others bring along, see build.gradle.kts
-npm-diff = "8.0.3"
-npm-glob = "15.0.19"
-npm-minimatch = "11.0.30"
-npm-serialize-javascript = "7.1.7"
-npm-ws = "8.23.4"
 coil = "3.6.3"
 zoomable = "2.17.0"
 aboutlibraries = "15.3.0"
 maplibre-compose = "0.20.0"
+ktlint = "1.8.0"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
@@ -55,20 +47,20 @@ kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serializa
 ksoup = { module = "com.fleeksoft.ksoup:ksoup", version.ref = "ksoup" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
-ktor-client-js = { module = "io.ktor:ktor-client-js", version.ref = "ktor" }
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 lib-recur = { module = "org.dmfs:lib-recur", version.ref = "lib-recur" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
-coil-network-ktor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 coil-network-okhttp = { module = "io.coil-kt.coil3:coil-network-okhttp", version.ref = "coil" }
 zoomable = { module = "net.engawapg.lib:zoomable", version.ref = "zoomable" }
 aboutlibraries-compose = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
 maplibre-compose = { module = "org.maplibre.compose:maplibre-compose", version.ref = "maplibre-compose" }
 maplibre-compose-runtime-opengl-android = { module = "org.maplibre.compose:maplibre-compose-runtime-opengl-android", version.ref = "maplibre-compose" }
+ktlint-cli = { module = "com.pinterest.ktlint:ktlint-cli", version.ref = "ktlint" }
 
 [plugins]
 playPublisher = { id = "com.github.triplet.play", version.ref = "play-publisher" }
 androidApplication = { id = "com.android.application", version.ref = "agp" }
+androidLint = { id = "com.android.lint", version.ref = "agp" }
 androidKotlinMultiplatformLibrary = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlinSerialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }

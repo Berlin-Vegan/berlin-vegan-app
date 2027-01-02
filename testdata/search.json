@@ -1,0 +1,19 @@
+{
+  "cases": [
+    {
+      "text": "Café Öz\nWeserstraße 1, 12045 Berlin\nTürkische Küche",
+      "finds": ["", "cafe", "CAFÉ oz", "weserstrasse cafe ", "turkisch", "küche 12045"],
+      "misses": ["sushi", "cafe sushi"]
+    },
+    {
+      "text": "Smørrebrød & Crème brûlée, Şiş und Soğan, Piñata",
+      "finds": ["smorrebrod", "creme brulee", "sis sogan", "pinata"],
+      "misses": ["creme pinatas"]
+    },
+    {
+      "text": "Let’s grow",
+      "finds": ["let's", "LET’S"],
+      "misses": ["lets"]
+    }
+  ]
+}

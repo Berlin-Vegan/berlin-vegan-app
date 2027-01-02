@@ -8,7 +8,7 @@ let package = Package(
     products: [.library(name: "BerlinVeganCore", targets: ["BerlinVeganCore"])],
     dependencies: [
         // Reads the HTML of the articles.
-        .package(url: "https://github.com/scinfu/SwiftSoup.git", exact: "2.15.1"),
+        .package(url: "https://github.com/scinfu/SwiftSoup.git", exact: "2.15.1")
     ],
     targets: [
         .target(name: "BerlinVeganCore", dependencies: ["SwiftSoup"]),

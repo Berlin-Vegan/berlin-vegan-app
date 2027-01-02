@@ -45,12 +45,22 @@ private struct EventDetails: View {
                     Text(event.start.date.textWithWeekday(today: model.today))
                     Text(event.timeText(today: model.today)).foregroundStyle(Color(.muted))
                 }
-            } header: { GroupHeader(title: .eventTime) }
+            } header: {
+                GroupHeader(title: .eventTime)
+            }
             if let location = event.location {
-                Section { Text(location).textSelection(.enabled) } header: { GroupHeader(title: .eventLocation) }
+                Section {
+                    Text(location).textSelection(.enabled)
+                } header: {
+                    GroupHeader(title: .eventLocation)
+                }
             }
             if let address = event.websitePage, let url = safeURL(address) {
-                Section { Link(address, destination: url) } header: { GroupHeader(title: .eventOrganizer) }
+                Section {
+                    Link(address, destination: url)
+                } header: {
+                    GroupHeader(title: .eventOrganizer)
+                }
             }
             if let description = event.description {
                 Section { Text(AttributedString(FormattedText(linking: description))).textSelection(.enabled) }

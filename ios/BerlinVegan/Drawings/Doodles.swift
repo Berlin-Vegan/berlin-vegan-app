@@ -81,7 +81,8 @@ extension Drawing {
         legs(step, height: 7, width: 3.4, Color(rgb: 0xC4586B), [-8, -3, 5, 9])
         let tail = Path {
             $0.addArc(
-                center: CGPoint(x: -16, y: -15), radius: 2.6, startAngle: .zero, endAngle: .degrees(286), clockwise: false
+                center: CGPoint(x: -16, y: -15), radius: 2.6, startAngle: .zero, endAngle: .degrees(286),
+                clockwise: false
             )
         }
         context.stroke(tail, with: .color(dark), lineWidth: 1.6)

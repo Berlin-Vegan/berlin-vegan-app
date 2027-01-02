@@ -70,7 +70,8 @@ public struct OpeningHours: Hashable, Sendable {
 
         // A bar that closes at 02:00 is still open from the day before.
         if let lastNight = days[now.date.adding(.day, -1).weekday],
-           lastNight.end < lastNight.start, now.time < lastNight.end {
+            lastNight.end < lastNight.start, now.time < lastNight.end
+        {
             return .open(until: lastNight.end)
         }
         guard let today = days[now.date.weekday] else { return .closed(opensAt: nil) }

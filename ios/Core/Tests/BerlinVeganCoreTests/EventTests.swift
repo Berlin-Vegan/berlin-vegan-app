@@ -2,19 +2,10 @@ import Foundation
 import Testing
 @testable import BerlinVeganCore
 
-private let from = LocalDateTime(2026, 12, 26, 0, 0)
-private let until = LocalDateTime(2027, 12, 26, 0, 0)
-
 private func calendar(_ events: [String]) -> String {
     let parts = events.map { "BEGIN:VEVENT\n\($0)\nEND:VEVENT\n" }
     return "BEGIN:VCALENDAR\n\(parts.joined())END:VCALENDAR\n"
 }
-
-private func readText(_ text: String) throws -> [Event] {
-    try CalendarReader.events(in: Data(text.utf8), from: from, until: until)
-}
-
-private func read(_ events: String...) throws -> [Event] { try readText(calendar(events)) }
 
 private func event(
     _ id: String, _ title: String = "", _ start: LocalDateTime, _ end: LocalDateTime,
@@ -25,163 +16,59 @@ private func event(
     )
 }
 
-extension [Event] {
-    fileprivate var starts: [String] { map(\.start.description) }
-}
-
+/// The cases are in `testdata/calendar.json`. The Android app has to pass them too.
 struct CalendarReaderTests {
-    @Test func convertsTimesToBerlin() throws {
-        let events = try read(
-            """
-            UID:winter
-            SUMMARY:Winter
-            DTSTART:20270115T180000Z
-            DTEND:20270115T200000Z
-            """,
-            """
-            UID:summer
-            SUMMARY:Summer
-            DTSTART:20270715T180000Z
-            DTEND:20270715T200000Z
-            """,
-            """
-            UID:london
-            SUMMARY:London
-            DTSTART;TZID="Europe/London":20270801T180000
-            DTEND;TZID=Europe/London:20270801T200000
-            """
-        )
-        #expect(events.starts == ["2027-01-15T19:00", "2027-07-15T20:00", "2027-08-01T19:00"])
-        #expect(events[0].end == LocalDateTime(2027, 1, 15, 21, 0))
+    private struct Cases: Decodable {
+        let from: LocalDateTime
+        let until: LocalDateTime
+        let cases: [Case]
+    }
+
+    /// Each event is a list of lines.
+    private struct Case: Decodable {
+        let name: String
+        let events: [[String]]
+        let expected: [Expected]
+    }
+
+    private struct Expected: Decodable, Equatable {
+        let title: String
+        let start: LocalDateTime
+        let end: LocalDateTime
+        let isAllDay: Bool?
+        let location: String?
+        let description: String?
+        let website: String?
+    }
+
+    private let cases: Cases
+
+    init() throws { cases = try testData("calendar.json") }
+
+    private func read(_ text: String) throws -> [Event] {
+        try CalendarReader.events(in: Data(text.utf8), from: cases.from, until: cases.until)
     }
 
     /// Google ends lines with both characters.
     @Test(arguments: ["\n", "\r\n"])
-    func readsFoldedLinesAndEscapedText(lineBreak: String) throws {
-        let text = calendar([
-            #"""
-            UID:1
-            SUMMARY:Küfa\, Musik
-              und mehr
-            LOCATION:Teststr. 1\, 10117 Berlin
-            DTSTART:20270115T180000Z
-            DESCRIPTION:<a href="https://www.google.com/url?q=https://example.org/%23a&amp\;sa=D">https://example.org</a>
-            BEGIN:VALARM
-            DESCRIPTION:Reminder
-            END:VALARM
-            """#,
-        ])
-        let event = try #require(try readText(text.replacing("\n", with: lineBreak)).first)
-        #expect(event.title == "Küfa, Musik und mehr")
-        #expect(event.location == "Teststr. 1, 10117 Berlin")
-        #expect(event.website == "https://example.org/#a")
-        #expect(event.description == nil)
-    }
-
-    @Test func readsParametersInQuotes() throws {
-        let events = try read("""
-            UID:london
-            SUMMARY;ALTREP="https://example.org/a;b":Tea: at five
-            DTSTART;TZID="Europe/London":20270801T180000
-            """)
-        #expect(events.map(\.title) == ["Tea: at five"])
-        #expect(events.starts == ["2027-08-01T19:00"])
-    }
-
-    /// Some descriptions in the real calendars contain this character.
-    @Test func readsTextWithTheLineSeparatorOfUnicode() throws {
-        let events = try read("""
-            UID:1
-            SUMMARY:Brunch
-            DTSTART:20270115T180000Z
-            DESCRIPTION:Bring a cake\u{2028}and friends
-            """)
-        #expect(events.map(\.description) == ["Bring a cake\u{2028}and friends"])
-    }
-
-    @Test func repeatsAtTheSameLocalTimeWithoutExceptions() throws {
-        let events = try read("""
-            UID:1
-            SUMMARY:Brunch
-            DTSTART;TZID=Europe/Berlin:20250316T110000
-            DTEND;TZID=Europe/Berlin:20250316T140000
-            RRULE:FREQ=MONTHLY;UNTIL=20270531T215959Z;BYDAY=3SU
-            EXDATE;TZID=Europe/Berlin:20270221T110000
-            """)
-        #expect(events.starts == ["2027-01-17T11:00", "2027-03-21T11:00", "2027-04-18T11:00", "2027-05-16T11:00"])
-        #expect(events[2].end == LocalDateTime(2027, 4, 18, 14, 0))
-    }
-
-    @Test func replacesMovedAndCancelledDates() throws {
-        let events = try read(
-            """
-            UID:1
-            SUMMARY:Moved
-            RECURRENCE-ID;TZID=Europe/Berlin:20270108T190000
-            DTSTART;TZID=Europe/Berlin:20270109T200000
-            """,
-            """
-            UID:1
-            SUMMARY:Weekly
-            DTSTART;TZID=Europe/Berlin:20270101T190000
-            RRULE:FREQ=WEEKLY;COUNT=4
-            """,
-            """
-            UID:1
-            SUMMARY:Weekly
-            STATUS:CANCELLED
-            RECURRENCE-ID;TZID=Europe/Berlin:20270115T190000
-            DTSTART;TZID=Europe/Berlin:20270115T190000
-            """
-        )
-        #expect(events.starts == ["2027-01-01T19:00", "2027-01-09T20:00", "2027-01-22T19:00"])
-        #expect(events[1].title == "Moved")
-    }
-
-    @Test func acceptsDaysAsEndOfARule() throws {
-        let daily = "SUMMARY:Daily\nRRULE:FREQ=DAILY;UNTIL=20270102"
-        #expect(try read("UID:1\nDTSTART:20270101T190000Z\n\(daily)").count == 2)
-        #expect(try read("UID:1\nDTSTART;VALUE=DATE:20270101\n\(daily)").count == 2)
-    }
-
-    @Test func keepsOnlyCurrentEventsOfTheNextYear() throws {
-        let events = try read(
-            "UID:old\nSUMMARY:Old\nDTSTART:20261225T180000Z\nDTEND:20261225T200000Z",
-            "UID:running\nSUMMARY:Exhibition\nDTSTART;VALUE=DATE:20261201\nDTEND;VALUE=DATE:20270110",
-            "UID:typo\nSUMMARY:Typo\nDTSTART:20421221T093000Z\nDTEND:24021221T153000Z"
-        )
-        #expect(events.map(\.title) == ["Exhibition"])
-        #expect(events.first?.lastDay == LocalDate(2027, 1, 9))
-    }
-
-    @Test func skipsOnlyEventsWithMistakes() throws {
-        let events = try read(
-            "UID:no-start\nSUMMARY:No start",
-            "UID:bad-date\nSUMMARY:Bad date\nDTSTART:20271350T180000Z",
-            "UID:short-date\nSUMMARY:Short date\nDTSTART:2027",
-            "UID:bad-rule\nSUMMARY:Bad rule\nDTSTART:20270101T180000Z\nRRULE:FREQ=SOMETIMES",
-            "UID:unknown-rule\nSUMMARY:Unknown\nDTSTART:20270101T180000Z\nRRULE:FREQ=YEARLY;BYWEEKNO=2",
-            "UID:good\nSUMMARY:Good\nDTSTART:20270101T180000Z"
-        )
-        #expect(events.map(\.title) == ["Good"])
+    func readsTheEventsOfACalendar(lineBreak: String) throws {
+        for test in cases.cases {
+            let events = try read(
+                calendar(test.events.map { $0.joined(separator: "\n") })
+                    .replacing("\n", with: lineBreak))
+            let read = events.map {
+                Expected(
+                    title: $0.title, start: $0.start, end: $0.end, isAllDay: $0.isAllDay ? true : nil,
+                    location: $0.location, description: $0.description, website: $0.website
+                )
+            }
+            #expect(read == test.expected, "\(test.name)")
+        }
     }
 
     @Test func rejectsAnIncompleteFile() {
         let text = calendar(["UID:1\nSUMMARY:A\nDTSTART:20270101T180000Z"]).replacing("END:VCALENDAR\n", with: "")
-        #expect(throws: AppError.self) { try readText(text) }
-    }
-
-    @Test func keepsAnEventWithABrokenLink() throws {
-        let events = try read(
-            """
-            UID:broken
-            SUMMARY:Broken
-            DTSTART:20270115T180000Z
-            DESCRIPTION:<a href="https://www.google.com/url?q=https://example.org/100%zz">Link</a>
-            """,
-            "UID:good\nSUMMARY:Good\nDTSTART:20270116T180000Z"
-        )
-        #expect(events.map(\.title) == ["Broken", "Good"])
+        #expect(throws: AppError.self) { try read(text) }
     }
 }
 
@@ -204,9 +91,10 @@ struct EventTests {
         let over = event("over", "", LocalDateTime(2027, 1, 2, 9, 0), LocalDateTime(2027, 1, 2, 11, 0))
         let running = event("running", "", LocalDateTime(2026, 12, 1, 0, 0), LocalDateTime(2027, 2, 1, 0, 0))
         let next = event("next", "", LocalDateTime(2027, 1, 3, 9, 0), LocalDateTime(2027, 1, 3, 11, 0))
-        #expect([over, running, next].upcomingByDay(noon) == [
-            EventDay(day: noon.date, events: [running]), EventDay(day: LocalDate(2027, 1, 3), events: [next]),
-        ])
+        #expect(
+            [over, running, next].upcomingByDay(noon) == [
+                EventDay(day: noon.date, events: [running]), EventDay(day: LocalDate(2027, 1, 3), events: [next]),
+            ])
     }
 
     @Test func putsLongEventsOnEachOfTheirDays() {
@@ -214,9 +102,10 @@ struct EventTests {
         let festival = event("festival", "", LocalDateTime(2026, 12, 30, 0, 0), LocalDateTime(2027, 1, 4, 0, 0))
         // It started yesterday and is still running.
         let party = event("party", "", LocalDateTime(2027, 1, 1, 22, 0), LocalDateTime(2027, 1, 2, 18, 0))
-        #expect([over, festival, party].onEachDay(noon) == [
-            noon.date: [festival, party], LocalDate(2027, 1, 3): [festival],
-        ])
+        #expect(
+            [over, festival, party].onEachDay(noon) == [
+                noon.date: [festival, party], LocalDate(2027, 1, 3): [festival],
+            ])
     }
 
     @Test func findsEventsByTitleLocationAndDescription() {
@@ -277,60 +166,69 @@ struct EventTests {
     }
 }
 
+/// The cases are in `testdata/event-text.json`. The Android app has to pass them too.
 struct EventTextTests {
-    @Test func turnsHTMLIntoText() {
-        let html = """
-            <p><b>Hallo</b> &amp;&nbsp;willkommen</p><br><br><span>„Küfa“ um 19 Uhr</span><br/>\
-            Mehr <a href="https://example.org/a?b=1&amp;c=2" target="_blank"><u>hier</u></a>
-            """
-        #expect(htmlToText(html)
-            == "Hallo & willkommen\n\n„Küfa“ um 19 Uhr\nMehr hier (https://example.org/a?b=1&c=2)")
+    private struct Cases: Decodable { let cases: [Case] }
+
+    private struct Case: Decodable {
+        let name: String
+        let html: String
+        let text: String
     }
 
-    @Test func readsSpecialCharactersButNotInsideAnAddress() {
-        #expect(htmlToText("S&uuml;&szlig; &#8211; https://example.org/?a=1&copy=2")
-            == "Süß – https://example.org/?a=1&copy=2")
+    @Test func turnsHTMLIntoText() throws {
+        let cases: Cases = try testData("event-text.json")
+        for test in cases.cases { #expect(htmlToText(test.html) == test.text, "\(test.name)") }
     }
-
-    @Test func keepsPlainText() { #expect(htmlToText("5 < 6, I <3 Tofu") == "5 < 6, I <3 Tofu") }
 
     @Test func webAddressEndsBeforePunctuation() {
         #expect(webAddress.firstMatch(in: "Siehe https://example.org/a.") == ["https://example.org/a"])
     }
 }
 
+/// The cases are in `testdata/recurrences.json`. The Android app has to pass them too.
 struct RecurrenceRuleTests {
-    private func dates(_ rule: String, until: LocalDate = LocalDate(2028, 1, 1)) throws -> [String] {
-        // A Friday
-        try RecurrenceRule(rule).dates(from: LocalDateTime(2027, 1, 1, 19, 0), until: until.at(.midnight))
-            .map { String($0.date.description.dropFirst(5)) }
+    private struct Cases: Decodable {
+        let start: LocalDateTime
+        let until: LocalDateTime
+        let valid: [Case]
+        let invalid: [String]
     }
 
-    @Test func repeatsDaysAndWeeks() throws {
-        #expect(try dates("FREQ=DAILY;INTERVAL=10;COUNT=3") == ["01-01", "01-11", "01-21"])
-        #expect(try dates("FREQ=WEEKLY;UNTIL=20270115") == ["01-01", "01-08", "01-15"])
-        #expect(try dates("FREQ=WEEKLY;BYDAY=SU,FR;COUNT=4") == ["01-01", "01-03", "01-08", "01-10"])
-        // Whether Sunday belongs to the week before matters here.
-        #expect(try dates("FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,FR;COUNT=3") == ["01-01", "01-03", "01-15"])
-        #expect(try dates("FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=SU,FR;COUNT=3") == ["01-01", "01-10", "01-15"])
+    private struct Case: Decodable {
+        let name: String
+        let rule: String
+        let until: LocalDateTime?
+        let dates: [LocalDate]
     }
 
-    @Test func repeatsMonthsAndYears() throws {
-        #expect(try dates("FREQ=MONTHLY;BYDAY=3SU;COUNT=3") == ["01-17", "02-21", "03-21"])
-        #expect(try dates("FREQ=MONTHLY;BYDAY=-1SU;COUNT=2") == ["01-31", "02-28"])
-        #expect(try dates("FREQ=MONTHLY;BYMONTHDAY=31;COUNT=3") == ["01-31", "03-31", "05-31"])
-        #expect(try dates("FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=2") == ["01-31", "02-28"])
-        #expect(try dates("FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;COUNT=2") == ["01-29", "02-26"])
-        #expect(try dates("FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU") == ["03-28"])
-        #expect(try dates("FREQ=YEARLY", until: LocalDate(2030, 1, 1)) == ["01-01", "01-01", "01-01"])
+    private let cases: Cases
+
+    init() throws { cases = try testData("recurrences.json") }
+
+    @Test func calculatesAllDatesOfARule() throws {
+        for test in cases.valid {
+            let dates = try RecurrenceRule(test.rule).dates(from: cases.start, until: test.until ?? cases.until)
+            #expect(dates == test.dates.map { $0.at(cases.start.time) }, "\(test.name)")
+        }
+    }
+
+    @Test func rejectsInvalidRulesAndThoseForHoursAndSeconds() {
+        for rule in cases.invalid {
+            #expect(throws: AppError.self, "\(rule)") { try RecurrenceRule(rule) }
+        }
     }
 
     /// The dates never come, so the calculation has to stop at the limit.
     @Test func endsWithoutAnyDate() throws {
-        #expect(try dates("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30") == [])
+        let rule = try RecurrenceRule("FREQ=YEARLY;BYMONTH=2;BYMONTHDAY=30")
+        #expect(rule.dates(from: cases.start, until: cases.until).isEmpty)
     }
 
-    @Test(arguments: ["", "FREQ=HOURLY", "FREQ=DAILY;INTERVAL=0", "FREQ=WEEKLY;BYDAY=XX", "FREQ=WEEKLY;BYDAY=2MO"])
+    /// The library of the Android app accepts these.
+    @Test(arguments: [
+        "FREQ=DAILY;INTERVAL=0", "FREQ=WEEKLY;BYDAY=XX", "FREQ=WEEKLY;BYDAY=2MO", "FREQ=YEARLY;BYWEEKNO=2",
+    ])
     func rejectsRulesThatItCannotCalculate(rule: String) {
         #expect(throws: AppError.self) { try RecurrenceRule(rule) }
     }

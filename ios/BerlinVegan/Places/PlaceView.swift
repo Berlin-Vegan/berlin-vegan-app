@@ -41,16 +41,24 @@ private struct PlaceDetails: View {
                 if model.today.isPublicHolidayInBerlin { Hint.holiday }
                 if let status = place.openingHours.status(at: model.now) { OpeningStatusText(status: status) }
                 OpeningTimes(hours: place.openingHours)
-            } header: { GroupHeader(title: .openingHours) }
+            } header: {
+                GroupHeader(title: .openingHours)
+            }
             Section {
                 Text(place.address).textSelection(.enabled)
                 if let transport = place.publicTransport {
                     Label(transport, systemImage: "tram")
                         .accessibilityLabel(Text("\(Text(.publicTransport)): \(transport)"))
                 }
-            } header: { GroupHeader(title: .address) }
+            } header: {
+                GroupHeader(title: .address)
+            }
             if hasSeats || !accessibility.isEmpty || !otherFeatures.isEmpty {
-                Section { goodToKnow } header: { GroupHeader(title: .features) }
+                Section {
+                    goodToKnow
+                } header: {
+                    GroupHeader(title: .features)
+                }
             }
             if place.photos.count > 1 {
                 PhotoRow(photos: place.photos, indices: 1..<place.photos.count)
@@ -151,7 +159,11 @@ private struct OpeningTimes: View {
                 ForEach(hours.grouped(), id: \.firstDay) { days in
                     GridRow {
                         Text(name(of: days))
-                        if let time = days.time { Text(time.text) } else { Text(.closed).foregroundStyle(Color(.muted)) }
+                        if let time = days.time {
+                            Text(time.text)
+                        } else {
+                            Text(.closed).foregroundStyle(Color(.muted))
+                        }
                     }
                     .accessibilityElement(children: .combine)
                 }

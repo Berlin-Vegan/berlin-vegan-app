@@ -42,7 +42,7 @@ actor ImageLoader {
     @concurrent
     private func download(_ address: String, maxPixels: Int) async -> UIImage? {
         guard let url = URL(string: address), let (data, _) = try? await session.data(from: url),
-              let source = CGImageSourceCreateWithData(data as CFData, nil)
+            let source = CGImageSourceCreateWithData(data as CFData, nil)
         else { return nil }
         let options: [CFString: Any] = [
             kCGImageSourceCreateThumbnailFromImageAlways: true,

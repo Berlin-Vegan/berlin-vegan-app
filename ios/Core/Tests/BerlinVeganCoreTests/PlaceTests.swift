@@ -28,12 +28,12 @@ struct PlaceSearchTests {
     private let now = LocalDateTime(2026, 12, 21, 12, 0)
     private let center = Coordinates(latitude: 52.5, longitude: 13.4)
 
-    @Test func findsWordsInAnyOrderAndWithoutAccents() {
+    @Test func findsPlacesByNameAddressDescriptionAndCategory() {
         let place = place("1", name: "Café Öz", categories: [.iceCream], descriptionGerman: "Türkische Küche")
-        for query in ["", "cafe", "CAFÉ oz", "weserstrasse cafe ", "turkisch", "küche 12045", "ice cream"] {
+        for query in ["cafe oz", "weserstrasse", "turkisch", "12045", "ice cream"] {
             #expect(place.matches(query), "\(query)")
         }
-        for query in ["sushi", "cafe sushi"] { #expect(!place.matches(query), "\(query)") }
+        #expect(!place.matches("cafe sushi"))
     }
 
     @Test func combinesFilters() {
@@ -177,28 +177,32 @@ struct OpeningStatusTests {
     }
 }
 
+/// The cases are in `testdata/public-holidays.json`. The Android app has to pass them too.
 struct PublicHolidayTests {
+    /// The holidays have the month and the day, for example "12-25".
+    private struct Cases: Decodable {
+        let years: [String: [String]]
+        let easterSundays: [LocalDate]
+    }
+
+    private let cases: Cases
+
+    init() throws { cases = try testData("public-holidays.json") }
+
     private func holidays(in year: Int) -> [String] {
         (0..<366).map { LocalDate(year, 1, 1).adding(.day, $0) }
             .filter { $0.year == year && $0.isPublicHolidayInBerlin }
             .map { String($0.description.dropFirst(5)) }
     }
 
-    @Test func knowsAllHolidaysOfAYear() {
-        #expect(holidays(in: 2026) == [
-            "01-01", "03-08", "04-03", "04-06", "05-01", "05-14", "05-25", "10-03", "12-25", "12-26",
-        ])
-        #expect(holidays(in: 2027) == [
-            "01-01", "03-08", "03-26", "03-29", "05-01", "05-06", "05-17", "10-03", "12-25", "12-26",
-        ])
+    @Test func knowsAllHolidaysOfAYear() throws {
+        for (year, expected) in cases.years {
+            #expect(holidays(in: try #require(Int(year))) == expected, "\(year)")
+        }
     }
 
-    @Test func knowsTheSingleHolidayIn2028() { #expect(holidays(in: 2028).contains("06-17")) }
-
     @Test func findsEarlyAndLateEaster() {
-        #expect(easterSunday(2008) == LocalDate(2008, 3, 23))
-        #expect(easterSunday(2038) == LocalDate(2038, 4, 25))
-        #expect(easterSunday(2049) == LocalDate(2049, 4, 18))
+        #expect(cases.easterSundays.map { easterSunday($0.year) } == cases.easterSundays)
     }
 }
 
@@ -212,7 +216,8 @@ struct PlaceDetailsTests {
     }
 
     @Test func readsDetails() throws {
-        let place = try parse("""
+        let place = try parse(
+            """
             ,"comment":"Suppen","commentEnglish":"Soups","otMon":"12:00 - 22:00","openComment":"Im Hof",
             "pictures":[{"url":"https://example.org/1.jpg","width":500,"height":361}],
             "wlan":1,"dog":0,"organic":-1,"seatsOutdoor":4,"reviewURL":"test-co","telephone":"(030) 123"
@@ -282,10 +287,12 @@ struct PlacesRepositoryTests {
         if !isGastro, flags.contains("no shops") { return Answer(status: 500) }
         if request.value(forHTTPHeaderField: "If-Modified-Since") == lastModified { return Answer(status: 304) }
         let (id, vegan, tag) = isGastro ? ("r1", 5, "Cafe") : ("s1", 2, "foods")
-        return Answer(headers: ["Last-Modified": lastModified], text: """
-            [{"id":"\(id)","name":"Place","street":"Teststr. 1","cityCode":"10999","city":"Berlin",
-              "latCoord":52.5,"longCoord":13.4,"vegan":\(vegan),"tags":["\(tag)","new-tag"],"otMon":null,"unknown":{}}]
-            """)
+        return Answer(
+            headers: ["Last-Modified": lastModified],
+            text: """
+                [{"id":"\(id)","name":"Place","street":"Teststr. 1","cityCode":"10999","city":"Berlin",
+                  "latCoord":52.5,"longCoord":13.4,"vegan":\(vegan),"tags":["\(tag)","new-tag"],"otMon":null,"unknown":{}}]
+                """)
     }
 
     private func repository() -> PlacesRepository { PlacesRepository(files: files, client: server.client) }

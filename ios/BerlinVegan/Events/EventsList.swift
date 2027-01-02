@@ -24,7 +24,9 @@ struct EventsList: View {
                         // Without an animation, which would load all the days in between.
                         scroll.scrollTo(day, anchor: .top)
                     }
-                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.frame(in: .global).maxY
+                    } action: {
                         position.top = $0
                     }
                 }

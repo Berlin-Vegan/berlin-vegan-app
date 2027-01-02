@@ -14,9 +14,9 @@ public struct Coordinates: Hashable, Sendable {
 
     /// Straight line in meters (haversine formula).
     public func distance(to other: Coordinates) -> Double {
-        let a = pow(sin(radians(other.latitude - latitude) / 2), 2) +
-            cos(radians(latitude)) * cos(radians(other.latitude)) *
-            pow(sin(radians(other.longitude - longitude) / 2), 2)
+        let a =
+            pow(sin(radians(other.latitude - latitude) / 2), 2) + cos(radians(latitude)) * cos(radians(other.latitude))
+            * pow(sin(radians(other.longitude - longitude) / 2), 2)
         return 2 * earthRadiusMeters * asin(sqrt(a))
     }
 }
@@ -32,8 +32,8 @@ extension [Place] {
     /// Restaurants that are open now and not too far away, the nearest first.
     public func openNearby(_ position: Coordinates, now: LocalDateTime) -> [Place] {
         filter { place in
-            place.kind == .restaurant && place.coordinates.distance(to: position) <= nearbyMeters &&
-                place.openingHours.isOpen(at: now)
+            place.kind == .restaurant && place.coordinates.distance(to: position) <= nearbyMeters
+                && place.openingHours.isOpen(at: now)
         }.sorted(from: position)
     }
 }

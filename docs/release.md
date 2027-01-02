@@ -20,6 +20,7 @@ applies to every release.
 - [x] Turn on R8 in `androidApp/build.gradle.kts`. The release build shrinks from 75 to 43 MB.
 - [ ] Add a GitHub Actions workflow that builds the signed app bundle for the Play Store. The key and
   its passwords are GitHub secrets.
+- [x] Build the shrunk app in the CI, so that a mistake in the rules of R8 shows up there (done on 2027-01-02).
 - [ ] Run the UI tests with the shrunk app. R8 can remove code that is only found at run time, and the
   debug build of the CI does not show that.
 
@@ -28,6 +29,8 @@ applies to every release.
 - [x] Allow the App Store in the license, because its terms conflict with the GPL. See the
   [additional permission](../APP-STORE-EXCEPTION.md) (done on 2026-12-30, when all code was by one author).
 - [ ] Do the steps in [ios.md](ios.md#before-the-release).
+- [ ] Before April 2027: upload the app with Xcode 27, see [ios.md](ios.md#xcode-27). Fill in the environment "testflight"
+  and start `testflight.yml` once.
 
 ### Privacy policy
 
@@ -66,11 +69,12 @@ For the GitHub release, `make beta` builds the same
 app as the release, but signed with a debug key and with its own ID, `org.berlin_vegan.bvapp.beta`. It lives next to
 the Play Store app and never replaces it. The workflow `release.yml` does this for every tag with a version.
 
-Once: store the debug key as the secret `DEBUG_KEYSTORE` of the repository. It has to stay the same, otherwise testers
-have to uninstall the app before an update.
+Once: create the environment "release" in the settings of the repository, which only tags with `v*` can use. Store the debug
+key there as the secret `DEBUG_KEYSTORE`. It has to stay the same, otherwise testers have to uninstall the app before an
+update.
 
 ```bash
-base64 --wrap=0 ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE
+base64 --wrap=0 ~/.android/debug.keystore | gh secret set DEBUG_KEYSTORE --env release
 ```
 
 For every release:
@@ -80,7 +84,15 @@ For every release:
    `git tag -a v4.0.0-beta.1`, then `git push origin v4.0.0-beta.1`.
 3. Check that the workflow is green, and install the APK from the release.
 
+A version tag and its release cannot be changed or deleted afterwards. To correct a mistake, publish the next version.
+
 Everyone can download the APK from the release. Testers have to allow their browser to install apps.
+
+`gh attestation verify <APK> --repo Berlin-Vegan/berlin-vegan-app` checks that an APK comes from the workflow.
+
+R8 shortens the names in the app, so a crash report is hard to read. The release has the file `mapping-<version>.txt.gz` for
+that. Unpack it and use the tool from the Android SDK command line tools:
+`~/Android/Sdk/cmdline-tools/latest/bin/retrace mapping-<version>.txt <report>`.
 
 ### Internal test in Google Play
 

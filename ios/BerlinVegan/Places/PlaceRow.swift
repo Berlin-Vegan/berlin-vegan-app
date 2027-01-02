@@ -125,7 +125,9 @@ struct FavoriteButton: View {
 
     var body: some View {
         let isFavorite = model.places.isFavorite(id)
-        Button { model.places.toggleFavorite(id) } label: {
+        Button {
+            model.places.toggleFavorite(id)
+        } label: {
             Image(systemName: isFavorite ? "heart.fill" : "heart")
                 // The button would fade slowly to the other symbol, which hides the spring.
                 .animation(nil, value: isFavorite)

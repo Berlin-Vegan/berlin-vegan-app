@@ -31,8 +31,14 @@ struct SearchResults: View {
         if !searches.isEmpty {
             Section {
                 ForEach(searches, id: \.self) { search in
-                    Button { query = search } label: {
-                        Label { Text(search).foregroundStyle(Color.primary) } icon: { Image(systemName: "clock") }
+                    Button {
+                        query = search
+                    } label: {
+                        Label {
+                            Text(search).foregroundStyle(Color.primary)
+                        } icon: {
+                            Image(systemName: "clock")
+                        }
                     }
                 }
             } header: {
@@ -45,7 +51,8 @@ struct SearchResults: View {
     @ViewBuilder
     private var results: some View {
         let searchesAll = kind == .everything
-        let places = searchesAll
+        let places =
+            searchesAll
             ? model.places.state.places.filter { $0.matches(query) }.sorted(from: model.location.position) : []
         let events = model.events.items.upcoming(model.now).filter { $0.matches(query) }
         let articles = searchesAll ? model.articles.items.filter { $0.matches(query) } : []

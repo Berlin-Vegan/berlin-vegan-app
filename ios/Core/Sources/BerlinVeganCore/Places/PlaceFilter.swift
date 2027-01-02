@@ -27,12 +27,11 @@ public struct PlaceFilter: Hashable, Sendable {
     }
 
     public func matches(_ place: Place, favorites: Set<String>, now: LocalDateTime) -> Bool {
-        (!favoritesOnly || favorites.contains(place.id)) &&
-            (!openNow || place.openingHours.isOpen(at: now)) &&
-            (!newOnly || place.isNew(on: now.date)) &&
-            (categories.isEmpty || !categories.isDisjoint(with: place.categories)) &&
-            (veganStatuses.isEmpty || veganStatuses.contains(place.veganStatus)) &&
-            features.isSubset(of: place.features)
+        (!favoritesOnly || favorites.contains(place.id)) && (!openNow || place.openingHours.isOpen(at: now))
+            && (!newOnly || place.isNew(on: now.date))
+            && (categories.isEmpty || !categories.isDisjoint(with: place.categories))
+            && (veganStatuses.isEmpty || veganStatuses.contains(place.veganStatus))
+            && features.isSubset(of: place.features)
     }
 }
 

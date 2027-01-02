@@ -148,6 +148,7 @@ private fun isNeeded(pager: PagerState, page: Int): Boolean {
 @Composable
 private fun MonthHeader(month: String, pager: PagerState) {
     val scope = rememberCoroutineScope()
+
     // The target counts, so that quick taps skip several months.
     fun showPage(page: Int) = scope.launch { pager.animateScrollToPage(page) }
     Row(verticalAlignment = Alignment.CenterVertically) {

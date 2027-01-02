@@ -13,11 +13,9 @@ import org.berlinvegan.app.resources.add_location_alt
 import org.berlinvegan.app.resources.contact_page
 import org.berlinvegan.app.resources.donate
 import org.berlinvegan.app.resources.edit_calendar
-import org.berlinvegan.app.resources.feedback
 import org.berlinvegan.app.resources.group_add
 import org.berlinvegan.app.resources.link_city_map
 import org.berlinvegan.app.resources.link_contact
-import org.berlinvegan.app.resources.link_feedback
 import org.berlinvegan.app.resources.link_google_maps
 import org.berlinvegan.app.resources.link_join_team
 import org.berlinvegan.app.resources.link_report_event
@@ -49,7 +47,6 @@ internal enum class Link(
     JoinTeam(Res.drawable.group_add, Res.string.link_join_team, "$WEBSITE/team/mitmachen/"),
     Donate(Res.drawable.volunteer_activism, Res.string.donate, "$WEBSITE/team/spenden-an-berlin-vegan/"),
     Contact(Res.drawable.contact_page, Res.string.link_contact, "$WEBSITE/team/kontakt/"),
-    Feedback(Res.drawable.feedback, Res.string.link_feedback, "mailto:bvapp@berlin-vegan.de"),
 }
 
 internal fun UriHandler.open(link: Link) = openUri(link.url)
@@ -86,7 +83,8 @@ internal fun LinkGroup(items: List<LinkItem>) {
                 onClick = item.onClick,
                 supportingContent = item.text?.let { { Text(stringResource(it)) } },
                 leadingContent = {
-                    Icon(painterResource(item.icon), contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                    val tint = MaterialTheme.colorScheme.primary
+                    Icon(painterResource(item.icon), contentDescription = null, tint = tint)
                 },
                 trailingContent = if (item.opensEmailApp) {
                     { Icon(painterResource(Res.drawable.mail), stringResource(Res.string.opens_email_app)) }

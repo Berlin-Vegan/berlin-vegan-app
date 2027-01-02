@@ -4,12 +4,17 @@ plugins {
     alias(libs.plugins.kotlinMultiplatform)
     alias(libs.plugins.kotlinSerialization)
     alias(libs.plugins.androidKotlinMultiplatformLibrary)
+    alias(libs.plugins.androidLint)
     alias(libs.plugins.composeMultiplatform)
     alias(libs.plugins.composeCompiler)
     alias(libs.plugins.aboutLibraries)
 }
 
 kotlin {
+    compilerOptions {
+        allWarningsAsErrors = true
+    }
+
     android {
         namespace = "org.berlinvegan.app"
         compileSdk {
@@ -35,17 +40,6 @@ kotlin {
         withDeviceTest {
             instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         }
-    }
-
-    // The web preview. MapLibre Compose needs ES modules, and it does not support Wasm yet.
-    js {
-        useEsModules()
-        browser {
-            commonWebpackConfig {
-                outputFileName = "berlin-vegan.js"
-            }
-        }
-        binaries.executable()
     }
 
     sourceSets {
@@ -81,11 +75,6 @@ kotlin {
             // The map engine. OpenGL also runs on older phones without usable Vulkan drivers.
             runtimeOnly(libs.maplibre.compose.runtime.opengl.android)
         }
-        jsMain.dependencies {
-            implementation(libs.ktor.client.js)
-            // Loads the photos. The browser has its own cache, so Ktor is fine here.
-            implementation(libs.coil.network.ktor)
-        }
         getByName("androidDeviceTest").dependencies {
             implementation(libs.androidx.test.runner)
             implementation(libs.androidx.test.uiautomator)
@@ -106,7 +95,6 @@ aboutLibraries {
     // The map style is no library, but its license must be part of the app too.
     collect { configPath = file("licenses") }
     export {
-        // The list belongs to the Android app. The web preview has other libraries.
         variant = "android"
         outputFile = file("src/commonMain/composeResources/files/libraries.json")
         prettyPrint = true

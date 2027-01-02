@@ -6,7 +6,7 @@ public struct HTTPClient: Sendable {
 
     private let answer: @Sendable (URLRequest) async throws -> (Data, URLResponse)
 
-    init(answer: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse)) {
+    public init(answer: @escaping @Sendable (URLRequest) async throws -> (Data, URLResponse)) {
         self.answer = answer
     }
 

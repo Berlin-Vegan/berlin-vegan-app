@@ -2,7 +2,7 @@ package org.berlinvegan.app
 
 import kotlinx.serialization.json.Json
 
-/** A new, empty store of the kind that the app uses on this platform. */
+/** A new, empty store of the kind that the app uses. */
 expect fun temporaryFileStore(): FileStore
 
 /** The text of a file in the folder `testdata`, which the tests of the iOS app read too. */

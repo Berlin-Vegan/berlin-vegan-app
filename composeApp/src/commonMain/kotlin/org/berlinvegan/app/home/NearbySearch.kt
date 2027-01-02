@@ -113,7 +113,7 @@ internal fun rememberNearbyPhase(isUndecided: Boolean, maySearch: Boolean, hasRe
     }
     return when {
         maySearch && !isOver -> NearbyPhase.Searching
-        isUndecided || isAnswerNew && !isOver -> NearbyPhase.Asking
+        isUndecided || (isAnswerNew && !isOver) -> NearbyPhase.Asking
         isJustOver -> NearbyPhase.JustOver
         else -> NearbyPhase.Over
     }

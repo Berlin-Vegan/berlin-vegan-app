@@ -248,7 +248,9 @@ private fun MonthView(
         item(key = "days") {
             HorizontalPager(
                 state = dayPager,
-                modifier = Modifier.minHeight { listHeight - monthHeight - (MonthPadding * 2 + ItemSpacing).roundToPx() },
+                modifier = Modifier.minHeight {
+                    listHeight - monthHeight - (MonthPadding * 2 + ItemSpacing).roundToPx()
+                },
                 contentPadding = PaddingValues(horizontal = sidePadding),
                 // Keeps the days before and after this one out of sight.
                 pageSpacing = sidePadding,

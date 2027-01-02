@@ -2,16 +2,14 @@
 # Builds the iOS app for testers and uploads it to TestFlight. Runs on a Mac, see docs/ios.md.
 set -euo pipefail
 
-# The repository is public, so the IDs and the key are only on the Mac.
+# The repository is public, so the IDs and the key are only on the Mac. On GitHub, testflight.yml sets the variables.
 settings="$HOME/.config/berlin-vegan/testflight.env"
-if ! [ -r "$settings" ]; then
-    echo "$settings is missing. docs/ios.md explains what belongs into it." >&2
-    exit 1
+if [ -r "$settings" ]; then
+    # shellcheck source=/dev/null
+    source "$settings"
 fi
-# shellcheck source=/dev/null
-source "$settings"
-: "${BUNDLE_ID:?is missing in $settings}" "${TEAM_ID:?is missing in $settings}"
-: "${KEY_FILE:?is missing in $settings}" "${KEY_ID:?is missing in $settings}" "${ISSUER_ID:?is missing in $settings}"
+missing="is missing in $settings, see docs/ios.md"
+: "${BUNDLE_ID:?$missing}" "${TEAM_ID:?$missing}" "${KEY_FILE:?$missing}" "${KEY_ID:?$missing}" "${ISSUER_ID:?$missing}"
 
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
 output="build/testflight"

@@ -1,21 +1,31 @@
 import BerlinVeganCore
 import SwiftUI
 
+/// The version of the app with the number of the build.
+let appVersion: String = {
+    let info = Bundle.main.infoDictionary ?? [:]
+    return "\(info["CFBundleShortVersionString"] ?? "") (\(info["CFBundleVersion"] ?? ""))"
+}()
+
+/// For example "iOS 26.3", or "iPadOS 26.3" on an iPad.
+private var systemVersion: String { "\(UIDevice.current.systemName) \(UIDevice.current.systemVersion)" }
+
 /// Pages of the website and email addresses that it names for this purpose.
 enum WebLink {
     case cityMap, googleMaps, reportPlace, reportEvent, joinTeam, donate, contact, feedback
 
     var url: URL {
-        let address = switch self {
-        case .cityMap: "\(website)/essen-und-trinken/berlin-vegan-stadtplan/"
-        case .googleMaps: "\(website)/berlin-vegan-liste-fuer-google-maps/"
-        case .reportPlace: "https://data.berlin-vegan.de/gastro-submit/"
-        case .reportEvent: "mailto:termine@berlin-vegan.de"
-        case .joinTeam: "\(website)/team/mitmachen/"
-        case .donate: "\(website)/team/spenden-an-berlin-vegan/"
-        case .contact: "\(website)/team/kontakt/"
-        case .feedback: "mailto:bvapp@berlin-vegan.de"
-        }
+        let address =
+            switch self {
+            case .cityMap: "\(website)/essen-und-trinken/berlin-vegan-stadtplan/"
+            case .googleMaps: "\(website)/berlin-vegan-liste-fuer-google-maps/"
+            case .reportPlace: "https://data.berlin-vegan.de/gastro-submit/"
+            case .reportEvent: "mailto:termine@berlin-vegan.de"
+            case .joinTeam: "\(website)/team/mitmachen/"
+            case .donate: "\(website)/team/spenden-an-berlin-vegan/"
+            case .contact: "\(website)/team/kontakt/"
+            case .feedback: feedbackLink(version: appVersion, system: systemVersion)
+            }
         return URL(string: address)!
     }
 
@@ -53,7 +63,11 @@ struct LinkRow: View {
     var body: some View {
         Link(destination: link.url) {
             HStack {
-                Label { Text(link.label).foregroundStyle(Color.primary) } icon: { Image(systemName: link.icon) }
+                Label {
+                    Text(link.label).foregroundStyle(Color.primary)
+                } icon: {
+                    Image(systemName: link.icon)
+                }
                 Spacer()
                 let isEmail = link.url.scheme == "mailto"
                 Image(systemName: isEmail ? "envelope" : "arrow.up.right")

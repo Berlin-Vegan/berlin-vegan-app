@@ -12,13 +12,21 @@ struct LinkTests {
         }
     }
 
+    @Test func feedbackNamesTheVersions() {
+        #expect(
+            feedbackLink(version: "4.0.0 (38)", system: "Test 16")
+                == "mailto:bvapp@berlin-vegan.de?body=%0D%0A%0D%0ABerlin-Vegan%204.0.0%20(38),%20Test%2016")
+    }
+
     @Test func showsTheWayToPlacesAndAddresses() {
-        #expect(routeLink(to: Coordinates(latitude: 52.5, longitude: 13.4)).app.absoluteString
-            == "geo-navigation:///directions?destination=52.5,13.4")
+        #expect(
+            routeLink(to: Coordinates(latitude: 52.5, longitude: 13.4)).app.absoluteString
+                == "geo-navigation:///directions?destination=52.5,13.4")
         let link = routeLink(to: "Teststr. 1 & 2+")
         #expect(link.app.absoluteString == "geo-navigation:///directions?destination=Teststr.%201%20%26%202%2B")
-        #expect(link.website.absoluteString
-            == "https://maps.apple.com/directions?destination=Teststr.%201%20%26%202%2B")
+        #expect(
+            link.website.absoluteString
+                == "https://maps.apple.com/directions?destination=Teststr.%201%20%26%202%2B")
     }
 
     @Test func buildsPhoneLinks() {
@@ -77,10 +85,12 @@ struct LocalDateTimeTests {
     }
 
     @Test func daysAndMonthsOfARange() {
-        #expect((LocalDate(2026, 12, 31)...LocalDate(2027, 1, 1)).days
-            == [LocalDate(2026, 12, 31), LocalDate(2027, 1, 1)])
-        #expect((LocalDate(2026, 12, 29)...LocalDate(2027, 2, 1)).months
-            == [LocalDate(2026, 12, 1), LocalDate(2027, 1, 1), LocalDate(2027, 2, 1)])
+        #expect(
+            (LocalDate(2026, 12, 31)...LocalDate(2027, 1, 1)).days
+                == [LocalDate(2026, 12, 31), LocalDate(2027, 1, 1)])
+        #expect(
+            (LocalDate(2026, 12, 29)...LocalDate(2027, 2, 1)).months
+                == [LocalDate(2026, 12, 1), LocalDate(2027, 1, 1), LocalDate(2027, 2, 1)])
     }
 
     @Test func survivesAFile() throws {
@@ -145,5 +155,25 @@ struct DailyLoaderTests {
         await loader.load()
         #expect(loader.items == [2])
         #expect(loader.state == .ready)
+    }
+}
+
+/// The cases are in `testdata/search.json`. The Android app has to pass them too.
+struct SearchTextTests {
+    private struct Cases: Decodable { let cases: [Case] }
+
+    private struct Case: Decodable {
+        let text: String
+        let finds: [String]
+        let misses: [String]
+    }
+
+    @Test func findsWordsInAnyOrderAndWithoutAccents() throws {
+        let cases: Cases = try testData("search.json")
+        for test in cases.cases {
+            let text = test.text.simplified()
+            for query in test.finds { #expect(text.containsWords(query), "\(query) in \(test.text)") }
+            for query in test.misses { #expect(!text.containsWords(query), "\(query) in \(test.text)") }
+        }
     }
 }

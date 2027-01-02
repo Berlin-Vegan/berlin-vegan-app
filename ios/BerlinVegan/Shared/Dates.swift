@@ -49,9 +49,10 @@ extension Event {
             return String(inAppLanguage: isLong ? .eventAllDayUntil(lastDay.text(today: today)) : .eventAllDay)
         }
         if isLong {
-            return String(inAppLanguage: .eventFromUntil(
-                start.date.text(today: today), "\(start.time)", end.date.text(today: today), "\(end.time)"
-            ))
+            return String(
+                inAppLanguage: .eventFromUntil(
+                    start.date.text(today: today), "\(start.time)", end.date.text(today: today), "\(end.time)"
+                ))
         }
         if start == end { return String(inAppLanguage: .eventStart("\(start.time)")) }
         return String(inAppLanguage: .openTime("\(start.time)", "\(end.time)"))

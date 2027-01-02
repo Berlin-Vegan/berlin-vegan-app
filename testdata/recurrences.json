@@ -1,0 +1,82 @@
+{
+  "start": "2027-01-01T19:00",
+  "until": "2028-01-01T00:00",
+  "valid": [
+    {
+      "name": "Every ten days",
+      "rule": "FREQ=DAILY;INTERVAL=10;COUNT=3",
+      "dates": ["2027-01-01", "2027-01-11", "2027-01-21"]
+    },
+    {
+      "name": "Every week until a day, which still counts",
+      "rule": "FREQ=WEEKLY;UNTIL=20270115",
+      "dates": ["2027-01-01", "2027-01-08", "2027-01-15"]
+    },
+    {
+      "name": "Every week until a time in UTC",
+      "rule": "FREQ=WEEKLY;UNTIL=20270115T175959Z",
+      "dates": ["2027-01-01", "2027-01-08"]
+    },
+    {
+      "name": "Two days a week",
+      "rule": "FREQ=WEEKLY;BYDAY=SU,FR;COUNT=4",
+      "dates": ["2027-01-01", "2027-01-03", "2027-01-08", "2027-01-10"]
+    },
+    {
+      "name": "Every second week, Sunday ends the week",
+      "rule": "FREQ=WEEKLY;INTERVAL=2;BYDAY=SU,FR;COUNT=3",
+      "dates": ["2027-01-01", "2027-01-03", "2027-01-15"]
+    },
+    {
+      "name": "Every second week, Sunday starts the week",
+      "rule": "FREQ=WEEKLY;INTERVAL=2;WKST=SU;BYDAY=SU,FR;COUNT=3",
+      "dates": ["2027-01-01", "2027-01-10", "2027-01-15"]
+    },
+    {
+      "name": "Every third Sunday",
+      "rule": "FREQ=MONTHLY;BYDAY=3SU;COUNT=3",
+      "dates": ["2027-01-17", "2027-02-21", "2027-03-21"]
+    },
+    {
+      "name": "Every last Sunday",
+      "rule": "FREQ=MONTHLY;BYDAY=-1SU;COUNT=2",
+      "dates": ["2027-01-31", "2027-02-28"]
+    },
+    {
+      "name": "On the 31st, which some months do not have",
+      "rule": "FREQ=MONTHLY;BYMONTHDAY=31;COUNT=3",
+      "dates": ["2027-01-31", "2027-03-31", "2027-05-31"]
+    },
+    {
+      "name": "On the last day of the month",
+      "rule": "FREQ=MONTHLY;BYMONTHDAY=-1;COUNT=2",
+      "dates": ["2027-01-31", "2027-02-28"]
+    },
+    {
+      "name": "On the last working day",
+      "rule": "FREQ=MONTHLY;BYDAY=MO,TU,WE,TH,FR;BYSETPOS=-1;COUNT=2",
+      "dates": ["2027-01-29", "2027-02-26"]
+    },
+    {
+      "name": "On the last Sunday of March",
+      "rule": "FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU",
+      "dates": ["2027-03-28"]
+    },
+    {
+      "name": "Every year",
+      "rule": "FREQ=YEARLY",
+      "until": "2030-01-01T00:00",
+      "dates": ["2027-01-01", "2028-01-01", "2029-01-01"]
+    }
+  ],
+  "invalid": [
+    "",
+    "FREQ=SOMETIMES",
+    "FREQ=HOURLY",
+    "FREQ=MINUTELY",
+    "FREQ=SECONDLY",
+    "FREQ=DAILY;BYHOUR=1,2,3",
+    "FREQ=DAILY;BYMINUTE=1,2,3",
+    "FREQ=DAILY;BYSECOND=1,2,3"
+  ]
+}

@@ -18,7 +18,8 @@ class EventSearchTest {
         Event(id, title, LocalDateTime(2026, 12, day, 18, 0), LocalDateTime(2026, 12, day, 20, 0))
 
     private fun found(query: String) =
-        events.upcoming(now).filter { (_, event) -> event.matchesQuery(query) }.map { (day, event) -> day.day to event.id }
+        events.upcoming(now).filter { (_, event) -> event.matchesQuery(query) }
+            .map { (day, event) -> day.day to event.id }
 
     @Test
     fun findsUpcomingEventsByTitleLocationAndDescription() {

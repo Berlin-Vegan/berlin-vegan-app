@@ -160,6 +160,8 @@ selbst. Die App kann deinen Kalender nicht lesen.
 ## Wenn du uns schreibst
 
 Schickst du uns eine E-Mail, verarbeiten wir deine Adresse und den Inhalt, um dir zu antworten.
+Schreibst du uns über „Feedback“ in der App, stehen die Version der App und die deines Betriebssystems schon in der
+E-Mail. Du siehst sie vor dem Senden und kannst sie löschen.
 Unsere Adressen mit `@berlin-vegan.de` sind Verteiler und keine eigenen Postfächer. Sie sind bei der
 Variomedia AG in Potsdam eingerichtet, die jede Nachricht an einzelne Mitglieder des Berlin-Vegan-Teams
 weiterleitet. Die Nachricht landet also in deren Postfächern und damit auch bei deren E-Mail-Anbietern.

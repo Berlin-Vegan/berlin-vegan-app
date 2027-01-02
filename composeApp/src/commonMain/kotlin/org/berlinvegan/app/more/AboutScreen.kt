@@ -32,21 +32,23 @@ import com.mikepenz.aboutlibraries.ui.compose.produceLibraries
 import com.mikepenz.aboutlibraries.ui.compose.style.LibraryActionBadges
 import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryDetailMode
 import org.berlinvegan.app.DetailScaffold
-import org.berlinvegan.app.Link
 import org.berlinvegan.app.LinkGroup
 import org.berlinvegan.app.LinkItem
 import org.berlinvegan.app.PagePadding
 import org.berlinvegan.app.ScreenPadding
 import org.berlinvegan.app.SegmentedRow
 import org.berlinvegan.app.SidePadding
+import org.berlinvegan.app.feedbackLink
 import org.berlinvegan.app.item
 import org.berlinvegan.app.resources.Res
 import org.berlinvegan.app.resources.about_app
 import org.berlinvegan.app.resources.action_website
 import org.berlinvegan.app.resources.app_title
 import org.berlinvegan.app.resources.app_version
+import org.berlinvegan.app.resources.feedback
 import org.berlinvegan.app.resources.license
 import org.berlinvegan.app.resources.licenses
+import org.berlinvegan.app.resources.link_feedback
 import org.berlinvegan.app.resources.map
 import org.berlinvegan.app.resources.map_sources
 import org.berlinvegan.app.resources.source_code
@@ -55,6 +57,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun AboutScreen(
     version: String,
+    system: String,
     isNight: Boolean,
     onOpenPage: (WebsitePage) -> Unit,
     onOpenMapSources: () -> Unit,
@@ -82,7 +85,7 @@ internal fun AboutScreen(
                 )
             }
             LinkGroup(
-                links.item(Link.Feedback),
+                links.item(Res.drawable.feedback, Res.string.link_feedback, feedbackLink(version, system)),
                 pageItem(WebsitePage.Privacy),
                 pageItem(WebsitePage.Imprint),
                 LinkItem(Res.drawable.map, Res.string.map_sources, onClick = onOpenMapSources),

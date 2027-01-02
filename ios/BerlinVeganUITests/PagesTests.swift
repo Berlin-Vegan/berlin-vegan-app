@@ -1,13 +1,22 @@
 import XCTest
 
-/// Opens the pages of the app one after the other, with the real data from the web. The screenshots are in the report.
+/// The app with the answers from `FixedData.swift`.
+@MainActor
+private func newApp() -> XCUIApplication {
+    let app = XCUIApplication()
+    app.launchArguments = ["-fixed-data"]
+    return app
+}
+
+/// Opens the pages of the app one after the other. The data is always the same, only the map comes from the web. The
+/// screenshots are in the report.
 final class PagesTests: XCTestCase {
-    @MainActor private lazy var app = XCUIApplication()
+    @MainActor private lazy var app = newApp()
 
     /// Not `async`. Otherwise a failed test crashes the test runner, and Xcode does not repeat the test.
     override func setUp() {
         continueAfterFailure = false
-        MainActor.assumeIsolated { XCUIApplication().launch() }
+        MainActor.assumeIsolated { newApp().launch() }
     }
 
     /// The sections in the order of the bar, with the names of their symbols.
@@ -325,9 +334,10 @@ final class PagesTests: XCTestCase {
             takePicture("magazine-\(name)")
         }
         // Every article shows its year, also in the current one.
-        XCTAssertNotNil(app.buttons["article"].firstMatch.label.range(
-            of: #"\d{1,2}\D{2,12}\d{4}"#, options: .regularExpression
-        ))
+        XCTAssertNotNil(
+            app.buttons["article"].firstMatch.label.range(
+                of: #"\d{1,2}\D{2,12}\d{4}"#, options: .regularExpression
+            ))
         app.buttons["article"].firstMatch.tap()
         sleep(3)
         takePicture("article")
@@ -373,7 +383,9 @@ final class PagesTests: XCTestCase {
 
     @MainActor
     func testLanguage() {
-        let names = [("English", "Home", "Developer options", "More"), ("Deutsch", "Start", "Entwickleroptionen", "Mehr")]
+        let names = [
+            ("English", "Home", "Developer options", "More"), ("Deutsch", "Start", "Entwickleroptionen", "Mehr"),
+        ]
         for (language, home, title, more) in names {
             openDeveloperOptions()
             app.buttons[language].firstMatch.tap()

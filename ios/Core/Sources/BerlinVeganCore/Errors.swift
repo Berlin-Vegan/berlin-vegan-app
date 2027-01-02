@@ -1,6 +1,7 @@
 import OSLog
 
-let logger = Logger(subsystem: "org.berlin-vegan", category: "core")
+let logSubsystem = "org.berlin-vegan"
+let logger = Logger(subsystem: logSubsystem, category: "core")
 
 /// Something went wrong that the app cannot repair, but the user can try again.
 struct AppError: Error, CustomStringConvertible {
@@ -21,7 +22,9 @@ func ignoringErrors<T>(_ action: String, _ block: () throws -> T?) -> T? {
     }
 }
 
-nonisolated(nonsending) func awaitIgnoringErrors<T: Sendable>(_ action: String, _ block: () async throws -> T?) async -> T? {
+nonisolated(nonsending) func awaitIgnoringErrors<T: Sendable>(_ action: String, _ block: () async throws -> T?) async
+    -> T?
+{
     do {
         return try await block()
     } catch {

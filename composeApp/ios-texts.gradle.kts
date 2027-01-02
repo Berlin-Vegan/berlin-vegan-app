@@ -58,7 +58,9 @@ abstract class ExportTextsForIos : DefaultTask() {
     private fun placeholders(text: String) = Placeholder.findAll(text).map { it.value }.toSet()
 
     private fun unit(text: String): Map<String, Any> {
-        val value = Placeholder.replace(text) { "%${it.groupValues[1]}\$${if (it.groupValues[2] == "s") "@" else "lld"}" }
+        val value = Placeholder.replace(text) {
+            "%${it.groupValues[1]}\$${if (it.groupValues[2] == "s") "@" else "lld"}"
+        }
         return mapOf("stringUnit" to mapOf("state" to "translated", "value" to value))
     }
 

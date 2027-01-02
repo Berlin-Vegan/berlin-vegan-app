@@ -32,20 +32,22 @@ class PlacesRepositoryTest {
     private var downloads = 0
 
     /** Like the website: answers with 304 if the app already has the current file. */
-    private val client = HttpClient(MockEngine { request ->
-        val file = request.url.encodedPath.substringAfterLast('/')
-        when {
-            file == failingFile -> respondError(HttpStatusCode.InternalServerError)
-            request.headers[HttpHeaders.IfModifiedSince] == LAST_MODIFIED -> respond("", HttpStatusCode.NotModified)
-            else -> {
-                // The two files are loaded at the same time.
-                mutex.withLock { downloads++ }
-                val isGastro = file == "GastroLocations.json"
-                val json = if (isGastro) placeJson("r1", 5, "Cafe") else placeJson("s1", 2, "foods")
-                respond(json, headers = headersOf(HttpHeaders.LastModified, LAST_MODIFIED))
+    private val client = HttpClient(
+        MockEngine { request ->
+            val file = request.url.encodedPath.substringAfterLast('/')
+            when {
+                file == failingFile -> respondError(HttpStatusCode.InternalServerError)
+                request.headers[HttpHeaders.IfModifiedSince] == LAST_MODIFIED -> respond("", HttpStatusCode.NotModified)
+                else -> {
+                    // The two files are loaded at the same time.
+                    mutex.withLock { downloads++ }
+                    val isGastro = file == "GastroLocations.json"
+                    val json = if (isGastro) placeJson("r1", 5, "Cafe") else placeJson("s1", 2, "foods")
+                    respond(json, headers = headersOf(HttpHeaders.LastModified, LAST_MODIFIED))
+                }
             }
-        }
-    })
+        },
+    )
 
     @Test
     fun mergesRestaurantsAndShops() = runTest {

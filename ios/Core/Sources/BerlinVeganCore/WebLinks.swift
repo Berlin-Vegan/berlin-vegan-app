@@ -46,3 +46,11 @@ public func phoneLink(_ phone: String) -> String {
     let number = phone.trimmedStart().hasPrefix("+") ? phone.replacing("(0)", with: "") : phone
     return "tel:" + number.filter { "0"..."9" ~= $0 || $0 == "+" }
 }
+
+/// An email to the team with the `version` of the app and the `system` of the device below the space for the text. The
+/// user sees both and can delete them.
+public func feedbackLink(version: String, system: String) -> String {
+    var components = URLComponents(string: "mailto:bvapp@berlin-vegan.de")!
+    components.queryItems = [URLQueryItem(name: "body", value: "\r\n\r\nBerlin-Vegan \(version), \(system)")]
+    return components.string!
+}

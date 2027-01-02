@@ -42,16 +42,24 @@ These commands work without the window of Xcode. `make` lists them too.
 | Update the texts after a change in `strings.xml` | `make ios-texts` | Linux and Mac, needs Java |
 | Run the tests of the logic, without a simulator | `make ios-test` | Mac |
 | Build the app for the simulator | `make ios-build` | Mac |
-| Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac, needs a connection |
+| Open all pages in a simulator and take screenshots | `make ios-ui-test` | Mac |
+| Format the Swift code | `make ios-format` | Mac |
+| Check the format, as CI does | `make ios-lint` | Mac |
+| Read the real data of the website with the code of the app | `make ios-data-test` | Mac |
+| Build the app as for the App Store, without signing it | `make ios-release-build` | Mac |
 | Upload the app for testers to TestFlight | `make ios-testflight` | Mac, see [TestFlight](#testflight) |
 
-CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests load the real data, so a
-test that fails gets up to two more attempts there. If it still fails, the report with the screenshots is attached to
-the run. A pull request skips these tests if it changes nothing in `ios`, the `Makefile` or the CI workflow. A change in
-`testdata` starts only the tests of the logic. After the merge, all run on `main` in any case, unless only documentation
-has changed.
+CI runs both kinds of tests on a Mac of GitHub, with the version of Xcode above. The UI tests start the app with
+`-fixed-data`, so it shows the places, events and articles from `FixedData.swift` and only the map comes from the web. The
+runners are slow, so a test that fails gets up to two more attempts there. If it still fails, the report with the
+screenshots is attached to the run. A pull request skips the UI tests if it changes nothing in `ios`, the `Makefile` or the
+workflows for them. A change in `testdata` starts only the tests of the logic.
 
-A pull request can only be merged if the tests of the logic have passed or were skipped. The UI tests are not required.
+On `main`, the tests of the logic run after every merge, unless only documentation has changed. The UI tests run there at
+night. `gh workflow run ios.yml` starts them at once.
+
+A pull request can only be merged if the tests of the logic have passed or were skipped. The UI tests are
+[not required](decisions/0008-ios-ui-tests-are-not-required.md).
 
 GitHub does not always have a free Mac. If the UI tests have already passed on your own Mac, the pull request can skip
 them. Commit everything, run `make ios-ui-test` on that commit, and add this line to the description of the pull request,
@@ -62,7 +70,7 @@ iOS UI tests passed on a Mac: <commit ID>
 ```
 
 CI reads the line when it starts, so add it before you push the commit or open the pull request. It counts only for this
-commit: after another one, the tests run on GitHub again until the line has the new ID. On `main`, they always run there.
+commit: after another one, the tests run on GitHub again until the line has the new ID.
 
 If `xcodebuild` reports that it needs Xcode, only the command line tools are active. This selects Xcode for one
 terminal:
@@ -103,8 +111,23 @@ KEY_ID=        # From the same page
 ISSUER_ID=     # From the same page
 ```
 
-Apple signs with this key, so the Mac needs no certificate and no account in Xcode. From April 2027, Apple only accepts
-apps that were built with Xcode 27.
+Apple signs with this key, so the Mac needs no certificate and no account in Xcode.
+
+### Xcode 27
+
+From April 2027, Apple only accepts apps that were built with Xcode 27. It needs a Mac with an Apple processor. Without one,
+GitHub can do it: `ios.yml` tests and builds the app with Xcode 27 every night, and `testflight.yml` uploads it to TestFlight. Start
+the upload with `gh workflow run testflight.yml`.
+
+The upload needs an environment "testflight" in the settings of the repository, which only the branch `main` can use and
+which asks for an approval. It has the same values as the file above, as secrets: `TESTFLIGHT_BUNDLE_ID`,
+`TESTFLIGHT_TEAM_ID`, `TESTFLIGHT_KEY_ID`, `TESTFLIGHT_ISSUER_ID`, and the content of the .p8 file as `TESTFLIGHT_KEY`.
+
+### Update of SwiftSoup
+
+Dependabot changes `ios/Core/Package.swift` and `ios/Core/Package.resolved`. Xcode has a list of its own, and CI fails if
+the two differ. Copy the block `pins` from the first list into
+`ios/BerlinVegan.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved`.
 
 ## Structure
 
@@ -112,16 +135,13 @@ apps that were built with Xcode 27.
 |---|---|
 | `ios/Core` | Swift package with data and logic without a UI, and its tests |
 | `ios/BerlinVegan` | The app with SwiftUI |
-| `ios/BerlinVeganUITests` | Opens the pages with the real data from the web |
+| `ios/BerlinVeganUITests` | Opens the pages with the fixed data from `FixedData.swift` |
 
 Xcode reads the folders as they are, so a new file needs no change to the project file.
 
-### Decision of 2026-12-29: everything in Swift
+### Shared logic
 
-The app shares no code with Android. At first, it was to use the Kotlin module `shared`. But Kotlin 2.5 has no
-compiler for iOS that runs on Macs with an Intel processor, and every contributor on a Mac would need the
-tools of both worlds. Now a developer for iOS needs only Xcode. The price: a change to the logic has to be made twice.
-The test cases in `testdata` are for both apps, see [Bugs in both apps](../README.md#bugs-in-both-apps).
+The app shares no code with Android, see [the decision](decisions/0001-native-app-for-each-system.md).
 
 `ios/Core` was written after `shared` and compared with it on 2026-12-29. With the data of that day, both read the same
 places, opening hours and 22,042 dates of events. Two differences are known,

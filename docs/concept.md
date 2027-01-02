@@ -1,29 +1,13 @@
 # Concept
 
-Status: draft for discussion. All counts and sizes were measured on 2026-12-26.
+What the new apps for Android and iOS show, where the data comes from and how the apps work. The reasons behind the basic
+choices are in [decisions](decisions/README.md). All counts and sizes were measured on 2026-12-26.
 
 ## Goal
 
-Show what new native apps for Android and iOS could look like for Berlin-Vegan. They use the
-existing data from berlin-vegan.de and the look of the Google Stitch design. If
-Berlin-Vegan decides for them, they replace the current app, which is built with Qt
-and Felgo.
-
-## Decisions
-
-| Topic | Decision |
-|---|---|
-| Role | Proposal for the successor of the current Berlin-Vegan app, not decided yet |
-| Platforms | Android and iOS, with the same content |
-| Oldest versions | Android 10 (API level 29), which introduced the system-wide dark theme, and iOS 26 |
-| Technology | Kotlin with Compose for Android, Swift with SwiftUI for iOS. The two share only the texts and some test cases |
-| Milestones | Places first, then events, then blog and home. All three are built |
-| Map | MapLibre with OpenFreeMap tiles on Android, Apple Maps on iOS. Both need no API key |
-| Calendar | Load the complete iCal feeds without an API key. Old events move to an archive calendar later |
-| Design | The Stitch export is the template and is adapted to each system |
-| Privacy | No tracking and no crash reports for now. The app does not send the user's location anywhere |
-
-Everything below is a proposal until it is listed here.
+Native apps for Android and iOS that show the existing data from berlin-vegan.de, with the look of the Google Stitch
+design, adapted to each system. Berlin-Vegan has not decided yet whether they replace the current app, which is built
+with Qt and Felgo.
 
 ## Scope
 
@@ -36,8 +20,7 @@ Everything below is a proposal until it is listed here.
 - Detail page: description, opening hours, address, contact, photos, link to the
   review if there is one, route in the installed maps app
 - Favorites, stored on the device
-- Works offline with the last loaded data. The map background may need a
-  connection, see open questions
+- Works offline with the last loaded data. The map background may need a connection
 - German and English, following the system language. Light and dark theme
 
 ### Milestone 2: events
@@ -75,44 +58,6 @@ the first release, as Material 3 recommends for wide screens:
 - A navigation rail at the side instead of the bottom bar.
 - Two columns, for example the list of the places next to the map, or a list next to the details.
 - Tablets held upright and foldable phones need a decision of their own about when to use two columns.
-
-### Later: web version
-
-The app also runs in the browser, so people can try it without installing it. A first preview exists.
-It is made for a computer and shows the app at the size of a phone, 412 x 900 px, in the middle of
-the window. In a narrow window it fills the window. It is not published yet. See
-[web preview](web-preview.md) for the commands.
-
-How it works:
-
-- The thin shell is in `composeApp/src/jsMain`. It uses Kotlin/JS, because MapLibre Compose 0.20.0
-  does not support Kotlin/Wasm.
-- The map draws into the same canvas as the app. Dialogs and photos stay inside the frame.
-- A pressed mouse counts as a finger, so it can swipe. The back button of the browser and Escape go
-  back.
-- Downloads and favorites are kept in the local storage of the browser, about 0.8 MB.
-- [ical.js](https://github.com/kewisch/ical.js) calculates recurring events. On 2026-12-27 it gave the
-  same 1,272 events as the Android app. The calendar button downloads an `.ics` file.
-- The route button opens OpenStreetMap.
-- The font for emojis is in `composeApp/src/jsMain/composeResources`. The app has it from its own server, not from
-  Google.
-
-It has to be on the server of the website. Browsers do not load the photos for a page on another server, so the app asks
-the server it comes from. Google does not allow browsers to load the calendars, so the server needs a copy. For local
-tests, `composeApp/webpack.config.d/local-server.js` passes both on. See [web-preview.md](web-preview.md) for the
-installation.
-
-Open points:
-
-- Tested on Linux with Chromium and Firefox. With WebKit, the engine of Safari, only the start
-  screen and the map were tested. Safari on a Mac, Edge and phones are not tested.
-- The UI is drawn on a canvas. Search engines cannot read it, so it does not replace the website.
-  Whether screen readers can use it is not tested.
-- There is no cone for the viewing direction on the map, and the share button is missing in browsers without a share
-  menu, for example Firefox on a computer.
-- The page with the licenses lists the libraries of the Android app, not ical.js, js-joda and the others
-  that only the web version uses. This has to change before it is published, and the privacy policy has to
-  cover the web version.
 
 ### Not planned
 
@@ -253,18 +198,18 @@ The JSON fields are specified in
 
 ## Technology
 
-This is about the Android app and the web preview. [ios.md](ios.md) describes the iOS app.
+This is about the Android app. [ios.md](ios.md) describes the iOS app.
 
 | Area | Used |
 |---|---|
 | Language and UI | Kotlin, Compose Multiplatform, Material 3 |
-| Modules | `shared` for data and logic without a UI, `composeApp` for the UI of Android and the web preview, `androidApp` as a thin Android shell |
+| Modules | `shared` for data and logic without a UI, `composeApp` for the UI, `androidApp` as a thin Android shell |
 | Structure | UI, logic and data are separate. The iOS app in `ios` has code of its own, see [ios.md](ios.md) |
 | Map | MapLibre Compose with OpenFreeMap tiles and our own color style |
-| Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos, on Android directly with OkHttp |
+| Network and JSON | Ktor client, kotlinx.serialization. Coil loads the photos directly with OkHttp |
 | Local storage | Small files of our own, without a database |
 | iCal | A small reader of our own for the file, lib-recur for recurring events |
-| Tests | Unit tests, also in the browser, and UI tests in the emulator, see [Testing and CI](#testing-and-ci) |
+| Tests | Unit tests, and UI tests in the emulator, see [Testing and CI](#testing-and-ci) |
 
 Library versions are pinned in a Gradle version catalog.
 
@@ -347,8 +292,7 @@ the map moves the pin to the center.
 
 ### Events
 
-- lib-recur calculates the dates of recurring events. It is a Java library, so the web
-  preview uses ical.js behind the function `recurrences`.
+- lib-recur calculates the dates of recurring events.
 - The reader of the calendar file supports what Google Calendar writes, including
   exceptions and moved dates. For the main feed of 2026-12-26 it found the same 1,272
   events as a separate calculation with python-dateutil.
@@ -382,8 +326,7 @@ the map moves the pin to the center.
 
 ### Blog, start screen and More
 
-- Ksoup reads the HTML of the articles. It works on Android and in the browser. The app
-  turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
+- Ksoup reads the HTML of the articles. The app turns the HTML into its own list of headings, paragraphs, list items, quotes, images and
   video links. This was tested once with the text of all 179 posts.
 - The text of every article that was open before stays on the device and also works without a
   connection. The app loads it again only after somebody has edited the article.
@@ -411,6 +354,7 @@ the map moves the pin to the center.
   the list shows the one from Google, because on Android the other one only leads to it.
 - "Suggest an event" and the feedback open the mail app with the address that the website
   names for it. An envelope at the end of the row announces this.
+  The feedback email already names the version of the app and of the system.
 - The part "Open now near you" shows restaurants within 5 km, but not shops.
 - The app shows the privacy policy and the imprint itself. It loads the text from WordPress each
   time and does not store it, so nobody reads an old version. Without a connection the page
@@ -449,24 +393,27 @@ the map moves the pin to the center.
 
 ## Testing and CI
 
-The CI pipeline is a GitHub Actions workflow, `.github/workflows/ci.yml`. It runs for
-every pull request and every push to `main`. The tests are skipped if only documentation has changed:
+The CI pipeline is a GitHub Actions workflow, `.github/workflows/ci.yml`. It runs for every pull request and every push to
+`main`. The tests are skipped if only documentation has changed:
 
-1. Unit tests on Android and in the browser, Android lint, a debug build, and a check that the texts of the iOS app are
-   up to date
-2. UI tests in the emulator on Android 10, the oldest supported version, and on the
-   newest Android version
-3. The unit tests of the iOS app, for a pull request only if it needs them, see
-   [ios.md](ios.md#build-and-test)
-4. The UI tests of the iOS app, under the conditions described there
+1. Format of the Kotlin code, unit tests, Android lint, a debug build, a build as for the release, which R8 shrinks, and a
+   check that the texts and the list of libraries of the iOS app are up to date
+2. ShellCheck, actionlint and zizmor for the scripts and workflows
+3. UI tests in the emulator on Android 10, the oldest supported version, and on the newest Android version
+4. Format and unit tests of the iOS app, for a pull request only if it needs them, see [ios.md](ios.md#build-and-test)
 
-A pull request can be merged after the job "Required checks", which passes if 1 to 3 have passed or were skipped. The UI
-tests on iOS are not required, because they take long and load the real data. GitHub does not always have a free Mac, so
-a pull request that needs one can wait for it. Admins of the repository can merge and push without it.
+A pull request can be merged after the job "Required checks", which passes if 1 to 4 have passed or were skipped.
+
+`ios.yml` runs the UI tests of the iOS app and a build with Xcode 27 every night for `main`. The UI tests also run for a pull
+request that changes the iOS app, but are [not required](decisions/0008-ios-ui-tests-are-not-required.md).
+
+The UI tests of both apps use fixed data instead of the live data, so a change on the website cannot break them. Instead,
+`data.yml` reads the real data with the code of both apps once a week. It fails if the apps would skip an entry or if much
+less than usual is there. GitHub sends an email about that to whoever changed the schedule last. In a public repository, it
+turns schedules off after 60 days without a commit.
 
 The Android UI tests cover the main path: the map loads, a tap on a pin shows the place, the
-detail page opens, and going back shows the same map section. They use fixed test
-data instead of the live data, so a change on the website cannot break them. A second
+detail page opens, and going back shows the same map section. A second
 test searches a place in the list and keeps it as a favorite. A third one opens an event
 from the list and finds it in the month view. A fourth one jumps to a day in the list. A fifth
 one opens an article and follows a link in it to another one. The others use both searches,
@@ -481,9 +428,9 @@ On 2026-12-26 the app passed a test by hand on an Android 10 emulator: map, list
 search filters, own location, detail page, favorites, start without a connection and
 dark theme. It has to pass again before the first release.
 
-Dependabot (`.github/dependabot.yml`) proposes updates once a month: one pull request
-for libraries, plugins and Gradle, and one for the GitHub actions. CI shows whether the
-app still builds and passes the tests.
+Dependabot (`.github/dependabot.yml`) proposes updates once a month. MapLibre has a pull request of its own, and so have
+Kotlin, Compose and the Android plugin, because an update of them often needs changes in the code. CI shows whether the app
+still builds and passes the tests.
 
 ## Release
 

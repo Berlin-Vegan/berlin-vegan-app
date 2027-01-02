@@ -27,7 +27,11 @@ struct DayPages: View {
                 ForEach(days, id: \.self) { day in
                     DayPage(day: day, events: events[day] ?? [])
                         .fixedSize(horizontal: false, vertical: true)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heights[day] = $0 }
+                        .onGeometryChange(for: CGFloat.self) {
+                            $0.size.height
+                        } action: {
+                            heights[day] = $0
+                        }
                         .containerRelativeFrame(.horizontal)
                         // VoiceOver would go on to the days that are out of sight.
                         .accessibilityHidden(day != currentDay)
@@ -71,7 +75,9 @@ private struct DayPage: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(events) { event in
                         if event.id != events.first?.id { Divider().padding(.horizontal, 16) }
-                        Button { router.open(.event(event.id)) } label: {
+                        Button {
+                            router.open(.event(event.id))
+                        } label: {
                             HStack {
                                 EventRow(event: event).frame(maxWidth: .infinity, alignment: .leading)
                                 Chevron()

@@ -2,117 +2,64 @@ import Foundation
 import Testing
 @testable import BerlinVeganCore
 
+/// The cases are in `testdata/article-content.json`. The Android app has to pass them too.
 struct ArticleContentTests {
-    private func image(_ name: String) -> String { #"<img src="https://example.org/\#(name).jpg">"# }
+    private struct Cases: Decodable { let cases: [Case] }
 
-    private func outline(_ html: String) throws -> [String] { try parseArticle(html).map(outline) }
+    /// The `html` is a list of lines.
+    private struct Case: Decodable {
+        let name: String
+        let html: [String]
+        let mainPhoto: String?
+        let mainCaption: String?
+        let blocks: [String]
+    }
 
-    /// One line for each block, without the styles of the text.
+    @Test func readsTheBlocksOfAnArticle() throws {
+        let cases: Cases = try testData("article-content.json")
+        for test in cases.cases {
+            var mainPhoto = test.mainPhoto.map { Photo(url: $0, width: 16, height: 9) }
+            let content = try ArticleContent(html: test.html.joined(separator: "\n"), mainPhoto: mainPhoto)
+            mainPhoto?.caption = test.mainCaption
+            #expect(content.blocks.map(outline) == test.blocks, "\(test.name)")
+            #expect(content.mainPhoto == mainPhoto, "\(test.name)")
+        }
+    }
+
+    @Test func countsTheMainPhotoAsTheFirstOne() throws {
+        let mainPhoto = Photo(url: "https://example.org/a.jpg", width: 16, height: 9)
+        let content = try ArticleContent(html: #"<img src="https://example.org/b.jpg">"#, mainPhoto: mainPhoto)
+        #expect(content.photos.map(\.url) == ["https://example.org/a.jpg", "https://example.org/b.jpg"])
+    }
+
+    /// One line for each block.
     private func outline(_ block: ArticleBlock) -> String {
         switch block {
-        case .heading(let text): "# \(text.plainText)"
-        case .paragraph(let text): text.plainText
-        case .quote(let text): "> \(text.plainText)"
-        case .listItem(let marker, let text): "\(marker) \(text.plainText)"
-        case .images(let photos): "images \(photos.map(\.url).joined(separator: " "))"
+        case .heading(let text): "# \(outline(text))"
+        case .paragraph(let text): outline(text)
+        case .quote(let text): "> \(outline(text))"
+        case .listItem(let marker, let text): "\(marker) \(outline(text))"
+        case .images(let photos): "images \(photos.map(outline).joined(separator: "; "))"
         case .video(let title, let url): "video \(title) \(url)"
         }
     }
 
-    @Test func readsTheTextInOrder() throws {
-        let html = """
-            <h2>Title</h2>
-            <p>One &amp;
-               two<br />
-               three</p><p> &nbsp; </p>
-            <div>loose <em>text</em><p>in a box</p>after it</div>
-            <blockquote><p>A</p><p>B</p></blockquote>
-            <ul><li>a<ul><li>b</li></ul></li></ul><ol><li>x</li><li>y</li></ol>
-            <ol start="3"><li>z</li></ol>
-            <table><tr><td>Mon</td><td>closed</td></tr></table>
-            <table><tr><td>Book</td><td><img src="https://example.org/a.jpg"></td></tr></table>
-            <style>.a { color: red }</style>
-            """
-        #expect(try outline(html) == [
-            "# Title", "One & two\nthree", "loose text", "in a box", "after it", "> A", "> B",
-            "• a", "• b", "1. x", "2. y", "3. z", "Mon · closed", "images https://example.org/a.jpg", "Book",
-        ])
+    /// With the styles of the text as in Markdown.
+    private func outline(_ text: FormattedText) -> String {
+        text.parts.map { part in
+            var result = part.text
+            if part.format.isBold { result = "**\(result)**" }
+            if part.format.isItalic { result = "_\(result)_" }
+            if part.format.isStruckThrough { result = "~~\(result)~~" }
+            if let link = part.format.link { result = "[\(result)](\(link))" }
+            return result
+        }.joined()
     }
 
-    @Test func writesOnlyOneSpaceBetweenElements() throws {
-        let html = "<p>a <b> b</b> <i>c</i></p><p><strong>One<br></strong>\n two<br><em>\nthree</em></p>"
-        #expect(try outline(html) == ["a b c", "One\ntwo\nthree"])
-    }
-
-    @Test func keepsLinksAndBoldText() throws {
-        let html = #"<p><strong>Bold</strong> <a href="/team/">team</a> <a href="https://example.org">other</a></p>"#
-        let expected = FormattedText(parts: [
-            TextPart(text: "Bold", format: TextFormat(isBold: true)),
-            TextPart(text: " "),
-            TextPart(text: "team", format: TextFormat(link: "https://www.berlin-vegan.de/team/")),
-            TextPart(text: " "),
-            TextPart(text: "other", format: TextFormat(link: "https://example.org")),
-        ])
-        #expect(try parseArticle(html) == [.paragraph(expected)])
-    }
-
-    @Test func choosesTheSmallestImageThatIsWideEnough() throws {
-        let html = """
-            <figure><a href="https://example.org/big.jpg"><img src="https://example.org/500.jpg"
-            width="500" height="250" srcset="https://example.org/500.jpg 500w, https://example.org/1500.jpg 1500w,
-            https://example.org/900.jpg 900w"></a><figcaption>In the kitchen</figcaption></figure>
-            """
-        let expected = Photo(
-            url: "https://example.org/900.jpg", width: 500, height: 250, caption: "In the kitchen",
-            largeURL: "https://example.org/1500.jpg"
-        )
-        #expect(try parseArticle(html) == [.images([expected])])
-    }
-
-    @Test func joinsTheImagesOfAGallery() throws {
-        let old = "<div><dl><dt>\(image("a"))</dt><dd>One</dd></dl><br><dl><dt>\(image("b"))</dt></dl></div>"
-        #expect(try ArticleContent(html: old, mainPhoto: nil).photos.map(\.caption) == ["One", nil])
-        #expect(try outline(old).count == 1)
-
-        let new = "<figure><figure>\(image("c"))</figure><ul><li>\(image("d"))</li></ul></figure>"
-        #expect(try outline(new) == ["images https://example.org/c.jpg https://example.org/d.jpg"])
-        #expect(try outline("<p>\(image("e"))Text</p>") == ["images https://example.org/e.jpg", "Text"])
-    }
-
-    @Test func showsTheMainPhotoOnlyOnce() throws {
-        let html = """
-            <p>Text</p><figure>\(image("a-300x200"))<figcaption>Soup</figcaption></figure>\(image("b"))
-            <p>More</p>\(image("c"))
-            """
-        let content = try content(html, "a-900x600")
-        #expect(content.mainPhoto?.url == "https://example.org/a-900x600.jpg")
-        #expect(content.mainPhoto?.caption == "Soup")
-        #expect(content.blocks.map(outline) == [
-            "Text", "images https://example.org/b.jpg", "More", "images https://example.org/c.jpg",
-        ])
-        #expect(content.photos.count == 3)
-        #expect(content.photos.count - content.blocks.photos.count == 1)
-
-        // Nothing is left of the last block, and other photos stay in the text.
-        #expect(try self.content(html, "c").blocks.map(outline).last == "More")
-        #expect(try self.content(html, "d").blocks.map(outline) == outline(html))
-    }
-
-    private func content(_ html: String, _ name: String) throws -> ArticleContent {
-        try ArticleContent(html: html, mainPhoto: Photo(url: "https://example.org/\(name).jpg", width: 16, height: 9))
-    }
-
-    @Test func linksToVideos() throws {
-        let html = """
-            <figure><iframe title="Trailer" src="https://www.youtube.com/embed/a-B_1?feature=oembed"></iframe>
-            </figure><iframe src="https://example.org/form"></iframe>
-            <p><iframe title="All" src="https://www.youtube.com/embed/videoseries?list=PL-1"></iframe>Text</p>
-            """
-        #expect(try outline(html) == [
-            "video Trailer https://www.youtube.com/watch?v=a-B_1",
-            "video All https://www.youtube.com/playlist?list=PL-1",
-            "Text",
-        ])
+    private func outline(_ photo: Photo) -> String {
+        let large = photo.largeURL == photo.url ? "" : " large \(photo.largeURL)"
+        let caption = photo.caption.map { " (\($0))" } ?? ""
+        return "\(photo.url) \(photo.width)x\(photo.height)\(large)\(caption)"
     }
 }
 
@@ -133,16 +80,18 @@ struct ArticlesRepositoryTests {
         if flags.contains("offline") || flags.contains("no \(path)") { return Answer(status: 503) }
         switch path {
         case "media":
-            return Answer(text: """
-                [{"id":7,"source_url":"original-7","media_details":{"sizes":{
-                    "medium":{"source_url":"medium-7"},"thumbnail":{"source_url":"small-7"}}}},
-                 {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]
-                """)
+            return Answer(
+                text: """
+                    [{"id":7,"source_url":"original-7","media_details":{"sizes":{
+                        "medium":{"source_url":"medium-7"},"thumbnail":{"source_url":"small-7"}}}},
+                     {"id":8,"source_url":"original-8","media_details":{"sizes":[]}}]
+                    """)
         case "users":
             return Answer(text: #"[{"id":2,"name":"Kim"},{"id":3,"name":"Alex"}]"#)
         case "posts":
             // Post 3 comes twice, as if somebody had published another one between the two requests.
-            let posts = request.parameter("page") == "1"
+            let posts =
+                request.parameter("page") == "1"
                 ? [post(3, "Eat &#038; drink", 7)]
                 : [post(3, "Eat", 7), post(2, "Walk", flags.contains("new image") ? 9 : 8), post(1, "Old", 0)]
             return Answer(headers: ["X-WP-TotalPages": "2"], text: "[\(posts.joined(separator: ","))]")

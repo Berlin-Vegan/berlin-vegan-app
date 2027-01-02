@@ -1,8 +1,8 @@
 package org.berlinvegan.app
 
-import kotlinx.datetime.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 
 class DateTextsTest {
     private val texts = DateTexts(

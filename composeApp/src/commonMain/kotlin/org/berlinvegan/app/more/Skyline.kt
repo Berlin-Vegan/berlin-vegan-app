@@ -126,7 +126,7 @@ internal fun rememberLetters(): List<TextLayoutResult> {
 /** How far a part of an animation is, from 0 to 1. It runs for the [duration] from the [start] on. */
 internal fun part(seconds: Float, start: Float, duration: Float, easing: Easing = EaseOut): Float {
     val progress = ((seconds - start) / duration).coerceIn(0f, 1f)
-    // Browsers calculate with more digits, and EaseOutBack throws an error for a number like 0.9999999999999999.
+    // EaseOutBack throws an error for a number just below 1, like 0.99999994.
     return if (progress > 0.9999f) 1f else easing.transform(progress)
 }
 
