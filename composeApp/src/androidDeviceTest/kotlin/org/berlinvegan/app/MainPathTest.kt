@@ -9,6 +9,7 @@ import android.widget.EditText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.StaleObjectException
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.UiObject2
 import androidx.test.uiautomator.Until
@@ -102,7 +103,7 @@ class MainPathTest {
         do {
             tapCenterPin()
         } while (!device.wait(Until.hasObject(selectedPlace), 2_000) && System.currentTimeMillis() < end)
-        find(selectedPlace).click()
+        tap(selectedPlace)
         find(address)
         // On a slow device, the address is already there while the page still opens. A person would wait for it.
         device.waitForIdle()
@@ -118,7 +119,7 @@ class MainPathTest {
         device.waitForIdle()
 
         // The review opens in the app, and the way back leads to the place again.
-        find(By.text(text(Res.string.action_review))).click()
+        tap(By.text(text(Res.string.action_review)))
         val review = By.text("What we ate")
         find(review)
         device.pressBack()
@@ -133,13 +134,13 @@ class MainPathTest {
         openSection(Res.string.tab_map)
         // While the pages fade, a tap still goes to the old one. On a slow device this can take longer.
         val focusedField = By.clazz(EditText::class.java).focused(true)
-        repeatUntilShown(focusedField) { find(By.clazz(EditText::class.java)).click() }
+        repeatUntilShown(focusedField) { tap(By.clazz(EditText::class.java)) }
         find(focusedField).text = "spandau"
         // The search key only closes the keyboard, which covers the button for the list. The key can get lost while
         // the keyboard still starts.
         val list = By.desc(text(Res.string.view_list))
         repeatUntilShown(list) { device.pressEnter() }
-        find(list).click()
+        tap(list)
         find(bistro)
         assertGone(placeNamed("Café Mitte"))
         // The end of the list, also after a search. On a small screen, the hint on a public holiday moves it out of sight.
@@ -147,22 +148,22 @@ class MainPathTest {
         if (!device.wait(Until.hasObject(suggest), 3_000)) scrollDown()
         find(suggest)
 
-        find(By.desc(text(Res.string.add_favorite))).click()
+        tap(By.desc(text(Res.string.add_favorite)))
         val remove = By.desc(text(Res.string.remove_favorite))
         find(remove)
-        find(By.text(text(Res.string.filter_favorites))).click()
+        tap(By.text(text(Res.string.filter_favorites)))
         find(bistro)
 
-        find(remove).click()
+        tap(remove)
         assertGone(bistro)
 
-        find(By.text(text(Res.string.reset))).click()
+        tap(By.text(text(Res.string.reset)))
         find(placeNamed("Café Mitte"))
 
         // The button leads to the map and back to the list. The section has the same name, but as a text.
-        find(By.desc(text(Res.string.tab_map))).click()
+        tap(By.desc(text(Res.string.tab_map)))
         assertGone(placeNamed("Café Mitte"))
-        find(By.desc(text(Res.string.view_list))).click()
+        tap(By.desc(text(Res.string.view_list)))
         find(placeNamed("Café Mitte"))
     }
 
@@ -174,9 +175,9 @@ class MainPathTest {
 
         // The app does not ask for the location on its own.
         find(By.text(text(Res.string.nearby_card_action)))
-        find(search).click()
+        tap(search)
         enterSearch("spandau")
-        find(place).click()
+        tap(place)
         find(address)
         device.pressBack()
         assertGone(address)
@@ -185,7 +186,7 @@ class MainPathTest {
         // One search finds events and articles too.
         find(By.clazz(EditText::class.java)).text = "test"
         find(By.text("Test brunch"))
-        find(By.text(text(Res.string.show_all))).click()
+        tap(By.text(text(Res.string.show_all)))
         assertGone(By.text(text(Res.string.show_all)))
         find(By.clazz(EditText::class.java)).text = "walk"
         find(By.text("Test walk"))
@@ -194,17 +195,17 @@ class MainPathTest {
         find(By.text(text(Res.string.next_events)))
 
         // Only the search that led to a place is kept.
-        find(search).click()
+        tap(search)
         find(By.text(text(Res.string.recent_searches)))
         assertGone(By.text("walk"))
-        find(By.text("spandau")).click()
+        tap(By.text("spandau"))
         find(place)
     }
 
     @Test
     fun searchesOnlyEvents() {
         openSection(Res.string.tab_events)
-        find(By.desc(text(Res.string.search_events))).click()
+        tap(By.desc(text(Res.string.search_events)))
         // Finds words of the description as well.
         enterSearch("bring")
         find(By.text("Test brunch"))
@@ -217,17 +218,17 @@ class MainPathTest {
         openSection(Res.string.tab_more)
         find(By.text(text(Res.string.link_report_event)))
         scrollDown()
-        find(By.text(text(Res.string.about_app))).click()
+        tap(By.text(text(Res.string.about_app)))
         find(By.textEndsWith(" 1.2.3"))
         // The app shows the text of the website itself.
-        find(By.text(text(Res.string.link_privacy))).click()
+        tap(By.text(text(Res.string.link_privacy)))
         find(By.text("What we ate"))
         device.pressBack()
-        find(By.text(text(Res.string.map_sources))).click()
+        tap(By.text(text(Res.string.map_sources)))
         find(By.text("OpenFreeMap"))
         device.pressBack()
-        find(By.text(text(Res.string.licenses))).click()
-        find(By.text("Activity")).click()
+        tap(By.text(text(Res.string.licenses)))
+        tap(By.text("Activity"))
         // The text of the license is part of the app.
         find(By.textContains("TERMS AND CONDITIONS"))
     }
@@ -235,14 +236,14 @@ class MainPathTest {
     @Test
     fun theDeveloperModeShowsWorldVeganDay() {
         openDeveloperOptions()
-        find(By.desc(text(Res.string.developer_date_world_vegan_day))).click()
-        find(By.desc(text(Res.string.developer_night))).click()
+        tap(By.desc(text(Res.string.developer_date_world_vegan_day)))
+        tap(By.desc(text(Res.string.developer_night)))
         device.pressBack()
 
         openSection(Res.string.tab_home)
         find(By.text(text(Res.string.world_vegan_day_title_night)))
         openSection(Res.string.tab_events)
-        find(By.text(text(Res.string.view_month))).click()
+        tap(By.text(text(Res.string.view_month)))
         find(dayCell(LocalDate(berlinTime().year, 11, 1)).checked(true))
     }
 
@@ -251,7 +252,7 @@ class MainPathTest {
         val name = text(Res.string.app_title)
         find(By.text(name))
         openDeveloperOptions()
-        find(By.desc(text(Res.string.developer_title_plain_logo))).click()
+        tap(By.desc(text(Res.string.developer_title_plain_logo)))
         device.pressBack()
 
         openSection(Res.string.tab_home)
@@ -269,9 +270,9 @@ class MainPathTest {
         // The design has a choice with the same name, but the language comes first.
         val systemButton = find(By.desc(system)).visibleCenter
         try {
-            find(By.desc("Deutsch")).click()
+            tap(By.desc("Deutsch"))
             find(By.text("Entwickleroptionen"))
-            find(By.desc("English")).click()
+            tap(By.desc("English"))
             find(By.text("Developer options"))
         } finally {
             device.click(systemButton.x, systemButton.y)
@@ -283,7 +284,7 @@ class MainPathTest {
         openSection(Res.string.tab_more)
         find(By.text(text(Res.string.link_report_event)))
         scrollDown()
-        find(By.text(text(Res.string.developer))).click()
+        tap(By.text(text(Res.string.developer)))
     }
 
     @Test
@@ -297,7 +298,7 @@ class MainPathTest {
         find(By.text("Test walk"))
         // The blog leaves out the reviews of restaurants.
         assertGone(By.text("Test dinner"))
-        find(picnic).click()
+        tap(picnic)
         find(articleText)
         find(By.textEndsWith("2026 · Kim"))
         find(By.desc(text(Res.string.action_share)))
@@ -305,17 +306,17 @@ class MainPathTest {
         // A tap on a photo shows it on the full screen.
         val close = By.desc(text(Res.string.close_photo))
         val photo = By.desc(runBlocking { getString(Res.string.photo_description, 1, 1) })
-        find(photo).click()
+        tap(photo)
         find(close)
         device.pressBack()
         assertGone(close)
         // Pulling it down closes it too.
-        find(photo).click()
+        tap(photo)
         find(close)
         pullDown()
         assertGone(close)
 
-        find(By.text("Read about the walk")).click()
+        tap(By.text("Read about the walk"))
         assertGone(picnic)
         val walk = By.text("Test walk")
         find(walk)
@@ -323,7 +324,7 @@ class MainPathTest {
         // Until the page has moved away, there are two buttons to go back.
         assertGone(walk)
         find(picnic)
-        find(back).click()
+        tap(back)
         assertGone(back)
 
         // A section starts again where the user left it, and the way back leads to the start screen.
@@ -343,7 +344,7 @@ class MainPathTest {
 
         openSection(Res.string.tab_events)
         find(By.desc(text(Res.string.event_has_description)))
-        find(event).click()
+        tap(event)
         find(addToCalendar)
         find(By.text("Bring something"))
         find(address)
@@ -353,11 +354,11 @@ class MainPathTest {
         assertGone(addToCalendar)
 
         // The month opens with today, the event is tomorrow.
-        find(By.text(text(Res.string.view_month))).click()
+        tap(By.text(text(Res.string.view_month)))
         assertGone(event)
         val tomorrow = berlinTime().date.plus(DatePeriod(days = 1))
-        if (tomorrow.day == 1) find(By.desc(text(Res.string.next_month))).click()
-        else find(dayCell(tomorrow)).click()
+        if (tomorrow.day == 1) tap(By.desc(text(Res.string.next_month)))
+        else tap(dayCell(tomorrow))
         // Until then, the parts below the month still change their height.
         find(dayCell(tomorrow).checked(true))
         device.waitForIdle()
@@ -399,16 +400,16 @@ class MainPathTest {
         find(event)
 
         val later = tomorrow.plus(DatePeriod(days = 3))
-        find(dayCell(later)).click()
+        tap(dayCell(later))
         assertGone(event)
         find(dayCell(later).checked(true))
 
-        find(dayCell(tomorrow.plus(DatePeriod(days = 2)))).click()
-        find(dayCell(tomorrow.plus(DatePeriod(days = 1)))).click()
-        find(dayCell(tomorrow)).click()
+        tap(dayCell(tomorrow.plus(DatePeriod(days = 2))))
+        tap(dayCell(tomorrow.plus(DatePeriod(days = 1))))
+        tap(dayCell(tomorrow))
         find(event)
 
-        find(dayCell(later)).click()
+        tap(dayCell(later))
         assertGone(event)
         openEventsAgain()
         find(event)
@@ -477,6 +478,13 @@ class MainPathTest {
     }
 
     private fun tapCenterPin() = activity.centerPin.let { device.click(it.x, it.y) }
+
+    private fun tap(selector: BySelector) = try {
+        find(selector).click()
+    } catch (_: StaleObjectException) {
+        // The app has drawn the screen again between finding and tapping. Nothing was tapped yet.
+        find(selector).click()
+    }
 
     private fun find(selector: BySelector): UiObject2 =
         checkNotNull(device.wait(Until.findObject(selector), TIMEOUT)) { "Not on the screen: $selector" }
