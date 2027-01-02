@@ -8,6 +8,9 @@ plugins {
 // The ID of the app for testers in Google Play. Only play.sh sets it.
 val playTestId = providers.environmentVariable("PLAY_APPLICATION_ID").orNull
 
+// The key for the releases on GitHub. Only release.yml sets it.
+val betaKeyFile = providers.environmentVariable("BETA_KEY_FILE").orNull
+
 android {
     namespace = "org.berlinvegan.app.android"
     compileSdk {
@@ -38,12 +41,21 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
-        // The release build for testers, until the real signing key is here.
+        // The release build for testers, until the signing key of the Play Store app is here.
         val beta = create("beta") {
             initWith(release)
-            // The debug key does not fit the Play Store app, so the two live next to each other.
+            // Its key does not fit the Play Store app, so the two live next to each other.
             applicationIdSuffix = ".beta"
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (betaKeyFile == null) {
+                signingConfigs.getByName("debug")
+            } else {
+                signingConfigs.create("beta") {
+                    storeFile = file(betaKeyFile)
+                    storePassword = providers.environmentVariable("BETA_KEY_PASSWORD").get()
+                    keyAlias = "release"
+                    keyPassword = storePassword
+                }
+            }
         }
         // The same app for testers in Google Play. Its ID and its key come from play.sh, which only works on the computer
         // of the person who uploads. Without them, this build type does not exist.
