@@ -24,8 +24,8 @@ android {
         applicationId = playTestId ?: "org.berlin_vegan.bvapp"
         minSdk = libs.versions.android.minSdk.get().toInt()
         targetSdk = libs.versions.android.targetSdk.get().toInt()
-        versionCode = 38
-        versionName = "4.0.0-beta.1"
+        versionCode = 39
+        versionName = "4.0.0-beta.2"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
